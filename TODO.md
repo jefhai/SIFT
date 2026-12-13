@@ -1,13 +1,19 @@
 # Sift research and development
 
+## 04 · EXAMM - 2
+
+- [x] Ship contact genome 947 and a bounded shear response in a separate [playable GPU solver](Approaches/04-EXAMM-2/README.md). Preserve the original EXAMM, Grain and Talus.
+- [x] Compare CPU and GPU outputs and exercise the same scoop, hold, slat changes, reset and scene reload path with both EXAMM DLLs.
+- [ ] Train at gameplay intervals and test rotating 3D contact histories, per-grain angular momentum, full-bed energy drift, and response under a measured external load. Measure cache and dispatch costs independently.
+
 ## 03 · Machine learning with the full GPU simulation
 
 - [x] Investigate [TRACE](https://arxiv.org/html/2609.02991v2), evolve two shared contact networks with EXAMM, benchmark against a fixed GRU and analytical law on the GPU, and check free impacts with spin. [Data, method and limitations](Approaches/03-EXAMM/ContactLab/README.md).
 - [x] Run [paired EXAMM searches](Approaches/03-EXAMM/ContactLab/fitness/README.md) using energy, penetration, separation stability and measured GPU cost in evolutionary selection. Evaluate frozen winners on new impacts and sustained compression. Review [related work](Approaches/03-EXAMM/ContactLab/fitness/Literature.md).
 - [x] Add sustained loads to EXAMM selection. Compare direct forces, learned stiffness and constrained shear on changing stacks, depth loads, long holds and a moving 28-grain bed. [Study](Approaches/03-EXAMM/ContactLab/resting/README.md) · [Interactive report](Approaches/03-EXAMM/ContactLab/resting/results/Comparison.html).
-- [ ] Include the bounded shear response and its GPU cost inside evolution. Compare a fixed LSTM, an analytical normal response with learned shear memory and an energy-bounded contact law. Check contact identity, force and torque continuity under 3D rotations in fresh dense packings. Calibrate against measured litter before game integration.
+- [ ] Include the bounded shear response and its GPU cost inside evolution. Compare a fixed LSTM, an analytical normal response with learned shear memory and an energy-bounded contact law. Check contact identity, force and torque continuity under 3D rotations in fresh dense packings. Calibrate against measured litter before relying on the game as a physical predictor.
 
-**EXAMM is the third playable approach.** Keep model iterations and solver improvements in [EXAMM.dll](Approaches/03-EXAMM/README.md). Preserve both older scenes. All 1,850,398 grains stay in GPU memory throughout play. The network schedules extra collision work near the scoop.
+**The third scene preserves [EXAMM.dll](Approaches/03-EXAMM/README.md).** Its network schedules extra collision work near the scoop. The next contact solver has its own [EXAMM - 2 scene](Approaches/04-EXAMM-2/README.md). Both use the full GPU bed.
 
 - [x] Review [Wang et al., Machine Learning Aided Modeling of Granular Materials](https://link.springer.com/article/10.1007/s11831-024-10199-z). Sections 3.3–3.4 motivate two separate investigations, learning contact response and predicting particle motion. Compare the effects of boundary geometry, neglected rotation and errors over long trajectories.
 - [x] Pull [EXAMM](https://github.com/travisdesell/exact), record the revision and test search time separately from prediction time.

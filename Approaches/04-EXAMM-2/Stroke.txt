@@ -1,0 +1,37 @@
+Loading EXAMM.dll steps=1952
+  initial checked=1850398 moved_gt_0.1mm=0 max_mm=0.0000
+  stationary checked=1850398 moved_gt_0.1mm=0 max_mm=0.0000
+  frame=12 mean_height_mm=25.320594 max_height_mm=52.627455 above_75mm=0
+  lift checked=1850398 moved_gt_0.1mm=436796 max_mm=153.7124
+  frame=101 mean_height_mm=25.343176 max_height_mm=158.722073 above_75mm=11020
+  release checked=1850398 moved_gt_0.1mm=630569 max_mm=210.7055
+  frame=184 mean_height_mm=24.649992 max_height_mm=82.753435 above_75mm=328
+  stroke_s=2.081 frames=184 slats=12 samples=181 passes=287 dropped=0 peak_evaluations=0 peak_retained=0 peak_sliding=0 peak_overflow=0
+  hold checked=1850398 moved_gt_0.1mm=789161 max_mm=210.5021
+  frame=243 mean_height_mm=24.456751 max_height_mm=80.381073 above_75mm=96
+  hold checked=1850398 moved_gt_0.1mm=791684 max_mm=210.5021
+  frame=244 mean_height_mm=24.453566 max_height_mm=80.383278 above_75mm=94
+  hold_s=1 drift_steps=8 rms_drift_mm=0.0490838493 max_drift_mm=7.69215568 moved_gt_0.1mm=36508
+  stroke_and_hold_s=2.778 frames=244
+  peak_zone_g=566.520 samples=244 passes=287 dropped=0
+  reopened checked=1850398 moved_gt_0.1mm=0 max_mm=0.0000
+  PASS reset and destroy, 2.859 s including readback
+Loading EXAMM2.dll steps=1952
+  initial checked=1850398 moved_gt_0.1mm=0 max_mm=0.0000
+  stationary checked=1850398 moved_gt_0.1mm=0 max_mm=0.0000
+  frame=12 mean_height_mm=25.320594 max_height_mm=52.627455 above_75mm=0
+  lift checked=1850398 moved_gt_0.1mm=405314 max_mm=146.0450
+  frame=101 mean_height_mm=25.376863 max_height_mm=158.064619 above_75mm=11117
+  release checked=1850398 moved_gt_0.1mm=550843 max_mm=209.9895
+  frame=184 mean_height_mm=24.753570 max_height_mm=83.058685 above_75mm=417
+  stroke_s=3.790 frames=184 slats=12 samples=181 passes=288 dropped=0 peak_evaluations=22732979 peak_retained=21148138 peak_sliding=11247789 peak_overflow=0
+  hold checked=1850398 moved_gt_0.1mm=669774 max_mm=209.9466
+  frame=243 mean_height_mm=24.600667 max_height_mm=81.964351 above_75mm=174
+  hold checked=1850398 moved_gt_0.1mm=672115 max_mm=209.9466
+  frame=244 mean_height_mm=24.597561 max_height_mm=81.971429 above_75mm=168
+  hold_s=1 drift_steps=8 rms_drift_mm=0.0486705678 max_drift_mm=6.8031121 moved_gt_0.1mm=28743
+  stroke_and_hold_s=5.014 frames=244
+  peak_zone_g=566.815 samples=244 passes=288 dropped=0
+  interval_peaks evaluations=22732979 retained=21148138 sliding=11247789 overflow=0
+  reopened checked=1850398 moved_gt_0.1mm=0 max_mm=0.0000
+  PASS reset and destroy, 5.105 s including readback

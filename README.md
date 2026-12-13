@@ -1,6 +1,6 @@
 # Sift
 
-Open **Play/Sift.exe** on Windows and press **Enter** for **EXAMM**. The first scene runs the full GPU bed with a learned controller for extra contact passes. Press **Esc** to return to the menu and try **Grain** or **Talus** in the same player. Every entry starts a fresh bed and clears model history. The slat preference carries over.
+Open **Play/Sift.exe** on Windows and press **Enter** or **4** for **EXAMM - 2**. The new scene uses the trained stiffness and shear model on GPU grain contacts. Press **Esc** and then **3** to compare the original EXAMM in the same player. Every entry starts a fresh bed and clears model history. The slat preference carries over.
 
 ## First scoop
 
@@ -23,12 +23,13 @@ Open **Play/Sift.exe** on Windows and press **Enter** for **EXAMM**. The first s
 | G / H | Toggle a detected gyro / recalibrate while stationary |
 | Tab / P / R | Settings / pause / refill |
 | Esc | Close Settings, return to scenes, or quit from the main menu |
-| 1 / 2 / 3 | Choose Talus / Grain / EXAMM from the menu |
+| 1 / 2 / 3 / 4 | Choose Talus / Grain / EXAMM / EXAMM - 2 from the menu |
 
 ## Scene archive
 
 | Scene | Native code and research | What runs |
 |---|---|---|
+| **04 · EXAMM - 2** | [Contact solver, tests and limits](Approaches/04-EXAMM-2/README.md) | EXAMM2.dll uses genome 947, contact history and bounded shear on the full GPU bed. The menu also retains the earlier implementation. |
 | **03 · EXAMM** | [Solver, measurements and research](Approaches/03-EXAMM/README.md) | EXAMM.dll runs a trained recurrent network and five D3D11 kernels. All **1,850,398** particles are individually simulated. |
 | **02 · Grain** | [Design, sources, tests](Approaches/02-Grain/README.md) | C++ and Direct3D 11 compute. All **1,850,398** grains keep their individual radii, positions and velocities. Sleeping grains retain their state. |
 | **01 · Talus** | [Design, sources, tests](Approaches/01-Talus/README.md) | C++ column heights for the settled material and discrete grains in the basket and air. This is the lower-cost baseline. |
@@ -56,5 +57,5 @@ The scope is dry litter. No liquid, clumps, cats or waste are included. The solv
 - **Play/** is the runnable Windows x64 build. Keep Sift_Data and the supporting libraries next to Sift.exe.
 - **Approaches/** contains one numbered source and research folder per approach plus Shared.h for pose and particle layouts.
 - **Assets/StreamingAssets/Approaches/** contains each scene's compiled DLL and any companion data. Unity copies those folders to Play/Sift_Data/StreamingAssets/Approaches. DLL loading uses absolute paths inside this installation.
-- **Assets/Scenes/** holds Lab, Talus, Grain and EXAMM. **Assets/Scripts/** provides input, UI, geometry and the native host. **Assets/Resources/** contains the rendering shaders. The Unity project root is this folder.
+- **Assets/Scenes/** holds Lab, Talus, Grain, EXAMM and EXAMM2. **Assets/Scripts/** provides input, UI, geometry and the native host. **Assets/Resources/** contains the rendering shaders. The Unity project root is this folder.
 - **Tools/** contains the native build script. [Development notes](Documentation/Development.md) describe the rebuild, verification and procedure for preserving old approaches.

@@ -1,6 +1,6 @@
 # Developing Sift
 
-The packaged player needs no editor or compiler. Development used Unity 6000.5.6f1, the built-in render pipeline, Mono x64 and LLVM-MinGW clang++ 23 with the MinGW-w64 Windows headers. Unity presents the tray, UI and camera. The three C++ DLLs own the litter algorithms, so the project does not create millions of Unity rigid bodies.
+The packaged player needs no editor or compiler. Development used Unity 6000.5.6f1, the built-in render pipeline, Mono x64 and LLVM-MinGW clang++ 23 with the MinGW-w64 Windows headers. Unity presents the tray, UI and camera. The four C++ DLLs own the litter algorithms, so the project does not create millions of Unity rigid bodies.
 
 ## Build
 
@@ -26,7 +26,9 @@ $project = (Get-Location).Path
 
 ## Verify
 
-The following mode captures the 3D camera directly, drives the basket, reads back positions and checks the grain mass. It cycles through EXAMM, Grain, Talus and EXAMM again via the main menu in one player. It checks that the model receives observations, activates extra passes, drops no samples and starts with fresh history after reload. It exits automatically after a successful cycle. The in-game HUD is separate from these camera captures. The test runs eight solver steps per frame to make the trajectory repeatable.
+To build only the latest native scene, use `./Tools/Build-EXAMM2.ps1 -Compiler clang++.exe -Check`. Its tests check the frozen network on D3D11 and run both DLLs in one process. Run `./Approaches/04-EXAMM-2/Smoke.ps1 -Stroke -AlsoLegacy` for the scripted lift and hold. Rebuild the Unity player after changing any DLL or compute shader.
+
+The following mode captures the 3D camera directly, drives the basket, reads back positions and checks the grain mass. It visits EXAMM, Grain, Talus and EXAMM - 2 via the main menu in one player, resets each and reloads both EXAMM scenes. It checks that the model receives observations, activates extra passes, drops no samples and starts with fresh history after reload. EXAMM - 2 must also retain contact state during the stroke. It exits automatically after a successful cycle. The in-game HUD is separate from these camera captures. The test runs eight solver steps per frame to make the trajectory repeatable.
 
 ```powershell
 $project = (Get-Location).Path

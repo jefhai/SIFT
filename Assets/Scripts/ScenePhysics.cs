@@ -30,6 +30,19 @@ public sealed class ScenePhysics : IDisposable {
         if(world!=IntPtr.Zero && status!=null)status(world,out snapshot);
         return snapshot;
     }
+    // EXAMM2 reports directed pair counts for the latest eight-step sample.
+    // Keep this separate from Status so the original DLL retains its ABI.
+    [StructLayout(LayoutKind.Sequential)]
+    public struct ContactStats {
+        public uint evaluations,retained,sliding,overflow;
+    }
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate void GetContacts(IntPtr state,out ContactStats data);
+    GetContacts contacts;
+    public ContactStats ReadContacts(){
+        ContactStats snapshot=default;
+        if(world!=IntPtr.Zero && contacts!=null)contacts(world,out snapshot);
+        return snapshot;
+    }
     [DllImport("kernel32",CharSet=CharSet.Unicode,SetLastError=true)] static extern IntPtr LoadLibraryW(string path);
     [DllImport("kernel32",CharSet=CharSet.Ansi,ExactSpelling=true)] static extern IntPtr GetProcAddress(IntPtr module,string name);
     static readonly Dictionary<string,IntPtr> code=new Dictionary<string,IntPtr>();
@@ -76,8 +89,14 @@ public sealed class ScenePhysics : IDisposable {
                 grains.SetData(data);
                 return;
             }
-            if(name!="Grain" && name!="Talus" && name!="EXAMM")throw new InvalidOperationException("Unknown approach");
-            string dir=Path.Combine(root,name=="EXAMM"?"03-EXAMM":name=="Grain"?"02-Grain":"01-Talus");
+            string folder=name switch {
+                "Talus"=>"01-Talus",
+                "Grain"=>"02-Grain",
+                "EXAMM"=>"03-EXAMM",
+                "EXAMM2"=>"04-EXAMM-2",
+                _=>throw new InvalidOperationException("Unknown approach "+name)
+            };
+            string dir=Path.Combine(root,folder);
             string fileName=Path.Combine(dir,name+".dll");
             if(!code.TryGetValue(fileName,out module)){
                 module=LoadLibraryW(fileName);
@@ -87,7 +106,8 @@ public sealed class ScenePhysics : IDisposable {
             release=Bind<Release>("Destroy");
             if(name!="Talus"){
                 if(SystemInfo.graphicsDeviceType!=GraphicsDeviceType.Direct3D11)throw new Exception(name+" requires Direct3D 11");
-                if(name=="EXAMM")status=Bind<GetStatus>("Status");
+                if(name=="EXAMM" || name=="EXAMM2")status=Bind<GetStatus>("Status");
+                if(name=="EXAMM2")contacts=Bind<GetContacts>("Contacts");
                 Count=FullCount;
                 grains=new ComputeBuffer(Count,16);
                 queue=Bind<Enqueue>("Queue");

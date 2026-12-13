@@ -62,13 +62,14 @@ public partial class Studio {
             Box(x+dx*s,y+dy*s,d*s,d*s,i==5?Orange:Ink,(int)(d*s/2));
         }
     }
+    static string SceneLabel(string name)=>name=="EXAMM2"?"EXAMM - 2":name;
     void Entry(float x,float y,string name,string caption,bool primary=false){
         var r=new Rect(x,y,CardWidth,98);
         bool hover=Hit(r);
         Box(x,y+3,r.width,r.height,new Color(0,.06f,.06f,.062f),18);
         Box(x,y,r.width,r.height,primary?(hover?Sea:Ink):(hover?Warm:Paper),18);
         Color fg=primary?Paper:Ink;
-        Say(x+21,y+17,285,32,name,25,fg,bold);
+        Say(x+21,y+17,285,32,SceneLabel(name),25,fg,bold);
         Say(x+21,y+52,299,28,caption,16,primary?Hex(0xC2D8D1):Muted,text);
         float cx=x+r.width-42,cy=y+49;
         Box(cx-18,cy-18,36,36,primary?Orange:Hex(0xE4EBE4),18);
@@ -76,15 +77,16 @@ public partial class Studio {
         if(Press(r))Switch(name);
     }
     void MainMenu(){
-        float x=CardX,y=Height*.5f-307;
+        float x=CardX,y=Height*.5f-360;
         Logo(x+2,y,1);
         Say(x+51,y-1,300,30,"G R A N U L A R   P H Y S I C S",15,Muted,bold);
         Say(x-6,y+24,360,145,"Sift",112,Ink,heavy);
-        Say(x+2,y+186,300,30,"Select a scene",21,Ink,bold);
-        Entry(x,y+230,"EXAMM","1,850,398 grains  /  Neural + GPU",true);
-        Entry(x,y+342,"Grain","1,850,398 grains  /  GPU");
-        Entry(x,y+454,"Talus","Heightfield + loose grains  /  CPU");
-        Say(x+2,y+572,400,27,"Dry bentonite    /    8.36 kg    /    50 mm fill",16,Muted);
+        Say(x+2,y+178,300,30,"Select a scene",21,Ink,bold);
+        Entry(x,y+218,"EXAMM2","1,850,398 grains  /  Learned contacts",true);
+        Entry(x,y+328,"EXAMM","1,850,398 grains  /  Neural + GPU");
+        Entry(x,y+438,"Grain","1,850,398 grains  /  GPU");
+        Entry(x,y+548,"Talus","Heightfield + loose grains  /  CPU");
+        Say(x+2,y+664,400,27,"Dry bentonite    /    8.36 kg    /    50 mm fill",16,Muted);
         if(Button(x,Height-87,92,42,"Quit"))Application.Quit();
     }
     bool OverUI(){
@@ -94,17 +96,26 @@ public partial class Studio {
     void Dashboard(){
         float right=Width-30;
         if(Button(30,27,114,49,"‹   Scenes"))Switch("Lab");
-        Box(154,27,mode=="EXAMM"?300:mode=="Grain"?279:234,49,Paper,12);
+        float titleWidth=mode=="EXAMM2"?324:mode=="EXAMM"?300:mode=="Grain"?279:234;
+        float countX=mode=="EXAMM2"?309:mode=="EXAMM"?285:263;
+        Box(154,27,titleWidth,49,Paper,12);
         Box(174,47,10,10,(paused||settings)?Orange:Hex(0x388C76),5);
-        Say(196,26,86,49,mode,19,Ink,bold);
-        Say(mode=="EXAMM"?285:263,27,155,49,scene!=null && scene.Full?"1,850,398 grains":"Hybrid bed",16,Muted,mono);
-        if(mode=="EXAMM" && scene!=null){
+        Say(196,26,countX-196,49,SceneLabel(mode),19,Ink,bold);
+        Say(countX,27,155,49,scene!=null && scene.Full?"1,850,398 grains":"Hybrid bed",16,Muted,mono);
+        if(neural && scene!=null){
             var t=scene.ReadStatus();
-            Box(464,27,313,49,Paper,12);
-            Say(480,27,125,49,$"Zone  {t.grams:F0} g",16,Ink,mono);
-            Box(607,39,1,25,Warm);
-            Say(625,27,141,49,$"+100 ms  {t.forecast:F0} g",16,Sea,mono);
-            Say(0,Height-116,Width,30,$"Local passes   {t.level} / 8 steps",16,Muted,mono,TextAnchor.MiddleCenter);
+            float panel=164+titleWidth;
+            Box(panel,27,313,49,Paper,12);
+            Say(panel+16,27,125,49,$"Zone  {t.grams:F0} g",16,Ink,mono);
+            Box(panel+143,39,1,25,Warm);
+            Say(panel+161,27,141,49,$"+100 ms  {t.forecast:F0} g",16,Sea,mono);
+            string details=$"Local passes   {t.level} / 8 steps";
+            if(mode=="EXAMM2"){
+                var pairs=scene.ReadContacts();
+                string rate=pairs.evaluations==0?"—":$"{100.0*pairs.retained/pairs.evaluations:F0}%";
+                details=$"Pair evaluations {pairs.evaluations:N0}  ·  History kept {rate}  ·  Passes {t.level}/8";
+            }
+            Say(0,Height-116,Width,30,details,mode=="EXAMM2" && Width<1240?15:16,Muted,mono,TextAnchor.MiddleCenter);
         }
         if(Button(right-315,27,90,49,"Reset"))ResetWorld();
         if(Button(right-215,27,91,49,paused?"Play":"Pause"))paused=!paused;
@@ -161,7 +172,7 @@ public partial class Studio {
     }
     void OnGUI(){
         var restore=RenderTexture.active;
-        if(checking && Event.current.type==EventType.Repaint)RenderTexture.active=captureTarget;
+        if(captureTarget && Event.current.type==EventType.Repaint)RenderTexture.active=captureTarget;
         InitUI();
         GUI.matrix=Matrix4x4.Scale(new Vector3(Scale,Scale,1));
         if(menu)MainMenu();
@@ -172,7 +183,7 @@ public partial class Studio {
             Say(Width/2-280,Height/2-45,555,45,failure,16,Ink);
             if(Button(Width/2-54,Height/2+3,108,40,"Scenes",true))Switch("Lab");
         }
-        if(checking)RenderTexture.active=restore;
+        if(captureTarget)RenderTexture.active=restore;
     }
 }
 

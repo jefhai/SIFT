@@ -9,6 +9,7 @@ using System.Collections;
 public partial class Studio : MonoBehaviour {
     string mode;
     bool menu=>mode=="Lab";
+    bool neural=>mode=="EXAMM" || mode=="EXAMM2";
     Camera cam;
     GameObject tray,scoop,desk;
     Mesh ground;
@@ -24,6 +25,9 @@ public partial class Studio : MonoBehaviour {
     Vector3 lastMouse;
     int frameNo;
     bool checking;
+    // Retain the original three full capture paths, then exercise the new
+    // solver and load both recurrent solvers a second time in this process.
+    static readonly string[] checkOrder={"EXAMM","Grain","Talus","EXAMM2","EXAMM","EXAMM2"};
     static int phase;
     static string checkDir;
     static int lastSlots=-1;
@@ -88,7 +92,7 @@ public partial class Studio : MonoBehaviour {
         if(checking)StartCoroutine(Checks());
     }
     void ResetWorld(){
-        held=finishStroke=disturbed=false;paused=false;settings=false;accumulator=0;
+        held=finishStroke=disturbed=false;paused=false;settings=false;accumulator=rollTime=0;
         pose=goal=Pose.Default(slats);
         if(menu){pose.x=-.049f;pose.y=.063f;pose.z=-.019f;pose.yaw=-2.30f;pose.pitch=.137f;}
         scene?.Dispose();scene=null;
@@ -198,7 +202,8 @@ public partial class Studio : MonoBehaviour {
                 else Application.Quit();
             }
             if(menu){
-                if(Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Return))Switch("EXAMM");
+                if(Input.GetKeyDown(KeyCode.Alpha4) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))Switch("EXAMM2");
+                if(Input.GetKeyDown(KeyCode.Alpha3))Switch("EXAMM");
                 if(Input.GetKeyDown(KeyCode.Alpha2))Switch("Grain");
                 if(Input.GetKeyDown(KeyCode.Alpha1))Switch("Talus");
             }else{
@@ -229,7 +234,7 @@ public partial class Studio : MonoBehaviour {
             var rp=new RenderParams(clay){worldBounds=new Bounds(Vector3.zero,Vector3.one*1.5f),camera=cam,shadowCastingMode=ShadowCastingMode.Off};
             Graphics.RenderPrimitives(rp,MeshTopology.Triangles,scene.Count*6);
         }
-        if(checking)cam.Render();
+        if(captureTarget)cam.Render();
         frameNo++;
     }
     void ToggleSettings(){
@@ -253,13 +258,23 @@ public partial class Studio : MonoBehaviour {
         else if(f<100){float t=(f-73)/26f;pose.y=Mathf.Lerp(.018f,.125f,t);pose.pitch=Mathf.Lerp(.10f,-.09f,t);}
         else if(f>=124 && f<165)pose.pitch=Mathf.Lerp(-.09f,1.05f,(f-123)/41f);
     }
+    bool CheckWorld(){
+        try{scene.Validate();return true;}
+        catch(Exception e){Debug.LogException(e);Application.Quit(9);return false;}
+    }
     IEnumerator Checks(){
         if(failure!=null){Debug.LogError(failure); Application.Quit(3);yield break;}
         float start=Time.realtimeSinceStartup;
+        int index=phase/2;
+        if(index>=checkOrder.Length || (!menu && mode!=checkOrder[index])){
+            Debug.LogError("Unexpected scene during Sift check: "+mode);Application.Quit(6);yield break;
+        }
+        bool repeat=!menu && Array.IndexOf(checkOrder,mode)<index;
+        ScenePhysics.ContactStats peak=default;
         for(;;){
             yield return new WaitForEndOfFrame();
             if(frameNo==12 || (!menu && (frameNo==101||frameNo==184||frameNo==194))){
-                if(!menu)scene.Validate();
+                if(!menu && !CheckWorld())yield break;
                 string capture=Path.Combine(checkDir,phase+"-"+mode+"-"+frameNo+".png");
                 var saved=RenderTexture.active;
                 RenderTexture.active=captureTarget;
@@ -270,21 +285,49 @@ public partial class Studio : MonoBehaviour {
                 File.WriteAllBytes(capture,shot.EncodeToPNG());Destroy(shot);
                 Debug.Log("SIFT | captured "+capture+" / "+fps.ToString("F1")+" fps");
             }
-            if(menu && frameNo>=15){phase++;Switch(phase==3?"Grain":phase==5?"Talus":"EXAMM");yield break;}
-            if(mode=="EXAMM" && frameNo==184){
+            if(menu && frameNo>=15){phase++;Switch(checkOrder[index]);yield break;}
+            if(mode=="EXAMM2" && frameNo<=184){
+                var p=scene.ReadContacts();
+                peak.evaluations=Math.Max(peak.evaluations,p.evaluations);
+                peak.retained=Math.Max(peak.retained,p.retained);
+                peak.sliding=Math.Max(peak.sliding,p.sliding);
+                peak.overflow=Math.Max(peak.overflow,p.overflow);
+            }
+            if(neural && frameNo==184){
                 var t=scene.ReadStatus();
-                Debug.Log($"SIFT | EXAMM observations {t.samples}, dropped {t.dropped}, bounded reads {t.waits}, local passes {t.passes}, zone {t.grams:F2} g, forecast {t.forecast:F2} g");
+                Debug.Log($"SIFT | {mode} observations {t.samples}, dropped {t.dropped}, bounded reads {t.waits}, local passes {t.passes}, zone {t.grams:F2} g, forecast {t.forecast:F2} g");
                 if(t.samples<175 || t.passes==0 || t.dropped!=0 || !(t.forecast>=0 && t.forecast<=800)){
-                    Debug.LogError("EXAMM controller inactive or invalid");Application.Quit(4);yield break;
+                    Debug.LogError(mode+" controller inactive or invalid");Application.Quit(4);yield break;
+                }
+                if(mode=="EXAMM2"){
+                    Debug.Log($"SIFT | EXAMM2 peak directed counts: evaluations {peak.evaluations}, retained {peak.retained}, sliding {peak.sliding}, overflow {peak.overflow}");
+                    if(peak.evaluations==0 || peak.retained==0 || peak.retained>peak.evaluations){
+                        Debug.LogError("EXAMM2 contact history inactive or invalid");Application.Quit(7);yield break;
+                    }
                 }
             }
-            if(!menu && phase==7 && frameNo==16){
-                if(scene.ReadStatus().samples>16){Debug.LogError("Reused EXAMM history");Application.Quit(5);yield break;}
-                Debug.Log("SIFT | PASS repeated scene load");Application.Quit(0);yield break;
+            if(repeat && frameNo==16){
+                var t=scene.ReadStatus();
+                if(t.samples==0 || t.samples>16){Debug.LogError(mode+" reload history invalid");Application.Quit(5);yield break;}
+                Debug.Log("SIFT | fresh reload "+mode);
+                if(index==checkOrder.Length-1){
+                    Debug.Log("SIFT | PASS repeated scene load");Application.Quit(0);yield break;
+                }
+                phase++;Switch("Lab");yield break;
             }
-            if(!menu && frameNo==185){settings=true;SetSlats(21);}
-            if(!menu && frameNo==196){settings=false;SetSlats(7);}
+            if(!menu && frameNo==185){ToggleSettings();SetSlats(21);}
+            if(!menu && frameNo==196){ToggleSettings();SetSlats(7);}
             if(!menu && frameNo==202){
+                ResetWorld();
+                var status=scene?.ReadStatus()??default(ScenePhysics.Telemetry);
+                var contacts=scene?.ReadContacts()??default(ScenePhysics.ContactStats);
+                if(failure!=null || scene==null || pose.slats!=7 || status.samples!=0 || status.passes!=0 ||
+                    contacts.evaluations!=0 || contacts.retained!=0 || contacts.sliding!=0 || contacts.overflow!=0){
+                    Debug.LogError(mode+" reset failed: "+failure);Application.Quit(8);yield break;
+                }
+            }
+            if(!menu && frameNo==204){
+                if(!CheckWorld())yield break;
                 Debug.Log("SIFT | cycle "+mode+" in "+(Time.realtimeSinceStartup-start).ToString("F2")+" s");
                 phase++;Switch("Lab");yield break;
             }
