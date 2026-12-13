@@ -1,0 +1,13 @@
+SIFT | checked 1850398 grains, 8.357808 kg, 0 above 75 mm, mean 25.32 mm, top 52.63 mm
+SIFT | checked 1850398 grains, 8.357808 kg, 26664 above 75 mm, mean 25.91 mm, top 155.69 mm
+SIFT | checked 1850398 grains, 8.357808 kg, 1510 above 75 mm, mean 24.81 mm, top 127.71 mm
+SIFT | recorded 62 pairs of views for Grain
+SIFT | checked 1850398 grains, 8.357808 kg, 0 above 75 mm, mean 25.32 mm, top 52.63 mm
+SIFT | checked 1850398 grains, 8.357808 kg, 8692 above 75 mm, mean 24.75 mm, top 157.02 mm
+SIFT | checked 1850398 grains, 8.357808 kg, 0 above 75 mm, mean 24.25 mm, top 72.76 mm
+SIFT | recorded 62 pairs of views for TRACE
+SIFT | checked 1850398 grains, 8.357808 kg, 0 above 75 mm, mean 25.32 mm, top 52.63 mm
+SIFT | checked 1850398 grains, 8.357808 kg, 4858 above 75 mm, mean 24.84 mm, top 135.22 mm
+SIFT | checked 1850398 grains, 8.357808 kg, 0 above 75 mm, mean 24.58 mm, top 67.46 mm
+SIFT | recorded 62 pairs of views for EXAMM7
+SIFT | PASS comparison capture

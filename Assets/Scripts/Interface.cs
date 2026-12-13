@@ -66,6 +66,7 @@ public partial class Studio {
         }
     }
     static string SceneLabel(string name)=>name switch {
+        "Grain"=>"Grain · GPU",
         "EXAMM2"=>"EXAMM - 2",
         "EXAMM3"=>"EXAMM - 3",
         "EXAMM4"=>"EXAMM - 4",
@@ -212,6 +213,7 @@ public partial class Studio {
         }
     }
     void OnGUI(){
+        if(reel)return;
         var restore=RenderTexture.active;
         if(captureTarget && Event.current.type==EventType.Repaint)RenderTexture.active=captureTarget;
         InitUI();

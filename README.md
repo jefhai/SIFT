@@ -1,16 +1,127 @@
-# Sift
+# SIFT
 
-Open **Play/Sift.exe** on Windows. Choose **0** for [**EXAMM - 7**](Approaches/10-EXAMM-7/README.md), **9** for [**EXAMM - 6**](Approaches/09-EXAMM-6/README.md), **8** for [**EXAMM - 5**](Approaches/08-EXAMM-5/README.md), **7** for [**EXAMM - 4**](Approaches/07-EXAMM-4/README.md), **5** for **TRACE**, **6** for **EXAMM - 3**, or **Enter / 4** for **EXAMM - 2**. Press **Esc** to compare another scene in the same player. Every entry starts a fresh bed and clears model history. The slat preference carries over.
+**One tray, 1,850,398 grains and ten ways to simulate them.** SIFT is a Windows granular physics sandbox. Each scene loads a separate C++ solver. Unity draws the scoop and grains, handles the camera and passes tool poses to the solver.
 
-[EXAMM - 7 on the TRACE paper tests](Approaches/10-EXAMM-7/Results/Sand/Report.html) · [Three scoop strokes](Approaches/10-EXAMM-7/Results/GPU/Report.html) · [What the new network learned and where it fails](Approaches/10-EXAMM-7/Results/README.md)
+[Run SIFT](#run-sift) · [GPU timing](#gpu-timing) · [Inside EXAMM - 7](#inside-examm---7) · [Sand tests](#sand-tests) · [Scene archive](#scene-archive)
 
-[EXAMM - 6 on the TRACE paper tests](Approaches/09-EXAMM-6/Results/Sand/Report.html) · [Full-bed GPU trials](Approaches/09-EXAMM-6/Results/GPU/Report.html)
+## The same scoop in three solvers
 
-[Explore EXAMM - 5 vs compact TRACE](Approaches/08-EXAMM-5/Results/GPU/Report.html) · [Research findings and limits](Approaches/08-EXAMM-5/Results/README.md)
+Each column starts with the same bed and follows the same 12-slat scoop motion. The GIFs advance together in **simulation time**. The labels show mean GPU time per simulated frame, measured separately from rendering. Lower is faster.
 
-EXAMM - 7, EXAMM - 6, EXAMM - 5 and the two experimental graph scenes start with **Scoop substeps** on **Auto**. Press **Tab** and switch that setting to **Off** to try a single physics step instead. EXAMM - 5 and EXAMM - 6 also have a **Learned impulses** switch for an analytical control. In EXAMM - 7 the **Neighbour attention** switch changes only how the model weights simultaneous contacts. Use R after switching to start with the same bed. The [original interactive comparison](Approaches/05-TRACE/Benchmark/results/Report.html) shows the same three scoop strokes for both settings and the archived solver.
+**Basket view** · Watch how much litter stays against the back and how quickly the slots clear.
 
-See the [scoop and gravity regression](Research/ScoopWalls/Regression.md) for the current physics results. Grain and all EXAMM scenes use the revised rail and support constraints. EXAMM - 3 also uses analytic gravity. The archived comparison predates these updates. TRACE remains unchanged.
+![Synchronized overhead renders of Grain GPU, compact TRACE and EXAMM - 7 digging, lifting, draining and tipping](Documentation/Media/Scoop.gif)
+
+**Side view** · Look under the basket as the grains fall through and the bed settles.
+
+![Synchronized side renders of the three solvers showing the flow through the scoop](Documentation/Media/Sift.gif)
+
+In the rendered lift at frame 101, **26,664** grains were above 75 mm in Grain, **8,692** in compact TRACE and **4,858** in EXAMM - 7. The count includes airborne grains. It measures a visible difference between solvers, without establishing which matches a physical scoop.
+
+## GPU timing
+
+![GPU timing by scoop phase, with three-run averages, ranges and 95th percentiles](Documentation/Media/Stroke.svg)
+
+Grain averaged **11.87 ms**, compact TRACE **28.27 ms** and EXAMM - 7 **32.02 ms** per simulated frame. EXAMM - 7 was most expensive as the scoop moved from sweeping to lifting. An [earlier run during other work](Documentation/Media/Timing/Concurrent/summary.csv) gave substantially different timings, including a different ordering. The chart uses a repeat after that work finished.
+
+Each run advances 184 frames on an RTX 5070 Ti. Each frame contains eight nominal steps at 480 Hz. Solver order rotates over three runs. The local TRACE scene uses a compact network trained for this project. The paper's full TRACE network was not timed here.
+
+[Frame measurements](Documentation/Media/Timing/frames.csv) · [Run summaries](Documentation/Media/Timing/summary.csv) · [Recording and benchmark procedure](Documentation/Media/Timing.md)
+
+<details>
+<summary>Three additional scoop paths with EXAMM - 6, EXAMM - 7 and compact TRACE</summary>
+
+![Mean frame time and severe overlaps during straight, tilted and curved strokes](Documentation/Media/GPU.svg)
+
+This earlier study uses a longer hold, one trial per path and EXAMM - 6 in place of Grain. EXAMM - 7 allowed substantially more compression. [Protocol and measurements](Approaches/10-EXAMM-7/Results/README.md)
+
+</details>
+
+## Inside EXAMM - 7
+
+One **52-parameter network** predicts normal and tangential impulses for every active pair. Contacts share weights. Each contact keeps its own recurrent state while its two grain IDs stay paired. A second model uses neighbouring contacts to weight the predicted impulses.
+
+![EXAMM - 7 physics step showing the evolved pair network, fitted models and coded constraints](Documentation/Media/Network.svg)
+
+EXAMM evolved the pair network. The wall response, gravity, free-flight motion, mass, spin and friction use separate fits to simulated observations. Geometry, collision detection, static support, overlap correction and limits on energy and velocity remain in code. Resetting the recurrent state slightly improved held-out pair error, so the current experiment shows no clear benefit from memory.
+
+<details>
+<summary>Contact graph, recurrent cell and training diagrams · TRACE figure topics 2–7</summary>
+
+![How a neighbourhood is built and how contact history is kept or cleared](Documentation/Media/Method/Graph.svg)
+
+![Delta recurrent unit and bounded normal and tangential impulse decoder](Documentation/Media/Method/Recurrent.svg)
+
+![EXAMM evolution, validation and final selection from three search seeds](Documentation/Media/Method/Training.svg)
+
+[Equations and implementation](Documentation/Media/Method/README.md) · [Training simulations](Approaches/10-EXAMM-7/Data/README.md) · [Evolution results](Approaches/10-EXAMM-7/Evolution/README.md)
+
+</details>
+
+## Sand tests
+
+How accurately does the same contact model predict sand collapsing in a box? These charts use the [TRACE paper's public Sand tasks](https://arxiv.org/html/2609.02991v2#A1), with 30 two-dimensional scenes and 100 three-dimensional scenes. A separate [CPU version of EXAMM - 7](Approaches/10-EXAMM-7/Paper/README.md) predicts 300 steps from two initial states. The reference comes from a material point method (MPM) simulation. This transfer omits grain spin and uses different position updates from the game.
+
+**The target is 30% lower mean position error than published TRACE.** The learned graph reduced root mean square error (RMSE) relative to uniform contact weights by 11.90% in 2D and 4.10% in 3D. It missed the TRACE target in both dimensions.
+
+![Mean rollout position error compared with uniform contact weights, published TRACE and the 30 percent goal](Documentation/Media/Sand.svg)
+
+### Recreating the TRACE figures with EXAMM - 7
+
+The figures below apply the paper's analyses to our own predictions. Published TRACE points come from its appendix. Curves and particle snapshots were computed from local replays. Where the paper compares multiple networks, we compare learned and uniform weights with the rest of EXAMM - 7 held fixed.
+
+![Figure 16. Time-resolved position errors, overlap depths and distributions with published TRACE quartiles](Documentation/Media/Scaling/Figure16.svg)
+
+Learned weights reduced average overlap from 25.99% to 20.76% of a diameter in 2D and from 18.21% to 17.31% in 3D. The remaining overlap and excess energy help explain why a good single-contact score can coexist with poor whole-scene results.
+
+<details>
+<summary>2D errors, energy and particle motion · Figures 8–11</summary>
+
+![Figure 8. Position error for long and short rollouts and final deposit errors](Documentation/Media/Accuracy/Figure8.svg)
+
+![Figure 9. Normalized kinetic energy and per-step parity with the reference](Documentation/Media/Accuracy/Figure9.svg)
+
+At the final step the median predicted energy was still 26.8% of peak reference energy. The reference retained only 0.03%. In the snapshots, colour tracks each particle's original height. The short test restarts from recorded states every 20 predictions.
+
+![Figure 10. Two lowest-error 2D test cases, with reference, short and long predictions](Documentation/Media/Trajectories/Figure10.png)
+
+![Figure 11. Two highest-error 2D test cases](Documentation/Media/Trajectories/Figure11.png)
+
+</details>
+
+<details>
+<summary>3D errors, energy, scaling and particle motion · Figures 12–15</summary>
+
+![Figure 12. Error and kinetic energy over 100 three-dimensional scenes](Documentation/Media/Accuracy/Figure12.svg)
+
+![Figure 13. Scaling of error, contact counts and CPU time with scene size](Documentation/Media/Scaling/Figure13.svg)
+
+Median peak kinetic energy was 2.014 times the reference. The median ratio of final close-pair counts was 3.471 using TRACE's distance cutoff. These counts describe nearby particles in the output, including pairs outside the solver's own contact graph.
+
+![Figure 14. Two lowest-error 3D test cases](Documentation/Media/Trajectories/Figure14.png)
+
+![Figure 15. Two highest-error 3D test cases](Documentation/Media/Trajectories/Figure15.png)
+
+</details>
+
+<details>
+<summary>Research context · Figure 1</summary>
+
+![Publication counts grouped by research topic and year for the 34 studies selected in TRACE](Documentation/Media/Context.svg)
+
+[Recount the selected references](Documentation/Media/Context.cjs) from the HTML of [TRACE v2](https://arxiv.org/html/2609.02991v2#S1.F1). SIFT is shown separately from published research.
+
+</details>
+
+[Accuracy and energy](Documentation/Media/Accuracy/README.md) · [Scaling and overlap](Documentation/Media/Scaling/README.md) · [Particle replays](Documentation/Media/Trajectories/README.md) · [All results and limits](Approaches/10-EXAMM-7/Results/README.md)
+
+## Run SIFT
+
+On a machine with the packaged Windows build, open **Play/Sift.exe**. For a fresh clone, open the repository in Unity 6000.5.6f1 and choose **Sift → Build Windows**. The repository includes the scene DLLs, compute shaders and initial bed. See the [build guide](Documentation/Development.md) for native compilation.
+
+The menu runs oldest first, with TRACE beside Grain. **2** loads Grain · GPU, **5** loads TRACE and **0** loads EXAMM - 7. **Enter** still opens EXAMM - 2. Press **Esc** to switch scenes. Every scene starts with a fresh bed and cleared contact histories. The slat setting carries over.
+
+Use **Tab** to change slats and local scoop substeps. In EXAMM - 7, **Neighbour attention** switches between learned and uniform contact weights while keeping the other learned models active. Press **R** to compare from a fresh bed. EXAMM - 5 and EXAMM - 6 have a separate learned-impulse switch.
 
 ## First scoop
 
@@ -41,20 +152,26 @@ See the [scoop and gravity regression](Research/ScoopWalls/Regression.md) for th
 
 | Scene | Native code and research | What runs |
 |---|---|---|
-| **10 · EXAMM - 7** | [Direct contact graph, data and results](Approaches/10-EXAMM-7/README.md) | EXAMM7.dll predicts grain and wall impulses with fitted friction, acceleration and neighbour weights. Geometry and numerical constraints remain explicit. |
-| **09 · EXAMM - 6** | [Surface learning and Sand tests](Approaches/09-EXAMM-6/README.md) | EXAMM6.dll shares an evolved network across moving tool contacts. Separate Sand research programs test the same weights on the paper datasets. |
-| **08 · EXAMM - 5** | [Impulse training, checks and results](Approaches/08-EXAMM-5/README.md) | EXAMM5.dll uses a recurrent impulse correction, rolling and shear history and adaptive half or quarter steps around the scoop. |
-| **07 · EXAMM - 4** | [Training data, evolution and full-bed results](Approaches/07-EXAMM-4/README.md) | EXAMM4.dll pairs a shared recurrent contact model with analytical gravity, rotating grains, a friction limit, rolling resistance and scoop boundaries. |
-| **06 · EXAMM - 3** | [Graph and evolved cell](Approaches/06-EXAMM-3/README.md) | EXAMM3.dll combines attention over neighbouring contacts with the evolved recurrent core of genome 947. |
-| **05 · TRACE** | [Implementation and reference](Approaches/05-TRACE/README.md) | TRACE.dll runs a compact locally trained GRU and two message-passing rounds. The original full-width Sand-3D weights are tested separately on CPU. |
-| **04 · EXAMM - 2** | [Contact solver, tests and limits](Approaches/04-EXAMM-2/README.md) | EXAMM2.dll uses genome 947, contact history and bounded shear on the full GPU bed. The menu also retains the earlier implementation. |
-| **03 · EXAMM** | [Solver, measurements and research](Approaches/03-EXAMM/README.md) | EXAMM.dll runs a trained recurrent network and five D3D11 kernels. All **1,850,398** particles are individually simulated. |
-| **02 · Grain** | [Design, sources, tests](Approaches/02-Grain/README.md) | C++ and Direct3D 11 compute. All **1,850,398** grains keep their individual radii, positions and velocities. Sleeping grains retain their state. |
 | **01 · Talus** | [Design, sources, tests](Approaches/01-Talus/README.md) | C++ column heights for the settled material and discrete grains in the basket and air. This is the lower-cost baseline. |
+| **02 · Grain** | [Design, sources, tests](Approaches/02-Grain/README.md) | C++ and Direct3D 11 compute. All **1,850,398** grains keep their individual radii, positions and velocities. Sleeping grains retain their state. |
+| **05 · TRACE** | [Implementation and reference](Approaches/05-TRACE/README.md) | TRACE.dll runs a compact locally trained GRU and two message-passing rounds. The original full-width Sand-3D weights are tested separately on CPU. |
+| **03 · EXAMM** | [Solver, measurements and research](Approaches/03-EXAMM/README.md) | EXAMM.dll runs a trained recurrent network and five D3D11 kernels. All **1,850,398** particles are individually simulated. |
+| **04 · EXAMM - 2** | [Contact solver, tests and limits](Approaches/04-EXAMM-2/README.md) | EXAMM2.dll uses genome 947, contact history and bounded shear on the full GPU bed. The menu also retains the earlier implementation. |
+| **06 · EXAMM - 3** | [Graph and evolved cell](Approaches/06-EXAMM-3/README.md) | EXAMM3.dll combines attention over neighbouring contacts with the evolved recurrent core of genome 947. |
+| **07 · EXAMM - 4** | [Training data, evolution and full-bed results](Approaches/07-EXAMM-4/README.md) | EXAMM4.dll pairs a shared recurrent contact model with analytical gravity, rotating grains, a friction limit, rolling resistance and scoop boundaries. |
+| **08 · EXAMM - 5** | [Impulse training, checks and results](Approaches/08-EXAMM-5/README.md) | EXAMM5.dll uses a recurrent impulse correction, rolling and shear history and adaptive half or quarter steps around the scoop. |
+| **09 · EXAMM - 6** | [Surface learning and Sand tests](Approaches/09-EXAMM-6/README.md) | EXAMM6.dll shares an evolved network across moving tool contacts. Separate Sand research programs test the same weights on the paper datasets. |
+| **10 · EXAMM - 7** | [Direct contact graph, data and results](Approaches/10-EXAMM-7/README.md) | EXAMM7.dll predicts grain and wall impulses with fitted friction, acceleration and neighbour weights. Geometry and numerical constraints remain explicit. |
 
 The DLLs own the simulations. Unity passes the scoop pose and displays the resulting positions. The GPU solvers dispatch native Direct3D 11 compute shaders for contact detection, motion and tray and scoop constraints. The litter uses no Unity rigid bodies, colliders or PhysX contact solver.
 
 ### Research
+
+[EXAMM - 7 Sand report](Approaches/10-EXAMM-7/Results/Sand/Report.html) · [EXAMM - 7 GPU report](Approaches/10-EXAMM-7/Results/GPU/Report.html) · [EXAMM - 6 on the Sand tests](Approaches/09-EXAMM-6/Results/Sand/Report.html) · [EXAMM - 6 GPU trials](Approaches/09-EXAMM-6/Results/GPU/Report.html)
+
+[EXAMM - 5 vs compact TRACE](Approaches/08-EXAMM-5/Results/GPU/Report.html) · [EXAMM - 5 research](Approaches/08-EXAMM-5/Results/README.md) · [Original substep comparison](Approaches/05-TRACE/Benchmark/results/Report.html) · [Scoop and gravity regression](Research/ScoopWalls/Regression.md)
+
+Open interactive HTML reports locally after cloning the project.
 
 [Full-bed graph study](Approaches/05-TRACE/Benchmark/README.md) · [Contact network training](Approaches/05-TRACE/Training/README.md) · [Official TRACE checkpoint test](Approaches/05-TRACE/Reference/README.md)
 
@@ -78,8 +195,8 @@ The scope is dry litter. No liquid, clumps, cats or waste are included. The solv
 
 ## Project layout
 
-- **Play/** is the runnable Windows x64 build. Keep Sift_Data and the supporting libraries next to Sift.exe.
+- **Play/** is the locally generated Windows x64 build and is excluded from Git. Keep Sift_Data and the supporting libraries next to Sift.exe.
 - **Approaches/** contains one numbered source and research folder per approach plus Shared.h for pose and particle layouts.
 - **Assets/StreamingAssets/Approaches/** contains each scene's compiled DLL and any companion data. Unity copies those folders to Play/Sift_Data/StreamingAssets/Approaches. DLL loading uses absolute paths inside this installation.
-- **Assets/Scenes/** holds Lab and eight simulation scenes. **Assets/Scripts/** provides input, UI, geometry and the native host. **Assets/Resources/** contains the rendering shaders. The Unity project root is this folder.
+- **Assets/Scenes/** holds Lab and ten simulation scenes. **Assets/Scripts/** provides input, UI, geometry and the native host. **Assets/Resources/** contains the rendering shaders. The Unity project root is this folder.
 - **Tools/** contains the native build script. [Development notes](Documentation/Development.md) describe the rebuild, verification and procedure for preserving old approaches.

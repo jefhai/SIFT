@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="425" viewBox="0 0 960 425" role="img" aria-labelledby="title description">
+<title id="title">GPU frame time and grain compression</title>
+<desc id="description">Solver times on RTX 5070 Ti and severe pair counts for straight, tilt and arc. Compact TRACE averaged 31.57 ms with 0, 52, 61 pairs. EXAMM - 6 averaged 23.59 ms with 251, 1992, 1647 pairs. EXAMM - 7 averaged 47.68 ms with 23533, 32105, 9743 pairs.</desc>
+<rect width="960" height="425" fill="#FAFCFD"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="960" height="6" fill="#007565"/>
+<text x="30" y="47" fill="#123044" font-size="28" font-weight="700" text-anchor="start">GPU frame time and grain compression</text>
+<text x="30" y="76" fill="#466070" font-size="17" font-weight="400" text-anchor="start">RTX 5070 Ti   ·   1,850,398 grains   ·   220 frames per run   ·   One run per solver and stroke</text>
+<path d="M30 97 L930 97" stroke="#C8D8DD" fill="none"/>
+<text x="30" y="130" fill="#123044" font-size="17" font-weight="700" text-anchor="start">Solver</text>
+<text x="201" y="130" fill="#123044" font-size="17" font-weight="700" text-anchor="start">Mean GPU time per frame (ms)</text>
+<text x="774" y="130" fill="#123044" font-size="17" font-weight="700" text-anchor="middle">Severe overlaps at frame 74</text>
+<text x="679" y="156" fill="#466070" font-size="15" font-weight="700" text-anchor="end">Straight</text>
+<text x="793" y="156" fill="#466070" font-size="15" font-weight="700" text-anchor="end">Tilt</text>
+<text x="923" y="156" fill="#466070" font-size="15" font-weight="700" text-anchor="end">Arc</text>
+<path d="M201 165 L201 302" stroke="#91ABB8" fill="none"/>
+<text x="201" y="322" fill="#466070" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<path d="M261 165 L261 302" stroke="#DFE9EC" fill="none"/>
+<text x="261" y="322" fill="#466070" font-size="14" font-weight="400" text-anchor="middle">10</text>
+<path d="M321 165 L321 302" stroke="#DFE9EC" fill="none"/>
+<text x="321" y="322" fill="#466070" font-size="14" font-weight="400" text-anchor="middle">20</text>
+<path d="M381 165 L381 302" stroke="#DFE9EC" fill="none"/>
+<text x="381" y="322" fill="#466070" font-size="14" font-weight="400" text-anchor="middle">30</text>
+<path d="M441 165 L441 302" stroke="#DFE9EC" fill="none"/>
+<text x="441" y="322" fill="#466070" font-size="14" font-weight="400" text-anchor="middle">40</text>
+<path d="M501 165 L501 302" stroke="#DFE9EC" fill="none"/>
+<text x="501" y="322" fill="#466070" font-size="14" font-weight="400" text-anchor="middle">50</text>
+<path d="M596 115 L596 323" stroke="#C8D8DD" fill="none"/>
+<text x="30" y="189" fill="#123044" font-size="18" font-weight="700" text-anchor="start">Compact TRACE</text>
+<rect x="201" y="173" width="189.45" height="20" fill="#385C98"/>
+<text x="401.45" y="189" fill="#123044" font-size="18" font-weight="700" text-anchor="start">31.57</text>
+<text x="679" y="189" fill="#123044" font-size="18" font-weight="700" text-anchor="end">0</text>
+<text x="793" y="189" fill="#123044" font-size="18" font-weight="700" text-anchor="end">52</text>
+<text x="923" y="189" fill="#123044" font-size="18" font-weight="700" text-anchor="end">61</text>
+<text x="30" y="239" fill="#123044" font-size="18" font-weight="700" text-anchor="start">EXAMM - 6</text>
+<rect x="201" y="223" width="141.53" height="20" fill="#AC5314"/>
+<text x="353.53" y="239" fill="#123044" font-size="18" font-weight="700" text-anchor="start">23.59</text>
+<text x="679" y="239" fill="#123044" font-size="18" font-weight="700" text-anchor="end">251</text>
+<text x="793" y="239" fill="#123044" font-size="18" font-weight="700" text-anchor="end">1,992</text>
+<text x="923" y="239" fill="#123044" font-size="18" font-weight="700" text-anchor="end">1,647</text>
+<text x="30" y="289" fill="#123044" font-size="18" font-weight="700" text-anchor="start">EXAMM - 7</text>
+<rect x="201" y="273" width="286.07" height="20" fill="#007565"/>
+<text x="498.07" y="289" fill="#123044" font-size="18" font-weight="700" text-anchor="start">47.68</text>
+<text x="679" y="289" fill="#123044" font-size="18" font-weight="700" text-anchor="end">23,533</text>
+<text x="793" y="289" fill="#123044" font-size="18" font-weight="700" text-anchor="end">32,105</text>
+<text x="923" y="289" fill="#123044" font-size="18" font-weight="700" text-anchor="end">9,743</text>
+<rect x="0" y="342" width="960" height="83" fill="#EAF2F4"/>
+<text x="30" y="374" fill="#123044" font-size="17" font-weight="700" text-anchor="start">EXAMM - 7 used 51.0% more GPU time than Compact TRACE across the three strokes.</text>
+<text x="30" y="401" fill="#466070" font-size="16" font-weight="400" text-anchor="start">Severe pairs overlap by more than half their summed radii. Timings exclude rendering. No repeat trials.</text>
+</g>
+</svg>

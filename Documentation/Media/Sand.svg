@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="452" viewBox="0 0 960 452" role="img" aria-labelledby="title description">
+<title id="title">Position error on the Sand test sets</title>
+<desc id="description">Mean rollout position RMSE. Lower is better. 2D Sand with 30 scenes. Uniform weights 0.19564, Learned graph 0.17236, Published TRACE 0.09330, 30% goal 0.06531. 3D Sand with 100 scenes. Uniform weights 0.19569, Learned graph 0.18766, Published TRACE 0.09890, 30% goal 0.06923.</desc>
+<rect width="960" height="452" fill="#FAFCFD"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="960" height="6" fill="#007565"/>
+<text x="30" y="47" fill="#123044" font-size="28" font-weight="700" text-anchor="start">Position error on the Sand test sets</text>
+<text x="30" y="76" fill="#466070" font-size="17" font-weight="400" text-anchor="start">EXAMM - 7   ·   300 predicted steps per scene   ·   Mean rollout RMSE in dataset units   ·   Lower is better</text>
+<path d="M30 97 L930 97" stroke="#C8D8DD" fill="none"/>
+<text x="30" y="130" fill="#123044" font-size="17" font-weight="700" text-anchor="start">Model or target</text>
+<text x="30" y="173" fill="#123044" font-size="17" font-weight="700" text-anchor="start">Uniform weights</text>
+<text x="30" y="219" fill="#123044" font-size="17" font-weight="700" text-anchor="start">Learned graph</text>
+<text x="30" y="265" fill="#123044" font-size="17" font-weight="700" text-anchor="start">Published TRACE</text>
+<text x="30" y="311" fill="#123044" font-size="17" font-weight="700" text-anchor="start">30% goal</text>
+<text x="208" y="130" fill="#123044" font-size="18" font-weight="700" text-anchor="start">2D Sand   ·   30 scenes</text>
+<path d="M208 147 L208 330" stroke="#91ABB8" fill="none"/>
+<text x="208" y="350" fill="#466070" font-size="14" font-weight="400" text-anchor="middle">0.00</text>
+<path d="M269.5 147 L269.5 330" stroke="#DFE9EC" fill="none"/>
+<text x="269.5" y="350" fill="#466070" font-size="14" font-weight="400" text-anchor="middle">0.05</text>
+<path d="M331 147 L331 330" stroke="#DFE9EC" fill="none"/>
+<text x="331" y="350" fill="#466070" font-size="14" font-weight="400" text-anchor="middle">0.10</text>
+<path d="M392.5 147 L392.5 330" stroke="#DFE9EC" fill="none"/>
+<text x="392.5" y="350" fill="#466070" font-size="14" font-weight="400" text-anchor="middle">0.15</text>
+<path d="M454 147 L454 330" stroke="#DFE9EC" fill="none"/>
+<text x="454" y="350" fill="#466070" font-size="14" font-weight="400" text-anchor="middle">0.20</text>
+<rect x="208" y="157" width="240.63" height="20" fill="#AC5314"/>
+<text x="458.63" y="173" fill="#123044" font-size="17" font-weight="700" text-anchor="start">0.19564</text>
+<rect x="208" y="203" width="212" height="20" fill="#007565"/>
+<text x="430" y="219" fill="#123044" font-size="17" font-weight="700" text-anchor="start">0.17236</text>
+<rect x="208" y="249" width="114.76" height="20" fill="#385C98"/>
+<text x="332.76" y="265" fill="#123044" font-size="17" font-weight="700" text-anchor="start">0.09330</text>
+<rect x="208" y="295" width="80.33" height="20" fill="#F2F7FA" stroke="#123044" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="298.33" y="311" fill="#123044" font-size="17" font-weight="700" text-anchor="start">0.06531</text>
+<text x="581" y="130" fill="#123044" font-size="18" font-weight="700" text-anchor="start">3D Sand   ·   100 scenes</text>
+<path d="M581 147 L581 330" stroke="#91ABB8" fill="none"/>
+<text x="581" y="350" fill="#466070" font-size="14" font-weight="400" text-anchor="middle">0.00</text>
+<path d="M642.5 147 L642.5 330" stroke="#DFE9EC" fill="none"/>
+<text x="642.5" y="350" fill="#466070" font-size="14" font-weight="400" text-anchor="middle">0.05</text>
+<path d="M704 147 L704 330" stroke="#DFE9EC" fill="none"/>
+<text x="704" y="350" fill="#466070" font-size="14" font-weight="400" text-anchor="middle">0.10</text>
+<path d="M765.5 147 L765.5 330" stroke="#DFE9EC" fill="none"/>
+<text x="765.5" y="350" fill="#466070" font-size="14" font-weight="400" text-anchor="middle">0.15</text>
+<path d="M827 147 L827 330" stroke="#DFE9EC" fill="none"/>
+<text x="827" y="350" fill="#466070" font-size="14" font-weight="400" text-anchor="middle">0.20</text>
+<rect x="581" y="157" width="240.7" height="20" fill="#AC5314"/>
+<text x="831.7" y="173" fill="#123044" font-size="17" font-weight="700" text-anchor="start">0.19569</text>
+<rect x="581" y="203" width="230.82" height="20" fill="#007565"/>
+<text x="821.82" y="219" fill="#123044" font-size="17" font-weight="700" text-anchor="start">0.18766</text>
+<rect x="581" y="249" width="121.65" height="20" fill="#385C98"/>
+<text x="712.65" y="265" fill="#123044" font-size="17" font-weight="700" text-anchor="start">0.09890</text>
+<rect x="581" y="295" width="85.15" height="20" fill="#F2F7FA" stroke="#123044" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="676.15" y="311" fill="#123044" font-size="17" font-weight="700" text-anchor="start">0.06923</text>
+<rect x="0" y="369" width="960" height="83" fill="#EAF2F4"/>
+<text x="30" y="401" fill="#123044" font-size="17" font-weight="700" text-anchor="start">Learned weights reduced error by 11.90% in 2D and 4.10% in 3D versus uniform weights.</text>
+<text x="30" y="428" fill="#466070" font-size="16" font-weight="400" text-anchor="start">The goal is 30% below the rounded TRACE means in Tables A.3 and A.4. Both local models ran on CPU.</text>
+</g>
+</svg>

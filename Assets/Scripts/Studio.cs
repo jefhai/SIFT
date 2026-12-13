@@ -14,18 +14,19 @@ public partial class Studio : MonoBehaviour {
     bool substeps=>ScenePhysics.UsesSubsteps(mode);
     bool shortSteps=true,learned=true;
     const string defaultScene="EXAMM2";
-    // Keep the card, number badge and keyboard shortcut together.
+    // Creation order, with compact TRACE beside its GPU comparator.
+    // Preserve the published shortcuts when rearranging cards.
     static readonly (int key,string name,string caption)[] menuScenes={
-        (4,defaultScene,"Learned grain contacts"),
+        (1,"Talus","Heightfield and loose grains on CPU"),
+        (2,"Grain","GPU particle contacts"),
         (5,"TRACE","Attention and a trained GRU"),
+        (3,"EXAMM","Scoop forecast and local passes"),
+        (4,defaultScene,"Learned grain contacts"),
         (6,"EXAMM3","Attention and an evolved cell"),
         (7,"EXAMM4","Evolved grain contacts · rotation"),
         (8,"EXAMM5","Learned impulses · scoop substeps"),
         (9,"EXAMM6","Learned surface contacts"),
-        (0,"EXAMM7","Neural contact graph · gravity"),
-        (3,"EXAMM","Scoop forecast and local passes"),
-        (2,"Grain","GPU particle contacts"),
-        (1,"Talus","Heightfield and loose grains on CPU")
+        (0,"EXAMM7","Neural contact graph · gravity")
     };
     Camera cam;
     GameObject tray,scoop,desk;
@@ -41,7 +42,8 @@ public partial class Studio : MonoBehaviour {
     string failure;
     Vector3 lastMouse;
     int frameNo;
-    bool checking;
+    bool checking,reel;
+    static readonly string[] reelScenes={"Grain","TRACE","EXAMM7"};
     // Full stroke, slat changes and reset for each solver, then short reloads.
     // Every solver switch goes through Lab in the same player process.
     static readonly string[] checkOrder={
@@ -58,6 +60,9 @@ public partial class Studio : MonoBehaviour {
         Debug.Log("SIFT | entering "+mode);
         string[] args=Environment.GetCommandLineArgs();
         int test=Array.IndexOf(args,"-sift-check");
+        int record=Array.IndexOf(args,"-sift-reel");
+        reel=record>=0 && record+1<args.Length;
+        if(reel)test=record;
         checking=test>=0 && test+1<args.Length;
         if(checking){checkDir=args[test+1];Directory.CreateDirectory(checkDir);}
         QualitySettings.vSyncCount=0;
@@ -89,7 +94,7 @@ public partial class Studio : MonoBehaviour {
         cam.backgroundColor=new Color(.89f,.89f,.855f);
         cam.allowHDR=false;
         if(checking){
-            captureTarget=new RenderTexture(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32);
+            captureTarget=new RenderTexture(reel?832:Screen.width,reel?720:Screen.height,24,RenderTextureFormat.ARGB32);
             captureTarget.antiAliasing=1;
             cam.targetTexture=captureTarget;
             cam.enabled=false;
@@ -109,7 +114,7 @@ public partial class Studio : MonoBehaviour {
         if(!menu)gyro=new GyroInput();
         ResetWorld();
         lastMouse=Input.mousePosition;
-        if(checking)StartCoroutine(Checks());
+        if(checking)StartCoroutine(reel?Comparison():Checks());
     }
     void ResetWorld(){
         held=finishStroke=disturbed=false;paused=false;settings=false;accumulator=rollTime=0;
@@ -253,9 +258,10 @@ public partial class Studio : MonoBehaviour {
             clay.SetFloat("_Pitch",.109f/(slats+1));
             clay.SetBuffer("_Grains",scene.Data);
             var rp=new RenderParams(clay){worldBounds=new Bounds(Vector3.zero,Vector3.one*1.5f),camera=cam,shadowCastingMode=ShadowCastingMode.Off};
-            Graphics.RenderPrimitives(rp,MeshTopology.Triangles,scene.Count*6);
+            if(!reel)Graphics.RenderPrimitives(rp,MeshTopology.Triangles,scene.Count*6);
         }
-        if(captureTarget)cam.Render();
+        if(reel && !menu && frameNo%3==0)RecordViews(frameNo+1);
+        else if(captureTarget && !reel)cam.Render();
         frameNo++;
     }
     void ToggleSettings(){
@@ -278,6 +284,44 @@ public partial class Studio : MonoBehaviour {
         else if(f<74){float t=(f-41)/32f;pose.x=Mathf.Lerp(.085f,.066f,t);pose.z=Mathf.Lerp(-.05f,.05f,t);pose.y=Mathf.Lerp(.025f,.018f,t);pose.pitch=Mathf.Lerp(.22f,.10f,t);}
         else if(f<100){float t=(f-73)/26f;pose.y=Mathf.Lerp(.018f,.125f,t);pose.pitch=Mathf.Lerp(.10f,-.09f,t);}
         else if(f>=124 && f<165)pose.pitch=Mathf.Lerp(-.09f,1.05f,(f-123)/41f);
+    }
+    // Both views read exactly the same rendered particle buffer. No solver
+    // step, pose update, camera smoothing or HUD is interleaved between them.
+    void RecordViews(int frame){
+        var saved=RenderTexture.active;
+        var shot=new Texture2D(captureTarget.width,captureTarget.height,TextureFormat.RGB24,false);
+        void View(string label,float angle,float pitch,float range,Vector3 focus){
+            var rotation=Quaternion.Euler(pitch,angle,0);
+            cam.aspect=(float)captureTarget.width/captureTarget.height;
+            cam.transform.SetPositionAndRotation(focus-rotation*Vector3.forward*range,rotation);
+            // An immediate camera render consumes the procedural draw.
+            // Submit it once for each camera, including the second view.
+            var draw=new RenderParams(clay){worldBounds=new Bounds(Vector3.zero,Vector3.one*1.5f),camera=cam,shadowCastingMode=ShadowCastingMode.Off};
+            Graphics.RenderPrimitives(draw,MeshTopology.Triangles,scene.Count*6);
+            cam.Render();
+            RenderTexture.active=captureTarget;
+            shot.ReadPixels(new Rect(0,0,shot.width,shot.height),0,0,false);
+            File.WriteAllBytes(Path.Combine(checkDir,$"{label}-{mode}-{frame:D3}.png"),shot.EncodeToPNG());
+        }
+        View("basket",131f,53f,.427f,new Vector3(.072f,.073f,.010f));
+        View("side",-116f,26f,.401f,new Vector3(.069f,.084f,.015f));
+        RenderTexture.active=saved;
+        Destroy(shot);
+    }
+    IEnumerator Comparison(){
+        if(failure!=null){Debug.LogError(failure);Application.Quit(3);yield break;}
+        if(menu){yield return null;Switch(reelScenes[0]);yield break;}
+        int index=Array.IndexOf(reelScenes,mode);
+        if(index<0 || slats!=12){Application.Quit(6);yield break;}
+        for(;;){
+            yield return new WaitForEndOfFrame();
+            if((frameNo==1 || frameNo==101 || frameNo==184) && !CheckWorld())yield break;
+            if(frameNo<184)continue;
+            Debug.Log("SIFT | recorded 62 pairs of views for "+mode);
+            if(index+1<reelScenes.Length)Switch(reelScenes[index+1]);
+            else{Debug.Log("SIFT | PASS comparison capture");Application.Quit(0);}
+            yield break;
+        }
     }
     bool CheckWorld(){
         try{scene.Validate();return true;}

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="681" viewBox="0 0 1200 681" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+<title id="title">The recurrent cell and impulse decoder</title>
+<desc id="desc">A scalar delta-RNN combines normal damping with the previous contact state. The network reads current features and the updated state to predict impulse magnitudes. A separate friction fit and coded constraints limit the result.</desc>
+<defs><marker id="tip" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12Z" fill="#123044"/></marker></defs>
+<rect x="1" y="1" width="1198" height="679" rx="18" fill="#f8faf9" stroke="#f8faf9" stroke-width="2"/>
+<rect x="32" y="25" width="60" height="46" rx="10" fill="#123044" stroke="#123044" stroke-width="2"/>
+<text x="62" y="56" font-size="24" fill="#ffffff" font-weight="700" text-anchor="middle">02</text>
+<text x="112" y="60" font-size="35" fill="#123044" font-weight="700" text-anchor="start">The recurrent cell and impulse decoder</text>
+<text x="1168" y="56" font-size="21" fill="#007565" font-weight="700" text-anchor="end">EXAMM - 7</text>
+<rect x="32" y="98" width="352" height="242" rx="15" fill="#ffffff" stroke="#bbced2" stroke-width="2"/>
+<text x="54" y="140" font-size="26" fill="#123044" font-weight="700" text-anchor="start">Inputs to the Δ-RNN</text>
+<text x="54" y="184" font-size="20" fill="#007565" font-weight="700" text-anchor="start">v = scaled damping feature</text>
+<text x="54" y="224" font-size="20" fill="#007565" font-weight="700" text-anchor="start">h = previous contact state</text>
+<text x="54" y="271" font-size="21" fill="#456171" font-weight="400" text-anchor="start">With fixed damping, the state</text>
+<text x="54" y="301" font-size="21" fill="#456171" font-weight="400" text-anchor="start">tracks contact age.</text>
+<path d="M389 219H424" fill="none" stroke="#123044" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="432" y="98" width="736" height="242" rx="15" fill="#e3f5f0" stroke="#007565" stroke-width="2"/>
+<text x="456" y="140" font-size="26" fill="#123044" font-weight="700" text-anchor="start">One scalar update</text>
+<text x="1140" y="138" font-size="20" fill="#456171" font-weight="400" text-anchor="end">σ is the logistic function</text>
+<text x="456" y="185" font-size="23" fill="#123044" font-weight="400" text-anchor="start">q = w₃ h</text>
+<text x="656" y="185" font-size="23" fill="#123044" font-weight="400" text-anchor="start">z = σ(v + w₄)</text>
+<text x="456" y="215" font-size="23" fill="#123044" font-weight="400" text-anchor="start">c = tanh((w₀ + 2) q v + (w₁ + 1) q + (w₂ + 1) v + w₅)</text>
+<rect x="453" y="244" width="693" height="68" rx="9" fill="#007565" stroke="#007565" stroke-width="2"/>
+<text x="476" y="287" font-size="26" fill="#ffffff" font-weight="700" text-anchor="start">h′ = tanh((1 − z) c + z h)</text>
+<text x="1120" y="286" font-size="20" fill="#ffffff" font-weight="400" text-anchor="end">Save for the next step</text>
+<path d="M800 342V374" fill="none" stroke="#123044" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="32" y="382" width="1136" height="82" rx="15" fill="#ffffff" stroke="#bbced2" stroke-width="2"/>
+<text x="56" y="432" font-size="24" fill="#007565" font-weight="700" text-anchor="start">52 shared parameters</text>
+<text x="344" y="431" font-size="22" fill="#123044" font-weight="400" text-anchor="start">Current pair features and h′ produce two dimensionless outputs, x and y.</text>
+<path d="M304 466V498" fill="none" stroke="#123044" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M891 466V498" fill="none" stroke="#123044" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="32" y="506" width="545" height="144" rx="15" fill="#fff0df" stroke="#ce8049" stroke-width="2"/>
+<rect x="606" y="506" width="562" height="144" rx="15" fill="#fff0df" stroke="#ce8049" stroke-width="2"/>
+<text x="55" y="547" font-size="26" fill="#123044" font-weight="700" text-anchor="start">Normal impulse per reduced mass</text>
+<text x="55" y="587" font-size="23" fill="#123044" font-weight="400" text-anchor="start">N = min(cap, 2 V max(0, x))</text>
+<text x="55" y="624" font-size="20" fill="#456171" font-weight="400" text-anchor="start">The work limit bounds the normal response.</text>
+<text x="628" y="547" font-size="26" fill="#123044" font-weight="700" text-anchor="start">Shear impulse per reduced mass</text>
+<text x="628" y="587" font-size="23" fill="#123044" font-weight="400" text-anchor="start">T = min(μ N, (2 / 3.5) s max(0, y))</text>
+<text x="628" y="624" font-size="20" fill="#456171" font-weight="400" text-anchor="start">A separate friction fit sets μ. Shear opposes slip.</text>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+<title id="title">From grain positions to weighted contacts</title>
+<desc id="desc">Build a fresh graph from overlapping predicted positions. Score the edges, pool by grain, and combine the two endpoint gains. Store one recurrent scalar with each persistent neighbour association.</desc>
+<defs><marker id="tip" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12Z" fill="#123044"/></marker></defs>
+<rect x="1" y="1" width="1198" height="638" rx="18" fill="#f8faf9" stroke="#f8faf9" stroke-width="2"/>
+<rect x="32" y="25" width="60" height="46" rx="10" fill="#123044" stroke="#123044" stroke-width="2"/>
+<text x="62" y="56" font-size="24" fill="#ffffff" font-weight="700" text-anchor="middle">01</text>
+<text x="112" y="60" font-size="35" fill="#123044" font-weight="700" text-anchor="start">From grain positions to weighted contacts</text>
+<text x="1168" y="56" font-size="21" fill="#007565" font-weight="700" text-anchor="end">EXAMM - 7</text>
+<rect x="32" y="98" width="340" height="250" rx="15" fill="#ffffff" stroke="#bbced2" stroke-width="2"/>
+<rect x="426" y="98" width="340" height="250" rx="15" fill="#e3f5f0" stroke="#007565" stroke-width="2"/>
+<rect x="820" y="98" width="348" height="250" rx="15" fill="#e3f5f0" stroke="#007565" stroke-width="2"/>
+<path d="M377 221H417" fill="none" stroke="#123044" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M771 221H811" fill="none" stroke="#123044" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<text x="54" y="142" font-size="26" fill="#123044" font-weight="700" text-anchor="start">Build the graph</text>
+<path d="M68 186H335M68 233H335M141 161V260M223 161V260M305 161V260" fill="none" stroke="#dce7e8" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="115" cy="209" r="28" fill="#e3f5f0" stroke="#007565" stroke-width="2"/>
+<circle cx="212" cy="209" r="27" fill="#e3f5f0" stroke="#007565" stroke-width="2"/>
+<circle cx="170" cy="177" r="20" fill="#e3f5f0" stroke="#007565" stroke-width="2"/>
+<circle cx="229" cy="247" r="17" fill="#e3f5f0" stroke="#007565" stroke-width="2"/>
+<circle cx="293" cy="182" r="16" fill="#e3f5f0" stroke="#007565" stroke-width="2"/>
+<circle cx="164" cy="210" r="25" fill="#123044" stroke="#123044" stroke-width="2"/>
+<path d="M115 209L164 210 212 209M164 210L170 177M212 209L229 247" fill="none" stroke="#b55115" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="115" cy="209" r="4" fill="#b55115" stroke="#ffffff" stroke-width="1"/>
+<circle cx="212" cy="209" r="4" fill="#b55115" stroke="#ffffff" stroke-width="1"/>
+<circle cx="170" cy="177" r="4" fill="#b55115" stroke="#ffffff" stroke-width="1"/>
+<circle cx="229" cy="247" r="4" fill="#b55115" stroke="#ffffff" stroke-width="1"/>
+<circle cx="164" cy="210" r="4" fill="#b55115" stroke="#ffffff" stroke-width="1"/>
+<text x="54" y="292" font-size="21" fill="#123044" font-weight="400" text-anchor="start">Connect grains that overlap</text>
+<text x="54" y="322" font-size="21" fill="#123044" font-weight="400" text-anchor="start">at their predicted positions.</text>
+<text x="448" y="142" font-size="26" fill="#123044" font-weight="700" text-anchor="start">Score each contact</text>
+<text x="448" y="182" font-size="20" fill="#007565" font-weight="700" text-anchor="start">Edge features</text>
+<text x="448" y="214" font-size="21" fill="#123044" font-weight="400" text-anchor="start">Overlap, approach speed,</text>
+<text x="448" y="244" font-size="21" fill="#123044" font-weight="400" text-anchor="start">slip and vertical alignment.</text>
+<text x="448" y="298" font-size="20" fill="#456171" font-weight="400" text-anchor="start">The fitted slip weight is zero.</text>
+<text x="842" y="142" font-size="26" fill="#123044" font-weight="700" text-anchor="start">Pool by grain</text>
+<text x="842" y="185" font-size="21" fill="#123044" font-weight="400" text-anchor="start">Each grain combines its</text>
+<text x="842" y="215" font-size="21" fill="#123044" font-weight="400" text-anchor="start">contact count and mean</text>
+<text x="842" y="245" font-size="21" fill="#123044" font-weight="400" text-anchor="start">score into a gain.</text>
+<path d="M842 266H1144" fill="none" stroke="#99caba" stroke-width="2" stroke-linejoin="round"/>
+<text x="842" y="295" font-size="21" fill="#123044" font-weight="400" text-anchor="start">Use the lower gain of the</text>
+<text x="842" y="325" font-size="21" fill="#123044" font-weight="400" text-anchor="start">two grains for each pair.</text>
+<rect x="32" y="375" width="1136" height="233" rx="15" fill="#ffffff" stroke="#bbced2" stroke-width="2"/>
+<text x="54" y="419" font-size="26" fill="#123044" font-weight="700" text-anchor="start">Contact memory across steps</text>
+<text x="1143" y="418" font-size="21" fill="#007565" font-weight="700" text-anchor="end">One scalar per active neighbour</text>
+<path d="M128 466H1030" fill="none" stroke="#bbced2" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="129" cy="466" r="10" fill="#ffffff" stroke="#007565" stroke-width="5"/>
+<text x="129" y="510" font-size="22" fill="#123044" font-weight="700" text-anchor="middle">New pair</text>
+<text x="129" y="547" font-size="20" fill="#123044" font-weight="400" text-anchor="middle">Start from zero.</text>
+<circle cx="426" cy="466" r="10" fill="#ffffff" stroke="#007565" stroke-width="5"/>
+<text x="426" y="510" font-size="22" fill="#123044" font-weight="700" text-anchor="middle">Persistent pair</text>
+<text x="426" y="547" font-size="20" fill="#123044" font-weight="400" text-anchor="middle">Match neighbour ID</text>
+<text x="426" y="575" font-size="20" fill="#123044" font-weight="400" text-anchor="middle">and prior normal.</text>
+<circle cx="730" cy="466" r="10" fill="#ffffff" stroke="#007565" stroke-width="5"/>
+<text x="730" y="510" font-size="22" fill="#123044" font-weight="700" text-anchor="middle">Write the update</text>
+<text x="730" y="547" font-size="20" fill="#123044" font-weight="400" text-anchor="middle">Pack the scalar at</text>
+<text x="730" y="575" font-size="20" fill="#123044" font-weight="400" text-anchor="middle">half precision.</text>
+<circle cx="1030" cy="466" r="10" fill="#ffffff" stroke="#b55115" stroke-width="5"/>
+<text x="1030" y="510" font-size="22" fill="#123044" font-weight="700" text-anchor="middle">Separation</text>
+<text x="1030" y="547" font-size="20" fill="#123044" font-weight="400" text-anchor="middle">Drop the old history.</text>
+</svg>

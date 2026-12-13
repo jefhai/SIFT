@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="663" viewBox="0 0 1200 663" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+<title id="title">How the pair network was selected</title>
+<desc id="desc">Three searches sampled 276 candidate pair networks. Selection combines held-out validation physics errors and complexity proxies. Seed 7741, candidate 74 won. A separate test compared the frozen response against DEM impulses.</desc>
+<defs><marker id="tip" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12Z" fill="#123044"/></marker></defs>
+<rect x="1" y="1" width="1198" height="661" rx="18" fill="#f8faf9" stroke="#f8faf9" stroke-width="2"/>
+<rect x="32" y="25" width="60" height="46" rx="10" fill="#123044" stroke="#123044" stroke-width="2"/>
+<text x="62" y="56" font-size="24" fill="#ffffff" font-weight="700" text-anchor="middle">03</text>
+<text x="112" y="60" font-size="35" fill="#123044" font-weight="700" text-anchor="start">How the pair network was selected</text>
+<text x="1168" y="56" font-size="21" fill="#007565" font-weight="700" text-anchor="end">EXAMM - 7</text>
+<rect x="32" y="98" width="338" height="165" rx="15" fill="#ffffff" stroke="#bbced2" stroke-width="2"/>
+<text x="54" y="139" font-size="26" fill="#123044" font-weight="700" text-anchor="start">Prepare DEM targets</text>
+<text x="54" y="179" font-size="20" fill="#123044" font-weight="400" text-anchor="start">66 training simulations</text>
+<text x="54" y="209" font-size="20" fill="#123044" font-weight="400" text-anchor="start">2,660 contact intervals</text>
+<text x="54" y="239" font-size="20" fill="#123044" font-weight="400" text-anchor="start">Up to 16 steps per sequence</text>
+<path d="M375 181H415" fill="none" stroke="#123044" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="424" y="98" width="340" height="165" rx="15" fill="#ffffff" stroke="#bbced2" stroke-width="2"/>
+<text x="446" y="139" font-size="26" fill="#123044" font-weight="700" text-anchor="start">Evolve the network</text>
+<text x="446" y="179" font-size="20" fill="#123044" font-weight="400" text-anchor="start">3 seeds × 92 candidates</text>
+<text x="446" y="209" font-size="20" fill="#123044" font-weight="400" text-anchor="start">8 backpropagation iterations</text>
+<text x="446" y="239" font-size="20" fill="#123044" font-weight="400" text-anchor="start">per candidate</text>
+<path d="M769 181H814" fill="none" stroke="#123044" stroke-width="3" stroke-linejoin="round" marker-end="url(#tip)"/>
+<rect x="822" y="98" width="346" height="165" rx="15" fill="#ffffff" stroke="#bbced2" stroke-width="2"/>
+<text x="844" y="139" font-size="26" fill="#123044" font-weight="700" text-anchor="start">Rank on validation</text>
+<text x="844" y="179" font-size="20" fill="#123044" font-weight="400" text-anchor="start">1,366 contact intervals</text>
+<text x="844" y="209" font-size="20" fill="#123044" font-weight="400" text-anchor="start">Score impulse, work, drift,</text>
+<text x="844" y="239" font-size="20" fill="#123044" font-weight="400" text-anchor="start">penetration and rest errors.</text>
+<rect x="32" y="288" width="1136" height="216" rx="15" fill="#ffffff" stroke="#bbced2" stroke-width="2"/>
+<text x="54" y="330" font-size="26" fill="#123044" font-weight="700" text-anchor="start">Best candidate per search</text>
+<text x="1140" y="329" font-size="21" fill="#007565" font-weight="700" text-anchor="end">Lower selection score wins</text>
+<text x="115" y="368" font-size="20" fill="#456171" font-weight="700" text-anchor="middle">Seed</text>
+<text x="291" y="368" font-size="20" fill="#456171" font-weight="700" text-anchor="middle">Candidate</text>
+<text x="480" y="368" font-size="20" fill="#456171" font-weight="700" text-anchor="middle">Parameters</text>
+<text x="669" y="368" font-size="20" fill="#456171" font-weight="700" text-anchor="middle">State values</text>
+<text x="863" y="368" font-size="20" fill="#456171" font-weight="700" text-anchor="middle">Nonlinear ops</text>
+<text x="1066" y="368" font-size="20" fill="#456171" font-weight="700" text-anchor="middle">Score</text>
+<rect x="48" y="411" width="1104" height="39" rx="7" fill="#007565" stroke="#007565" stroke-width="2"/>
+<text x="115" y="401" font-size="22" fill="#123044" font-weight="400" text-anchor="middle">7101</text>
+<text x="291" y="401" font-size="22" fill="#123044" font-weight="400" text-anchor="middle">89</text>
+<text x="480" y="401" font-size="22" fill="#123044" font-weight="400" text-anchor="middle">44</text>
+<text x="669" y="401" font-size="22" fill="#123044" font-weight="400" text-anchor="middle">2</text>
+<text x="863" y="401" font-size="22" fill="#123044" font-weight="400" text-anchor="middle">16</text>
+<text x="1066" y="401" font-size="22" fill="#123044" font-weight="400" text-anchor="middle">0.022803</text>
+<text x="115" y="438" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle">7741</text>
+<text x="291" y="438" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle">74</text>
+<text x="480" y="438" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle">52</text>
+<text x="669" y="438" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<text x="863" y="438" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle">17</text>
+<text x="1066" y="438" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle">0.021788</text>
+<text x="115" y="475" font-size="22" fill="#123044" font-weight="400" text-anchor="middle">8101</text>
+<text x="291" y="475" font-size="22" fill="#123044" font-weight="400" text-anchor="middle">68</text>
+<text x="480" y="475" font-size="22" fill="#123044" font-weight="400" text-anchor="middle">62</text>
+<text x="669" y="475" font-size="22" fill="#123044" font-weight="400" text-anchor="middle">2</text>
+<text x="863" y="475" font-size="22" fill="#123044" font-weight="400" text-anchor="middle">18</text>
+<text x="1066" y="475" font-size="22" fill="#123044" font-weight="400" text-anchor="middle">0.025616</text>
+<text x="37" y="538" font-size="21" fill="#456171" font-weight="400" text-anchor="start">The score penalizes state, parameter and operation counts. The search used no GPU timings.</text>
+<rect x="32" y="563" width="1136" height="76" rx="15" fill="#e3f5f0" stroke="#007565" stroke-width="2"/>
+<text x="53" y="610" font-size="23" fill="#007565" font-weight="700" text-anchor="start">Held-out test</text>
+<text x="236" y="609" font-size="21" fill="#123044" font-weight="400" text-anchor="start">2,258 intervals</text>
+<text x="437" y="609" font-size="21" fill="#123044" font-weight="400" text-anchor="start">Mean impulse error fell from 1,246.69 to 1,177.25 nN·s</text>
+<text x="1137" y="610" font-size="24" fill="#007565" font-weight="700" text-anchor="end">−5.57%</text>
+</svg>
