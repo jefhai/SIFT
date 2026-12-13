@@ -4,7 +4,7 @@ using UnityEngine;
 
 public partial class Studio {
     // Fit the complete selector in a smaller window without shrinking the
-    // six shortcuts to accommodate the wider in-game telemetry strip.
+    // scene shortcuts to accommodate the wider in-game telemetry strip.
     float Scale=>menu ? Mathf.Min(Screen.height/860f,Screen.width/970f)
                       : Mathf.Min(Screen.height/900f,Screen.width/1160f);
     float Width=>Screen.width/Scale;
@@ -68,21 +68,22 @@ public partial class Studio {
     static string SceneLabel(string name)=>name switch {
         "EXAMM2"=>"EXAMM - 2",
         "EXAMM3"=>"EXAMM - 3",
+        "EXAMM4"=>"EXAMM - 4",
         _=>name
     };
     void Entry(float x,float y,int key,string name,string caption){
         bool primary=name==defaultScene;
-        var r=new Rect(x,y,CardWidth,78);
+        var r=new Rect(x,y,CardWidth,67);
         bool hover=Hit(r);
         Box(x,y+3,r.width,r.height,new Color(0,.06f,.06f,.062f),15);
         Box(x,y,r.width,r.height,primary?(hover?Sea:Ink):(hover?Warm:Paper),15);
         Color fg=primary?Paper:Ink;
-        Say(x+20,y+9,290,31,SceneLabel(name),23,fg,bold);
-        Say(x+20,y+40,306,26,caption,16,primary?Hex(0xC2D8D1):Muted);
+        Say(x+20,y+5,290,30,SceneLabel(name),23,fg,bold);
+        Say(x+20,y+34,306,24,caption,16,primary?Hex(0xC2D8D1):Muted);
         float badge=x+r.width-55;
-        if(primary)Say(badge-66,y+21,54,35,"ENTER",15,Paper,mono,TextAnchor.MiddleRight);
-        Box(badge,y+21,35,35,primary?Orange:Hex(0xE4EBE4),10);
-        Say(badge,y+20,35,35,key.ToString(),19,primary?Paper:Sea,bold,TextAnchor.MiddleCenter);
+        if(primary)Say(badge-66,y+16,54,35,"ENTER",15,Paper,mono,TextAnchor.MiddleRight);
+        Box(badge,y+16,35,35,primary?Orange:Hex(0xE4EBE4),10);
+        Say(badge,y+15,35,35,key.ToString(),19,primary?Paper:Sea,bold,TextAnchor.MiddleCenter);
         if(Press(r))Switch(name);
     }
     void MainMenu(){
@@ -93,7 +94,7 @@ public partial class Studio {
         Say(x+2,y+138,300,30,"Select a scene",21,Ink,bold);
         for(int i=0;i<menuScenes.Length;i++){
             var item=menuScenes[i];
-            Entry(x,y+180+i*87,item.key,item.name,item.caption);
+            Entry(x,y+176+i*75,item.key,item.name,item.caption);
         }
         Say(x+2,y+706,CardWidth,26,"Dry bentonite    /    8.36 kg    /    50 mm fill",16,Muted);
         if(Button(x,y+746,92,42,"Quit"))Application.Quit();

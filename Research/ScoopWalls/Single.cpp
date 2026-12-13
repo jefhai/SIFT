@@ -31,7 +31,7 @@ struct Test{
     ComPtr<ID3D11UnorderedAccessView> views[8];
     vector<ComPtr<ID3D11ComputeShader>> shaders;
     UINT zero[4]={};
-    Test(const Path& dir,bool modern,unsigned count=1){
+    Test(const Path& dir,bool modern,unsigned count=1,unsigned cacheRows=0){
         check(D3D11CreateDevice(nullptr,D3D_DRIVER_TYPE_HARDWARE,nullptr,0,nullptr,0,D3D11_SDK_VERSION,&dev,nullptr,&ctx));
         ID3D11UnorderedAccessView* v[8];
         for(int i=0;i<8;i++){
@@ -39,7 +39,7 @@ struct Test{
             d.StructureByteStride=(i==2||i==3||i==6)?4:16;
             // For a single pair, the first tick allocates at most one page
             // in each of pools 0 and 1, in bank zero only.
-            d.ByteWidth=d.StructureByteStride*(i==7?GRAPH_START(count)+(count==2?20:0):i==2?164*116*104:count);
+            d.ByteWidth=d.StructureByteStride*(i==7?(cacheRows?cacheRows:GRAPH_START(count)+(count==2?20:0)):i==2?164*116*104:count);
             d.MiscFlags=D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;
             d.BindFlags=D3D11_BIND_UNORDERED_ACCESS;
             check(dev->CreateBuffer(&d,nullptr,&b[i]));

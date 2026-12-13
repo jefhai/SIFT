@@ -1,6 +1,6 @@
 # Sift
 
-Open **Play/Sift.exe** on Windows. Choose **5** for **TRACE**, **6** for **EXAMM - 3**, or **Enter / 4** for **EXAMM - 2**. Press **Esc** to compare another scene in the same player. Every entry starts a fresh bed and clears model history. The slat preference carries over.
+Open **Play/Sift.exe** on Windows. Choose **7** for [**EXAMM - 4**](Approaches/07-EXAMM-4/README.md), **5** for **TRACE**, **6** for **EXAMM - 3**, or **Enter / 4** for **EXAMM - 2**. Press **Esc** to compare another scene in the same player. Every entry starts a fresh bed and clears model history. The slat preference carries over.
 
 The two experimental graph scenes start with **Scoop substeps** on **Auto**. Press **Tab** and switch that setting to **Off** to try a single physics step instead. The [original interactive comparison](Approaches/05-TRACE/Benchmark/results/Report.html) shows the same three scoop strokes for both settings and the archived solver.
 
@@ -28,12 +28,13 @@ See the [scoop and gravity regression](Research/ScoopWalls/Regression.md) for th
 | Tab / P / R | Settings / pause / refill |
 | Esc | Close Settings, return to scenes, or quit from the main menu |
 | 1 / 2 / 3 / 4 | Choose Talus / Grain / EXAMM / EXAMM - 2 from the menu |
-| 5 / 6 | Choose TRACE / EXAMM - 3 from the menu |
+| 5 / 6 / 7 | Choose TRACE / EXAMM - 3 / EXAMM - 4 from the menu |
 
 ## Scene archive
 
 | Scene | Native code and research | What runs |
 |---|---|---|
+| **07 · EXAMM - 4** | [Training data, evolution and full-bed results](Approaches/07-EXAMM-4/README.md) | EXAMM4.dll pairs a shared recurrent contact model with analytical gravity, rotating grains, a friction limit, rolling resistance and scoop boundaries. |
 | **06 · EXAMM - 3** | [Graph and evolved cell](Approaches/06-EXAMM-3/README.md) | EXAMM3.dll combines attention over neighbouring contacts with the evolved recurrent core of genome 947. |
 | **05 · TRACE** | [Implementation and reference](Approaches/05-TRACE/README.md) | TRACE.dll runs a compact locally trained GRU and two message-passing rounds. The original full-width Sand-3D weights are tested separately on CPU. |
 | **04 · EXAMM - 2** | [Contact solver, tests and limits](Approaches/04-EXAMM-2/README.md) | EXAMM2.dll uses genome 947, contact history and bounded shear on the full GPU bed. The menu also retains the earlier implementation. |
@@ -70,5 +71,5 @@ The scope is dry litter. No liquid, clumps, cats or waste are included. The solv
 - **Play/** is the runnable Windows x64 build. Keep Sift_Data and the supporting libraries next to Sift.exe.
 - **Approaches/** contains one numbered source and research folder per approach plus Shared.h for pose and particle layouts.
 - **Assets/StreamingAssets/Approaches/** contains each scene's compiled DLL and any companion data. Unity copies those folders to Play/Sift_Data/StreamingAssets/Approaches. DLL loading uses absolute paths inside this installation.
-- **Assets/Scenes/** holds Lab and six simulation scenes. **Assets/Scripts/** provides input, UI, geometry and the native host. **Assets/Resources/** contains the rendering shaders. The Unity project root is this folder.
+- **Assets/Scenes/** holds Lab and seven simulation scenes. **Assets/Scripts/** provides input, UI, geometry and the native host. **Assets/Resources/** contains the rendering shaders. The Unity project root is this folder.
 - **Tools/** contains the native build script. [Development notes](Documentation/Development.md) describe the rebuild, verification and procedure for preserving old approaches.

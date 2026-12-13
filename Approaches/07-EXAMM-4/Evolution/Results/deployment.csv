@@ -1,0 +1,3 @@
+stage,steps,scalar_comparisons,max_abs_normalized_error
+01-Medium,512,1024,2.700835466e-08
+02-Small,512,1024,1.490116119e-08

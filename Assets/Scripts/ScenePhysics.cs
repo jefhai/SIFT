@@ -17,10 +17,10 @@ public struct Pose {
 // DLL code is loaded on demand once per process. Each scene gets a fresh world.
 // Pending render callbacks retain native GPU resources past the scene boundary.
 public sealed class ScenePhysics : IDisposable {
-    // The newest controllers subdivide physical steps. Earlier controllers
+    // The graph controllers subdivide physical steps. The adaptive controllers
     // schedule extra position projections using the same telemetry layout.
     public static bool UsesSubsteps(string name)=>name=="TRACE" || name=="EXAMM3";
-    public static bool HasContacts(string name)=>name=="EXAMM2" || UsesSubsteps(name);
+    public static bool HasContacts(string name)=>name=="EXAMM2" || name=="EXAMM4" || UsesSubsteps(name);
     public static bool HasForecast(string name)=>name=="EXAMM" || HasContacts(name);
     [StructLayout(LayoutKind.Sequential)]
     public struct Telemetry {
@@ -106,6 +106,7 @@ public sealed class ScenePhysics : IDisposable {
                 "EXAMM2"=>"04-EXAMM-2",
                 "TRACE"=>"05-TRACE",
                 "EXAMM3"=>"06-EXAMM-3",
+                "EXAMM4"=>"07-EXAMM-4",
                 _=>throw new InvalidOperationException("Unknown approach "+name)
             };
             string dir=Path.Combine(root,folder);

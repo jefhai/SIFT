@@ -19,6 +19,7 @@ public partial class Studio : MonoBehaviour {
         (4,defaultScene,"Learned grain contacts"),
         (5,"TRACE","Attention and a trained GRU"),
         (6,"EXAMM3","Attention and an evolved cell"),
+        (7,"EXAMM4","Evolved grain contacts · rotation"),
         (3,"EXAMM","Scoop forecast and local passes"),
         (2,"Grain","GPU particle contacts"),
         (1,"Talus","Heightfield and loose grains on CPU")
@@ -41,8 +42,8 @@ public partial class Studio : MonoBehaviour {
     // Full stroke, slat changes and reset for each solver, then short reloads.
     // Every solver switch goes through Lab in the same player process.
     static readonly string[] checkOrder={
-        "EXAMM","Grain","Talus","EXAMM2","TRACE","EXAMM3",
-        "EXAMM","EXAMM2","TRACE","EXAMM3"
+        "EXAMM","Grain","Talus","EXAMM2","TRACE","EXAMM3","EXAMM4",
+        "EXAMM","EXAMM2","TRACE","EXAMM3","EXAMM4"
     };
     static int phase;
     static string checkDir;

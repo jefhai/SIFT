@@ -1,5 +1,12 @@
 # Sift research and development
 
+## 07 · EXAMM - 4
+
+- [x] Index small double-precision training simulations by case, material, seed and split. Train a recurrent teacher, distil through two decreasing EXAMM size budgets and measure each candidate on the GPU. [Experiment and limits](Approaches/07-EXAMM-4/README.md).
+- [x] Ship the small student in its own full-bed GPU scene and compare straight and tilted scoop paths with EXAMM - 2.
+- [ ] Add a new blind material family and measure the impulse accumulated over a game step. Replay against an equivalent DEM interval with changing neighbours, full 3D shear vectors, contact birth history and work done by the scoop. Compare the structured head with and without teacher targets on multiple EXAMM seeds.
+- [ ] Profile actual device memory traffic and isolate the costs of contact lookup, spin, history transport and recurrent inference. Test adaptive scoop substeps against severe overlap at matched GPU time.
+
 ## 05 · TRACE and 06 · EXAMM - 3
 
 - [x] Build separate graph solver DLLs and menu entries using contact attention, recurrent state and message passing. Check both against PyTorch and run an [independent full-width Sand-3D reference](Approaches/05-TRACE/Reference/README.md).
