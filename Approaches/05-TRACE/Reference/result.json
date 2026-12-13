@@ -1,0 +1,87 @@
+{
+  "revision": "7c2ec2618b63f226f17cca9eb27dcb16ec784d0a",
+  "checkpoint_sha256": "c73675dd43e1627f64c589c0d0b1c61ac85cc89cfeb77c95b43cda2a5e672a57",
+  "torch_version": "2.15.0+cpu",
+  "device": "cpu",
+  "config": {
+    "model_name": "trace",
+    "dim": 3,
+    "memory": "st",
+    "skin_factor": 1.8382352941176472,
+    "radius": 0.0068,
+    "box_size": 0.6000000000000001,
+    "dt": 1.0,
+    "hidden_dim": 128,
+    "memory_dim": 16,
+    "num_layers": 8,
+    "normalize_inputs": true,
+    "boundary_features": true,
+    "vel_from_displacement": true,
+    "target_correction": true,
+    "constrained_rollout": true
+  },
+  "state_tensors": 167,
+  "parameter_count": 1083000,
+  "buffer_scalars": 30,
+  "nodes": 18,
+  "frames": [
+    {
+      "edges": 73,
+      "retained": 0,
+      "max_abs_internal_sum": 7.639755494892597e-11,
+      "max_abs_acceleration": 0.0004108770517632365,
+      "max_abs_tangent_dot": 0.00020020260126329958,
+      "first_node_acceleration": [
+        -3.3929667552001774e-05,
+        0.00022080086637288332,
+        -0.00026111688930541277
+      ],
+      "max_edge_order_acceleration_gap": 1.1496013030409813e-09,
+      "max_edge_order_memory_gap": 3.5762786865234375e-07
+    },
+    {
+      "edges": 73,
+      "retained": 73,
+      "max_abs_internal_sum": 2.3646862246096134e-11,
+      "max_abs_acceleration": 0.00043366223690100014,
+      "max_abs_tangent_dot": 0.00020703474001493305,
+      "first_node_acceleration": [
+        -2.5542329240124673e-05,
+        0.00022932345746085048,
+        -0.0001651892380323261
+      ],
+      "max_edge_order_acceleration_gap": 1.4406396076083183e-09,
+      "max_edge_order_memory_gap": 2.384185791015625e-07
+    },
+    {
+      "edges": 67,
+      "retained": 67,
+      "max_abs_internal_sum": 4.001776687800884e-11,
+      "max_abs_acceleration": 0.0004332828102633357,
+      "max_abs_tangent_dot": 0.00020988783217035234,
+      "first_node_acceleration": [
+        -2.385975676588714e-05,
+        0.000225763680646196,
+        -0.0001062060910044238
+      ],
+      "max_edge_order_acceleration_gap": 8.294591680169106e-10,
+      "max_edge_order_memory_gap": 2.384185791015625e-07
+    },
+    {
+      "edges": 73,
+      "retained": 67,
+      "max_abs_internal_sum": 4.729372449219227e-11,
+      "max_abs_acceleration": 0.0004299265565350652,
+      "max_abs_tangent_dot": 0.00021991290850564837,
+      "first_node_acceleration": [
+        -2.485092409187928e-05,
+        0.000227863754844293,
+        -7.156918582040817e-05
+      ],
+      "max_edge_order_acceleration_gap": 1.280568540096283e-09,
+      "max_edge_order_memory_gap": 2.384185791015625e-07
+    }
+  ],
+  "max_memory_vs_reset_acceleration_delta": 0.00011590053327381611,
+  "reborn_pairs": 6
+}

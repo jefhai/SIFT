@@ -1,11 +1,18 @@
 # Sift research and development
 
+## 05 · TRACE and 06 · EXAMM - 3
+
+- [x] Build separate graph solver DLLs and menu entries using contact attention, recurrent state and message passing. Check both against PyTorch and run an [independent full-width Sand-3D reference](Approaches/05-TRACE/Reference/README.md).
+- [x] Compare the three scenes on identical full-bed inputs with and without smaller local scoop steps in the two new scenes. [Measurements and limits](Approaches/05-TRACE/Benchmark/README.md)
+- [ ] Repeat over independently poured beds, slat counts and speeds. Investigate the remaining extreme pairs on the turning stroke. Measure tool work, spin, angular momentum and drift over longer holds.
+- [ ] Compare matched fixed and evolved cells under the same training budget. Evolve directly on graph trajectories, including shifting loads and moving boundaries. Measure cost per edge separately from scene timing and check the effect of graph width and depth.
+
 ## 04 · EXAMM - 2
 
 - [x] Ship contact genome 947 and a bounded shear response in a separate [playable GPU solver](Approaches/04-EXAMM-2/README.md). Preserve the original EXAMM, Grain and Talus.
 - [x] Compare CPU and GPU outputs and exercise the same scoop, hold, slat changes, reset and scene reload path with both EXAMM DLLs.
 - [x] Test rotating 3D grains with changing neighbours in the full bed. Compare persistent, projected and cleared histories. Audit contact identity, spin, GPU time and residual overlap. [Measurements](Approaches/04-EXAMM-2/Dense3D/README.md) · [Interactive comparison](Approaches/04-EXAMM-2/Dense3D/results/Comparison.html).
-- [ ] Reduce extreme compression near the back wall of the scoop. Test smaller local steps with interpolated tool motion and alternating grain and tool corrections. Repeat all three strokes. Measure severe overlap, one-second displacement, lifted mass and GPU cost on fresh packings too.
+- [x] Carry the compression investigation into the two graph scenes with local half steps and interpolated tool motion. Keep 04 frozen for comparison.
 - [ ] Train at gameplay intervals after fixing compression. Account for tool and wall torque, per-grain angular momentum, stored elastic energy, fixture work and response under a measured external load. Measure cache and dispatch costs independently.
 
 ## 03 · Machine learning with the full GPU simulation

@@ -20,4 +20,10 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/EXAMM2.unity
     guid: 504f6fb0ff8705847a42425ef3434658
+  - enabled: 1
+    path: Assets/Scenes/TRACE.unity
+    guid: cab3433b9fe7a4d4c9c7eb2588ca4b63
+  - enabled: 1
+    path: Assets/Scenes/EXAMM3.unity
+    guid: 20e042cf7b98ab64f985992604bae800
   m_configObjects: {}

@@ -1,0 +1,32 @@
+GraphCases.bin sha256=272d156af1bc7cb7b75d161eea572c8768725679eaa9bb6d5ca17003f0c7b8f8
+weights.json sha256=dcbed9ceb5dc46c401792b47a89538b40e0cf652e5eef6734978ccfc4abe2ffd
+05-TRACE/IndexNodes.cso sha256=9c099a7c3f9482f66ffc7575943227ebf2968ff79556c69b8a75e7b30c3bdd17
+05-TRACE/Encode.cso sha256=8ad26f43a4c001b63d8ed87128c1aa206dc631095e12ed3a2e41b39c82788707
+05-TRACE/Memory.cso sha256=a8bb24c0c6a490f1bf0694815f3b33cc01126916cb6ce4eb51e6eaea2159acb4
+05-TRACE/Advance.cso sha256=c90f0c416a304f1e0282f8aecac3044c98b4037d91ede399c173996d0b5f50c9
+06-EXAMM-3/IndexNodes.cso sha256=b6668396df26781f01deb9ac164128439eeff0a35cafcb04e70cc2ad18b0b4b8
+06-EXAMM-3/Encode.cso sha256=4480a0001cc642707916eb01c1b6c6fd7ae1129387560fab5169139c81f6da5c
+06-EXAMM-3/Memory.cso sha256=b7412c7c0559985dbd9a79df1cc67f94d3bf43683719a70e9ae3a4f96f423faf
+06-EXAMM-3/Advance.cso sha256=a70b683cec5aa843accb8c5392c46ba01b74301c3af7b937455868d9d055eede
+frames=8 grains=80 directed_edges=1638 hits=1236 departures=172 recontacts=62
+05-TRACE
+frame=0 edges=192 hits=0 departures=0 recontacts=0 max_abs_memory=4.172325134e-07 max_abs_acc_m_s2=3.814697266e-05 max_abs_vel_m_s=7.450580597e-08 max_abs_pos_m=4.656612873e-10
+frame=1 edges=200 hits=166 departures=26 recontacts=0 max_abs_memory=4.172325134e-07 max_abs_acc_m_s2=1.525878906e-05 max_abs_vel_m_s=2.980232239e-08 max_abs_pos_m=4.656612873e-10
+frame=2 edges=192 hits=162 departures=38 recontacts=4 max_abs_memory=3.87430191e-07 max_abs_acc_m_s2=3.433227539e-05 max_abs_vel_m_s=7.450580597e-08 max_abs_pos_m=4.656612873e-10
+frame=3 edges=212 hits=176 departures=16 recontacts=10 max_abs_memory=3.576278687e-07 max_abs_acc_m_s2=3.242492676e-05 max_abs_vel_m_s=6.891787052e-08 max_abs_pos_m=4.656612873e-10
+frame=4 edges=198 hits=178 departures=34 recontacts=4 max_abs_memory=4.768371582e-07 max_abs_acc_m_s2=1.14440918e-05 max_abs_vel_m_s=2.235174179e-08 max_abs_pos_m=2.328306437e-10
+frame=5 edges=204 hits=178 departures=20 recontacts=12 max_abs_memory=4.172325134e-07 max_abs_acc_m_s2=4.291534424e-05 max_abs_vel_m_s=8.940696716e-08 max_abs_pos_m=4.656612873e-10
+frame=6 edges=210 hits=174 departures=30 recontacts=14 max_abs_memory=3.576278687e-07 max_abs_acc_m_s2=2.670288086e-05 max_abs_vel_m_s=5.587935448e-08 max_abs_pos_m=2.328306437e-10
+frame=7 edges=230 hits=202 departures=8 recontacts=18 max_abs_memory=4.768371582e-07 max_abs_acc_m_s2=7.820129395e-05 max_abs_vel_m_s=1.564621925e-07 max_abs_pos_m=4.656612873e-10
+total_edges=1638 hits=1236 overflow=0 max_abs_memory=4.768371582e-07 max_abs_acc_m_s2=7.820129395e-05 max_abs_vel_m_s=1.564621925e-07 max_abs_pos_m=4.656612873e-10
+06-EXAMM-3
+frame=0 edges=192 hits=0 departures=0 recontacts=0 max_abs_memory=4.61935997e-07 max_abs_acc_m_s2=5.340576172e-05 max_abs_vel_m_s=1.11758709e-07 max_abs_pos_m=4.656612873e-10
+frame=1 edges=200 hits=166 departures=26 recontacts=0 max_abs_memory=4.768371582e-07 max_abs_acc_m_s2=7.820129395e-05 max_abs_vel_m_s=1.639127731e-07 max_abs_pos_m=3.725290298e-09
+frame=2 edges=192 hits=162 departures=38 recontacts=4 max_abs_memory=5.960464478e-07 max_abs_acc_m_s2=2.288818359e-05 max_abs_vel_m_s=4.842877388e-08 max_abs_pos_m=4.656612873e-10
+frame=3 edges=212 hits=176 departures=16 recontacts=10 max_abs_memory=5.960464478e-07 max_abs_acc_m_s2=7.629394531e-05 max_abs_vel_m_s=1.583248377e-07 max_abs_pos_m=2.328306437e-10
+frame=4 edges=198 hits=178 departures=34 recontacts=4 max_abs_memory=7.152557373e-07 max_abs_acc_m_s2=2.288818359e-05 max_abs_vel_m_s=4.679895937e-08 max_abs_pos_m=4.656612873e-10
+frame=5 edges=204 hits=178 departures=20 recontacts=12 max_abs_memory=6.556510925e-07 max_abs_acc_m_s2=2.956390381e-05 max_abs_vel_m_s=5.960464478e-08 max_abs_pos_m=4.656612873e-10
+frame=6 edges=210 hits=174 departures=30 recontacts=14 max_abs_memory=7.152557373e-07 max_abs_acc_m_s2=1.382827759e-05 max_abs_vel_m_s=2.980232239e-08 max_abs_pos_m=4.656612873e-10
+frame=7 edges=230 hits=202 departures=8 recontacts=18 max_abs_memory=7.152557373e-07 max_abs_acc_m_s2=6.294250488e-05 max_abs_vel_m_s=1.302105375e-07 max_abs_pos_m=4.656612873e-10
+total_edges=1638 hits=1236 overflow=0 max_abs_memory=7.152557373e-07 max_abs_acc_m_s2=7.820129395e-05 max_abs_vel_m_s=1.639127731e-07 max_abs_pos_m=3.725290298e-09
+PASS graph topology, history, memory, acceleration, velocity and position for both models

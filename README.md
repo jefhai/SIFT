@@ -1,6 +1,8 @@
 # Sift
 
-Open **Play/Sift.exe** on Windows and press **Enter** or **4** for **EXAMM - 2**. The new scene uses the trained stiffness and shear model on GPU grain contacts. Press **Esc** and then **3** to compare the original EXAMM in the same player. Every entry starts a fresh bed and clears model history. The slat preference carries over.
+Open **Play/Sift.exe** on Windows. Choose **5** for **TRACE**, **6** for **EXAMM - 3**, or **Enter / 4** for the preserved **EXAMM - 2**. Press **Esc** to compare another scene in the same player. Every entry starts a fresh bed and clears model history. The slat preference carries over.
+
+The two experimental graph scenes start with **Scoop substeps** on **Auto**. Press **Tab** and switch that setting to **Off** to try a single physics step instead. The [interactive comparison](Approaches/05-TRACE/Benchmark/results/Report.html) shows the same three scoop strokes for both settings and the archived solver.
 
 ## First scoop
 
@@ -24,17 +26,24 @@ Open **Play/Sift.exe** on Windows and press **Enter** or **4** for **EXAMM - 2**
 | Tab / P / R | Settings / pause / refill |
 | Esc | Close Settings, return to scenes, or quit from the main menu |
 | 1 / 2 / 3 / 4 | Choose Talus / Grain / EXAMM / EXAMM - 2 from the menu |
+| 5 / 6 | Choose TRACE / EXAMM - 3 from the menu |
 
 ## Scene archive
 
 | Scene | Native code and research | What runs |
 |---|---|---|
+| **06 · EXAMM - 3** | [Graph and evolved cell](Approaches/06-EXAMM-3/README.md) | EXAMM3.dll combines attention over neighbouring contacts with the evolved recurrent core of genome 947. |
+| **05 · TRACE** | [Implementation and reference](Approaches/05-TRACE/README.md) | TRACE.dll runs a compact locally trained GRU and two message-passing rounds. The original full-width Sand-3D weights are tested separately on CPU. |
 | **04 · EXAMM - 2** | [Contact solver, tests and limits](Approaches/04-EXAMM-2/README.md) | EXAMM2.dll uses genome 947, contact history and bounded shear on the full GPU bed. The menu also retains the earlier implementation. |
 | **03 · EXAMM** | [Solver, measurements and research](Approaches/03-EXAMM/README.md) | EXAMM.dll runs a trained recurrent network and five D3D11 kernels. All **1,850,398** particles are individually simulated. |
 | **02 · Grain** | [Design, sources, tests](Approaches/02-Grain/README.md) | C++ and Direct3D 11 compute. All **1,850,398** grains keep their individual radii, positions and velocities. Sleeping grains retain their state. |
 | **01 · Talus** | [Design, sources, tests](Approaches/01-Talus/README.md) | C++ column heights for the settled material and discrete grains in the basket and air. This is the lower-cost baseline. |
 
+The DLLs own the simulations. Unity passes the scoop pose and displays the resulting positions. The GPU solvers dispatch native Direct3D 11 compute shaders for contact detection, motion and tray and scoop constraints. The litter uses no Unity rigid bodies, colliders or PhysX contact solver.
+
 ### Research
+
+[Full-bed graph study](Approaches/05-TRACE/Benchmark/README.md) · [Contact network training](Approaches/05-TRACE/Training/README.md) · [Official TRACE checkpoint test](Approaches/05-TRACE/Reference/README.md)
 
 [EXAMM under the weight of surrounding litter](Approaches/03-EXAMM/ContactLab/resting/README.md) · [Explore the stack, depth and friction tests](Approaches/03-EXAMM/ContactLab/resting/results/Comparison.html)
 
@@ -59,5 +68,5 @@ The scope is dry litter. No liquid, clumps, cats or waste are included. The solv
 - **Play/** is the runnable Windows x64 build. Keep Sift_Data and the supporting libraries next to Sift.exe.
 - **Approaches/** contains one numbered source and research folder per approach plus Shared.h for pose and particle layouts.
 - **Assets/StreamingAssets/Approaches/** contains each scene's compiled DLL and any companion data. Unity copies those folders to Play/Sift_Data/StreamingAssets/Approaches. DLL loading uses absolute paths inside this installation.
-- **Assets/Scenes/** holds Lab, Talus, Grain, EXAMM and EXAMM2. **Assets/Scripts/** provides input, UI, geometry and the native host. **Assets/Resources/** contains the rendering shaders. The Unity project root is this folder.
+- **Assets/Scenes/** holds Lab and six simulation scenes. **Assets/Scripts/** provides input, UI, geometry and the native host. **Assets/Resources/** contains the rendering shaders. The Unity project root is this folder.
 - **Tools/** contains the native build script. [Development notes](Documentation/Development.md) describe the rebuild, verification and procedure for preserving old approaches.

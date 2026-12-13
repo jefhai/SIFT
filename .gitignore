@@ -4,6 +4,7 @@
 /Logs/
 /UserSettings/
 /Checks/
+__pycache__/
 /Play/
 *.csproj
 *.sln

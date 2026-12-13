@@ -3,11 +3,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public partial class Studio {
-    float Scale=>Mathf.Min(Screen.height/900f,Screen.width/1160f);
+    // Fit the complete selector in a smaller window without shrinking the
+    // six shortcuts to accommodate the wider in-game telemetry strip.
+    float Scale=>menu ? Mathf.Min(Screen.height/860f,Screen.width/970f)
+                      : Mathf.Min(Screen.height/900f,Screen.width/1160f);
     float Width=>Screen.width/Scale;
     float Height=>Screen.height/Scale;
     float CardX=>Width*.059f;
-    float CardWidth=>365;
+    float CardWidth=>392;
     Color Ink=>Hex(0x17383A);
     Color Muted=>Hex(0x4B6161);
     Color Paper=>Hex(0xFCFBF6);
@@ -62,32 +65,39 @@ public partial class Studio {
             Box(x+dx*s,y+dy*s,d*s,d*s,i==5?Orange:Ink,(int)(d*s/2));
         }
     }
-    static string SceneLabel(string name)=>name=="EXAMM2"?"EXAMM - 2":name;
-    void Entry(float x,float y,string name,string caption,bool primary=false){
-        var r=new Rect(x,y,CardWidth,98);
+    static string SceneLabel(string name)=>name switch {
+        "EXAMM2"=>"EXAMM - 2",
+        "EXAMM3"=>"EXAMM - 3",
+        _=>name
+    };
+    void Entry(float x,float y,int key,string name,string caption){
+        bool primary=name==defaultScene;
+        var r=new Rect(x,y,CardWidth,78);
         bool hover=Hit(r);
-        Box(x,y+3,r.width,r.height,new Color(0,.06f,.06f,.062f),18);
-        Box(x,y,r.width,r.height,primary?(hover?Sea:Ink):(hover?Warm:Paper),18);
+        Box(x,y+3,r.width,r.height,new Color(0,.06f,.06f,.062f),15);
+        Box(x,y,r.width,r.height,primary?(hover?Sea:Ink):(hover?Warm:Paper),15);
         Color fg=primary?Paper:Ink;
-        Say(x+21,y+17,285,32,SceneLabel(name),25,fg,bold);
-        Say(x+21,y+52,299,28,caption,16,primary?Hex(0xC2D8D1):Muted,text);
-        float cx=x+r.width-42,cy=y+49;
-        Box(cx-18,cy-18,36,36,primary?Orange:Hex(0xE4EBE4),18);
-        Say(cx-18,cy-22,36,39,"→",23,fg,bold,TextAnchor.MiddleCenter);
+        Say(x+20,y+9,290,31,SceneLabel(name),23,fg,bold);
+        Say(x+20,y+40,306,26,caption,16,primary?Hex(0xC2D8D1):Muted);
+        float badge=x+r.width-55;
+        if(primary)Say(badge-66,y+21,54,35,"ENTER",15,Paper,mono,TextAnchor.MiddleRight);
+        Box(badge,y+21,35,35,primary?Orange:Hex(0xE4EBE4),10);
+        Say(badge,y+20,35,35,key.ToString(),19,primary?Paper:Sea,bold,TextAnchor.MiddleCenter);
         if(Press(r))Switch(name);
     }
     void MainMenu(){
-        float x=CardX,y=Height*.5f-360;
+        float x=CardX,y=(Height-788)*.5f;
         Logo(x+2,y,1);
         Say(x+51,y-1,300,30,"G R A N U L A R   P H Y S I C S",15,Muted,bold);
-        Say(x-6,y+24,360,145,"Sift",112,Ink,heavy);
-        Say(x+2,y+178,300,30,"Select a scene",21,Ink,bold);
-        Entry(x,y+218,"EXAMM2","1,850,398 grains  /  Learned contacts",true);
-        Entry(x,y+328,"EXAMM","1,850,398 grains  /  Neural + GPU");
-        Entry(x,y+438,"Grain","1,850,398 grains  /  GPU");
-        Entry(x,y+548,"Talus","Heightfield + loose grains  /  CPU");
-        Say(x+2,y+664,400,27,"Dry bentonite    /    8.36 kg    /    50 mm fill",16,Muted);
-        if(Button(x,Height-87,92,42,"Quit"))Application.Quit();
+        Say(x-5,y+19,360,117,"Sift",92,Ink,heavy);
+        Say(x+2,y+138,300,30,"Select a scene",21,Ink,bold);
+        for(int i=0;i<menuScenes.Length;i++){
+            var item=menuScenes[i];
+            Entry(x,y+180+i*87,item.key,item.name,item.caption);
+        }
+        Say(x+2,y+706,CardWidth,26,"Dry bentonite    /    8.36 kg    /    50 mm fill",16,Muted);
+        if(Button(x,y+746,92,42,"Quit"))Application.Quit();
+        Say(x+104,y+746,CardWidth-104,42,"GPU scenes   ·   1,850,398 grains",15,Muted,mono,TextAnchor.MiddleRight);
     }
     bool OverUI(){
         var m=new Vector2(Input.mousePosition.x,Screen.height-Input.mousePosition.y)/Scale;
@@ -96,8 +106,8 @@ public partial class Studio {
     void Dashboard(){
         float right=Width-30;
         if(Button(30,27,114,49,"‹   Scenes"))Switch("Lab");
-        float titleWidth=mode=="EXAMM2"?324:mode=="EXAMM"?300:mode=="Grain"?279:234;
-        float countX=mode=="EXAMM2"?309:mode=="EXAMM"?285:263;
+        float titleWidth=contactStats?324:mode=="EXAMM"?300:mode=="Grain"?279:234;
+        float countX=contactStats?309:mode=="EXAMM"?285:263;
         Box(154,27,titleWidth,49,Paper,12);
         Box(174,47,10,10,(paused||settings)?Orange:Hex(0x388C76),5);
         Say(196,26,countX-196,49,SceneLabel(mode),19,Ink,bold);
@@ -110,12 +120,16 @@ public partial class Studio {
             Box(panel+143,39,1,25,Warm);
             Say(panel+161,27,141,49,$"+100 ms  {t.forecast:F0} g",16,Sea,mono);
             string details=$"Local passes   {t.level} / 8 steps";
-            if(mode=="EXAMM2"){
+            Color detailColor=Muted;
+            if(contactStats){
                 var pairs=scene.ReadContacts();
                 string rate=pairs.evaluations==0?"—":$"{100.0*pairs.retained/pairs.evaluations:F0}%";
-                details=$"Pair evaluations {pairs.evaluations:N0}  ·  History kept {rate}  ·  Passes {t.level}/8";
+                string activity=substeps?(shortSteps?$"+{t.level} substeps / 8 steps":"Substeps off"):$"Passes {t.level}/8";
+                string history=pairs.overflow==0?$"History kept {rate}":$"Cache misses {pairs.overflow:N0}";
+                if(pairs.overflow!=0)detailColor=Hex(0xAD431D);
+                details=$"Pair evals {pairs.evaluations:N0}  ·  {history}  ·  {activity}";
             }
-            Say(0,Height-116,Width,30,details,mode=="EXAMM2" && Width<1240?15:16,Muted,mono,TextAnchor.MiddleCenter);
+            Say(0,Height-116,Width,30,details,contactStats && Width<1300?14:16,detailColor,mono,TextAnchor.MiddleCenter);
         }
         if(Button(right-315,27,90,49,"Reset"))ResetWorld();
         if(Button(right-215,27,91,49,paused?"Play":"Pause"))paused=!paused;
@@ -137,10 +151,15 @@ public partial class Studio {
         Say(Width-384,Height-116,349,30,(tilt?gyro.Source+"   /   ":"")+$"{fps:F0} fps",16,Muted,mono,TextAnchor.MiddleRight);
         if(paused&&!settings)Say(Width/2-54,87,108,30,"PAUSED",16,Ink,bold,TextAnchor.MiddleCenter);
     }
+    void SetShortSteps(bool enabled){
+        scene?.UseShortSteps(enabled);
+        shortSteps=enabled;
+    }
     void Options(){
         Box(0,0,Width,Height,new Color(.015f,.052f,.054f,.32f));
-        float w=442,x=Width-w-30,y=(Height-710)/2;
-        Box(x,y,w,710,Paper,22);
+        float h=substeps?792:710;
+        float w=442,x=Width-w-30,y=(Height-h)/2;
+        Box(x,y,w,h,Paper,22);
         x+=30;
         Say(x,y+22,280,46,"Settings",32,Ink,bold);
         if(Button(x+305,y+27,77,40,"Done",true))ToggleSettings();
@@ -162,6 +181,13 @@ public partial class Studio {
         Say(x,y+268,245,28,gyro.Source,16,Muted);
         if(Button(x+271,y+248,111,42,tilt?"On":"Off",tilt)){tilt=!tilt;gyro.Recenter();}
         Box(x,y+310,382,1,Warm);
+        if(substeps){
+            Say(x,y+325,262,29,"Scoop substeps",19,Ink,bold);
+            Say(x,y+352,262,28,"Half steps near a moving scoop",16,Muted);
+            if(Button(x+271,y+332,111,42,shortSteps?"Auto":"Off",shortSteps))SetShortSteps(!shortSteps);
+            y+=82;
+            Box(x,y+310,382,1,Warm);
+        }
         Say(x,y+325,390,38,"Controls",21,Ink,bold);
         string[] names={"Drag to dig, release to lift","Move across tray","Lower / raise","Turn / tilt","Shake / pour","Orbit / zoom","Toggle gyro / calibrate","Reset camera / refill","Pause / return to scenes"};
         string[] keys={"LEFT MOUSE","W A S D","Q  E","Z C  /  X V","SPACE  /  T","RMB  /  WHEEL","G  /  H","HOME  /  R","P  /  ESC"};

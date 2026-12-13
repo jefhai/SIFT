@@ -9,7 +9,20 @@ using System.Collections;
 public partial class Studio : MonoBehaviour {
     string mode;
     bool menu=>mode=="Lab";
-    bool neural=>mode=="EXAMM" || mode=="EXAMM2";
+    bool neural=>ScenePhysics.HasForecast(mode);
+    bool contactStats=>ScenePhysics.HasContacts(mode);
+    bool substeps=>ScenePhysics.UsesSubsteps(mode);
+    bool shortSteps=true;
+    const string defaultScene="EXAMM2";
+    // Keep the card, number badge and keyboard shortcut together.
+    static readonly (int key,string name,string caption)[] menuScenes={
+        (4,defaultScene,"Learned grain contacts"),
+        (5,"TRACE","Attention and a trained GRU"),
+        (6,"EXAMM3","Attention and an evolved cell"),
+        (3,"EXAMM","Scoop forecast and local passes"),
+        (2,"Grain","GPU particle contacts"),
+        (1,"Talus","Heightfield and loose grains on CPU")
+    };
     Camera cam;
     GameObject tray,scoop,desk;
     Mesh ground;
@@ -25,9 +38,12 @@ public partial class Studio : MonoBehaviour {
     Vector3 lastMouse;
     int frameNo;
     bool checking;
-    // Retain the original three full capture paths, then exercise the new
-    // solver and load both recurrent solvers a second time in this process.
-    static readonly string[] checkOrder={"EXAMM","Grain","Talus","EXAMM2","EXAMM","EXAMM2"};
+    // Full stroke, slat changes and reset for each solver, then short reloads.
+    // Every solver switch goes through Lab in the same player process.
+    static readonly string[] checkOrder={
+        "EXAMM","Grain","Talus","EXAMM2","TRACE","EXAMM3",
+        "EXAMM","EXAMM2","TRACE","EXAMM3"
+    };
     static int phase;
     static string checkDir;
     static int lastSlots=-1;
@@ -96,7 +112,7 @@ public partial class Studio : MonoBehaviour {
         pose=goal=Pose.Default(slats);
         if(menu){pose.x=-.049f;pose.y=.063f;pose.z=-.019f;pose.yaw=-2.30f;pose.pitch=.137f;}
         scene?.Dispose();scene=null;
-        try{scene=new ScenePhysics(mode,pose);failure=null;}
+        try{scene=new ScenePhysics(mode,pose);scene.UseShortSteps(shortSteps);failure=null;}
         catch(Exception e){Debug.LogException(e); failure=e.Message;}
     }
     void CameraHome(){azimuth=menu?-27:36;elevation=menu?38:48;range=menu?1.02f:1.035f;gyro?.Recenter();}
@@ -202,10 +218,11 @@ public partial class Studio : MonoBehaviour {
                 else Application.Quit();
             }
             if(menu){
-                if(Input.GetKeyDown(KeyCode.Alpha4) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))Switch("EXAMM2");
-                if(Input.GetKeyDown(KeyCode.Alpha3))Switch("EXAMM");
-                if(Input.GetKeyDown(KeyCode.Alpha2))Switch("Grain");
-                if(Input.GetKeyDown(KeyCode.Alpha1))Switch("Talus");
+                if(Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))Switch(defaultScene);
+                foreach(var item in menuScenes){
+                    if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha0+item.key)) ||
+                       Input.GetKeyDown((KeyCode)((int)KeyCode.Keypad0+item.key)))Switch(item.name);
+                }
             }else{
                 if(Input.GetKeyDown(KeyCode.Tab))ToggleSettings();
                 if(Input.GetKeyDown(KeyCode.P))paused=!paused;
@@ -266,7 +283,7 @@ public partial class Studio : MonoBehaviour {
         if(failure!=null){Debug.LogError(failure); Application.Quit(3);yield break;}
         float start=Time.realtimeSinceStartup;
         int index=phase/2;
-        if(index>=checkOrder.Length || (!menu && mode!=checkOrder[index])){
+        if(index>=checkOrder.Length || menu!=(phase%2==0) || (!menu && mode!=checkOrder[index])){
             Debug.LogError("Unexpected scene during Sift check: "+mode);Application.Quit(6);yield break;
         }
         bool repeat=!menu && Array.IndexOf(checkOrder,mode)<index;
@@ -286,8 +303,11 @@ public partial class Studio : MonoBehaviour {
                 Debug.Log("SIFT | captured "+capture+" / "+fps.ToString("F1")+" fps");
             }
             if(menu && frameNo>=15){phase++;Switch(checkOrder[index]);yield break;}
-            if(mode=="EXAMM2" && frameNo<=184){
+            if(contactStats && frameNo<=184){
                 var p=scene.ReadContacts();
+                if(p.retained>p.evaluations || p.sliding>p.evaluations || p.overflow>p.evaluations){
+                    Debug.LogError(mode+" contact counters invalid");Application.Quit(7);yield break;
+                }
                 peak.evaluations=Math.Max(peak.evaluations,p.evaluations);
                 peak.retained=Math.Max(peak.retained,p.retained);
                 peak.sliding=Math.Max(peak.sliding,p.sliding);
@@ -295,14 +315,16 @@ public partial class Studio : MonoBehaviour {
             }
             if(neural && frameNo==184){
                 var t=scene.ReadStatus();
-                Debug.Log($"SIFT | {mode} observations {t.samples}, dropped {t.dropped}, bounded reads {t.waits}, local passes {t.passes}, zone {t.grams:F2} g, forecast {t.forecast:F2} g");
-                if(t.samples<175 || t.passes==0 || t.dropped!=0 || !(t.forecast>=0 && t.forecast<=800)){
+                string work=substeps?"extra substeps":"local passes";
+                Debug.Log($"SIFT | {mode} observations {t.samples}, dropped {t.dropped}, bounded reads {t.waits}, {work} {t.passes}, zone {t.grams:F2} g, forecast {t.forecast:F2} g");
+                if(t.samples<175 || t.passes==0 || t.dropped!=0 || !(t.forecast>=0 && t.forecast<=800) ||
+                    !(t.grams>=0 && t.grams<=scene.Kilograms*1000) || t.level<0){
                     Debug.LogError(mode+" controller inactive or invalid");Application.Quit(4);yield break;
                 }
-                if(mode=="EXAMM2"){
-                    Debug.Log($"SIFT | EXAMM2 peak directed counts: evaluations {peak.evaluations}, retained {peak.retained}, sliding {peak.sliding}, overflow {peak.overflow}");
+                if(contactStats){
+                    Debug.Log($"SIFT | {mode} peak directed counts: evaluations {peak.evaluations}, retained {peak.retained}, sliding {peak.sliding}, overflow {peak.overflow}");
                     if(peak.evaluations==0 || peak.retained==0 || peak.retained>peak.evaluations){
-                        Debug.LogError("EXAMM2 contact history inactive or invalid");Application.Quit(7);yield break;
+                        Debug.LogError(mode+" contact history inactive or invalid");Application.Quit(7);yield break;
                     }
                 }
             }
@@ -316,7 +338,10 @@ public partial class Studio : MonoBehaviour {
                 phase++;Switch("Lab");yield break;
             }
             if(!menu && frameNo==185){ToggleSettings();SetSlats(21);}
-            if(!menu && frameNo==196){ToggleSettings();SetSlats(7);}
+            if(!menu && frameNo==196){
+                if(substeps)SetShortSteps(false);
+                ToggleSettings();SetSlats(7);
+            }
             if(!menu && frameNo==202){
                 ResetWorld();
                 var status=scene?.ReadStatus()??default(ScenePhysics.Telemetry);

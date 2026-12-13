@@ -1,0 +1,36 @@
+Networks.hlsl sha256=1c30e4945fc1439614431dbef3962093ad3c0aa299a0b22fc3716300482b0491
+GRU.txt sha256=d6c5d54b18733f75327c7aec42098e5a98b050db755b52a28a2536c7542584d4
+EXAMM3.txt sha256=78c3cd06f9d6fb4ec02f5664fbf10b6b1bf128073290954c21866a2ac3d79a33
+weights.json sha256=dcbed9ceb5dc46c401792b47a89538b40e0cf652e5eef6734978ccfc4abe2ffd
+GRU rows=32 checked_scalars=1440 shader_bytes=21956
+EXAMM3 rows=32 checked_scalars=1440 shader_bytes=24848
+absolute=0.0001 relative=2e-05 force_scale_N=4.5e-05
+GRU node max_abs=7.131658935e-07 rms=1.136735398e-07 max_tolerance_fraction=0.004835288118 failed=0
+GRU edge max_abs=2.388471679e-07 rms=5.350605101e-08 max_tolerance_fraction=0.002059619526 failed=0
+GRU init max_abs=2.982353821e-07 rms=7.003714401e-08 max_tolerance_fraction=0.002705585868 failed=0
+GRU score max_abs=2.385697937e-07 rms=7.379830737e-08 max_tolerance_fraction=0.002123856793 failed=0
+GRU value max_abs=8.913804628e-08 rms=2.592011548e-08 max_tolerance_fraction=0.0008241190296 failed=0
+GRU update max_abs=1.339745254e-07 rms=3.160232996e-08 max_tolerance_fraction=0.001300195125 failed=0
+GRU msg0 max_abs=2.385560455e-07 rms=5.11261818e-08 max_tolerance_fraction=0.002206423662 failed=0
+GRU next0 max_abs=4.805578611e-07 rms=1.413464595e-07 max_tolerance_fraction=0.002933709509 failed=0
+GRU msg1 max_abs=3.594201661e-07 rms=8.068761124e-08 max_tolerance_fraction=0.002810841889 failed=0
+GRU next1 max_abs=4.809045411e-07 rms=1.634053188e-07 max_tolerance_fraction=0.003240131834 failed=0
+GRU external max_abs=2.856657715e-06 rms=6.245084352e-07 max_tolerance_fraction=0.01652655552 failed=0
+GRU fn_N max_abs=6.363896234e-12 rms=3.384862998e-12 max_tolerance_fraction=0.001401140854 failed=0
+GRU ft_N max_abs=1.676934193e-12 rms=4.680277065e-13 max_tolerance_fraction=0.0003723544645 failed=0
+GRU mu max_abs=8.982908631e-08 rms=3.123367318e-08 max_tolerance_fraction=0.0008649234066 failed=0
+EXAMM3 node max_abs=5.993743897e-07 rms=1.635985486e-07 max_tolerance_fraction=0.004397271319 failed=0
+EXAMM3 edge max_abs=2.38761139e-07 rms=5.105211e-08 max_tolerance_fraction=0.002048220988 failed=0
+EXAMM3 init max_abs=3.604373169e-07 rms=8.710649172e-08 max_tolerance_fraction=0.002718962921 failed=0
+EXAMM3 score max_abs=5.920437622e-07 rms=2.043788136e-07 max_tolerance_fraction=0.004471494108 failed=0
+EXAMM3 value max_abs=1.194270478e-07 rms=3.197967413e-08 max_tolerance_fraction=0.001096260611 failed=0
+EXAMM3 update max_abs=3.351750298e-07 rms=9.53944958e-08 max_tolerance_fraction=0.003270706226 failed=0
+EXAMM3 msg0 max_abs=3.558425903e-07 rms=7.057492831e-08 max_tolerance_fraction=0.002882292299 failed=0
+EXAMM3 next0 max_abs=5.360987854e-07 rms=1.611278563e-07 max_tolerance_fraction=0.004755186533 failed=0
+EXAMM3 msg1 max_abs=3.621115112e-07 rms=8.658734518e-08 max_tolerance_fraction=0.003004425123 failed=0
+EXAMM3 next1 max_abs=4.783752443e-07 rms=1.504292489e-07 max_tolerance_fraction=0.004104175399 failed=0
+EXAMM3 external max_abs=5.759082031e-06 rms=8.28171239e-07 max_tolerance_fraction=0.01689213203 failed=0
+EXAMM3 fn_N max_abs=2.179134808e-11 rms=6.085561685e-12 max_tolerance_fraction=0.004470847858 failed=0
+EXAMM3 ft_N max_abs=2.501585553e-12 rms=5.409263887e-13 max_tolerance_fraction=0.0005545943438 failed=0
+EXAMM3 mu max_abs=4.322891617e-07 rms=1.00363171e-07 max_tolerance_fraction=0.004133216782 failed=0
+PASS both graph exports, 2880 scalar comparisons

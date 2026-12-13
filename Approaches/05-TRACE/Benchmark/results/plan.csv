@@ -1,0 +1,16 @@
+run,mode,path,repeat,last_frame,substeps
+baseline-straight-1,baseline,straight,1,244,-1
+trace-straight-1,trace,straight,1,244,0
+examm3-straight-1,examm3,straight,1,244,0
+trace-half-straight-1,trace-half,straight,1,244,1
+examm3-half-straight-1,examm3-half,straight,1,244,1
+trace-tilt-1,trace,tilt,1,244,0
+examm3-tilt-1,examm3,tilt,1,244,0
+trace-half-tilt-1,trace-half,tilt,1,244,1
+examm3-half-tilt-1,examm3-half,tilt,1,244,1
+baseline-tilt-1,baseline,tilt,1,244,-1
+examm3-reverse-1,examm3,reverse,1,244,0
+trace-half-reverse-1,trace-half,reverse,1,244,1
+examm3-half-reverse-1,examm3-half,reverse,1,244,1
+baseline-reverse-1,baseline,reverse,1,244,-1
+trace-reverse-1,trace,reverse,1,244,0

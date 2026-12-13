@@ -17,6 +17,11 @@ public struct Pose {
 // DLL code is loaded on demand once per process. Each scene gets a fresh world.
 // Pending render callbacks retain native GPU resources past the scene boundary.
 public sealed class ScenePhysics : IDisposable {
+    // The newest controllers subdivide physical steps. Earlier controllers
+    // schedule extra position projections using the same telemetry layout.
+    public static bool UsesSubsteps(string name)=>name=="TRACE" || name=="EXAMM3";
+    public static bool HasContacts(string name)=>name=="EXAMM2" || UsesSubsteps(name);
+    public static bool HasForecast(string name)=>name=="EXAMM" || HasContacts(name);
     [StructLayout(LayoutKind.Sequential)]
     public struct Telemetry {
         public float grams,forecast;
@@ -30,7 +35,7 @@ public sealed class ScenePhysics : IDisposable {
         if(world!=IntPtr.Zero && status!=null)status(world,out snapshot);
         return snapshot;
     }
-    // EXAMM2 reports directed pair counts for the latest eight-step sample.
+    // Contact solvers report directed pair counts for the latest eight-step sample.
     // Keep this separate from Status so the original DLL retains its ABI.
     [StructLayout(LayoutKind.Sequential)]
     public struct ContactStats {
@@ -38,6 +43,11 @@ public sealed class ScenePhysics : IDisposable {
     }
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate void GetContacts(IntPtr state,out ContactStats data);
     GetContacts contacts;
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate void SetSubsteps(IntPtr state,int enabled);
+    SetSubsteps setSubsteps;
+    public void UseShortSteps(bool enable){
+        if(world!=IntPtr.Zero)setSubsteps?.Invoke(world,enable?1:0);
+    }
     public ContactStats ReadContacts(){
         ContactStats snapshot=default;
         if(world!=IntPtr.Zero && contacts!=null)contacts(world,out snapshot);
@@ -94,6 +104,8 @@ public sealed class ScenePhysics : IDisposable {
                 "Grain"=>"02-Grain",
                 "EXAMM"=>"03-EXAMM",
                 "EXAMM2"=>"04-EXAMM-2",
+                "TRACE"=>"05-TRACE",
+                "EXAMM3"=>"06-EXAMM-3",
                 _=>throw new InvalidOperationException("Unknown approach "+name)
             };
             string dir=Path.Combine(root,folder);
@@ -106,8 +118,9 @@ public sealed class ScenePhysics : IDisposable {
             release=Bind<Release>("Destroy");
             if(name!="Talus"){
                 if(SystemInfo.graphicsDeviceType!=GraphicsDeviceType.Direct3D11)throw new Exception(name+" requires Direct3D 11");
-                if(name=="EXAMM" || name=="EXAMM2")status=Bind<GetStatus>("Status");
-                if(name=="EXAMM2")contacts=Bind<GetContacts>("Contacts");
+                if(HasForecast(name))status=Bind<GetStatus>("Status");
+                if(HasContacts(name))contacts=Bind<GetContacts>("Contacts");
+                if(UsesSubsteps(name))setSubsteps=Bind<SetSubsteps>("Substeps");
                 Count=FullCount;
                 grains=new ComputeBuffer(Count,16);
                 queue=Bind<Enqueue>("Queue");

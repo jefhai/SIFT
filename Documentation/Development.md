@@ -1,6 +1,6 @@
 # Developing Sift
 
-The packaged player needs no editor or compiler. Development used Unity 6000.5.6f1, the built-in render pipeline, Mono x64 and LLVM-MinGW clang++ 23 with the MinGW-w64 Windows headers. Unity presents the tray, UI and camera. The four C++ DLLs own the litter algorithms, so the project does not create millions of Unity rigid bodies.
+The packaged player needs no editor or compiler. Development used Unity 6000.5.6f1, the built-in render pipeline, Mono x64 and LLVM-MinGW clang++ 23 with the MinGW-w64 Windows headers. Unity presents the tray, UI and camera. Each of the six C++ DLLs owns its litter algorithm. The Unity host passes a kinematic pose and a rendering buffer. The grain contacts, integration, boundary constraints and sleep decisions all run in the native solvers.
 
 ## Build
 
@@ -26,9 +26,11 @@ $project = (Get-Location).Path
 
 ## Verify
 
-To build only the latest native scene, use `./Tools/Build-EXAMM2.ps1 -Compiler clang++.exe -Check`. Its tests check the frozen network on D3D11 and run both DLLs in one process. Run `./Approaches/04-EXAMM-2/Smoke.ps1 -Stroke -AlsoLegacy` for the scripted lift and hold. Rebuild the Unity player after changing any DLL or compute shader.
+To build only the two graph solvers use `./Tools/Build-Graph.ps1 -Compiler clang++.exe -Check`. This checks both network exports and replays a graph through the compiled game kernels. A Python installation is only needed for [retraining](../Approaches/05-TRACE/Training/README.md) or regenerating the fixtures. The [full benchmark](../Approaches/05-TRACE/Benchmark/Methods.md) uses the Windows DLLs without Unity.
 
-The following mode captures the 3D camera directly, drives the basket, reads back positions and checks the grain mass. It visits EXAMM, Grain, Talus and EXAMM - 2 via the main menu in one player, resets each and reloads both EXAMM scenes. It checks that the model receives observations, activates extra passes, drops no samples and starts with fresh history after reload. EXAMM - 2 must also retain contact state during the stroke. It exits automatically after a successful cycle. The in-game HUD is separate from these camera captures. The test runs eight solver steps per frame to make the trajectory repeatable.
+To build only EXAMM - 2, use `./Tools/Build-EXAMM2.ps1 -Compiler clang++.exe -Check`. Its tests check the frozen network on D3D11 and run both older EXAMM DLLs in one process. Run `./Approaches/04-EXAMM-2/Smoke.ps1 -Stroke -AlsoLegacy` for the scripted lift and hold. Rebuild the Unity player after changing any DLL or compute shader.
+
+The following mode captures the 3D camera directly, drives the basket, reads back positions and checks the grain mass. It visits all six scenes via the main menu, resets each and reloads the four recurrent scenes. It checks controller activity, substeps or extra passes, retained contacts where available, sample loss and fresh state on reload. It exits automatically after a successful cycle. The in-game HUD is separate from these camera captures. The test runs eight nominal solver steps per frame.
 
 ```powershell
 $project = (Get-Location).Path

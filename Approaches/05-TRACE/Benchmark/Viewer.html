@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sift · Full-bed solver comparison</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#14373b;background:#f2f5ef;font:15px/1.46 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102d31;color:white}
+main,header div{width:min(1240px,94%);margin:auto}
+header div,.row,.tabs,footer{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+header div,.row{justify-content:space-between}
+header div{padding:16px 0}
+header b,h3{letter-spacing:.13em;text-transform:uppercase;font-size:12px;color:#98d5c9}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3.4vw,44px);letter-spacing:-.045em;line-height:1.15;margin-top:24px}
+h2{font-size:22px;letter-spacing:-.025em}h3{color:#216e68}
+p{color:#496467;margin-top:6px;max-width:100ch}
+section{padding:21px 23px;border:1px solid #cddbd4;border-radius:14px;background:white;margin-top:18px}
+label{font-size:14px;color:#486767}
+select,button{font:600 14px "Segoe UI",sans-serif;background:white;border:1px solid #96b9b3;padding:8px 11px;border-radius:7px;color:#103f3f;cursor:pointer}
+select{margin-left:5px}button:hover{background:#eef7f4}
+button[aria-pressed=true]{background:#166663;color:white;border-color:#166663}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0 12px}
+article{padding:13px;background:#102b33;color:white;border-radius:10px}
+article select{color:#d2f0ec;background:#193f45;border-color:#426e72;margin:0}
+.cut{display:block;background:#102b33;width:100%;aspect-ratio:2.32}
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;color:#b3c9c9;font-size:13px;padding:10px 2px 2px;border-top:1px solid #3d5960}
+.metrics b{font-size:clamp(17px,2vw,26px);color:white;display:block}
+.metrics div:last-child b{color:#ffb08c}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 15px;font-size:14px}
+.legend i,.dot{width:10px;height:10px;display:inline-block;border-radius:10px;margin-right:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;min-width:100%;white-space:nowrap;margin:13px 0;font-size:14px}
+th,td{border-bottom:1px solid #dce5e0;text-align:right;padding:9px 10px}
+th{font-weight:600;color:#516c6c;font-size:13px}
+th:first-child,td:first-child{text-align:left}
+tr.live{background:#ecf5ef}
+.line{display:block;background:linear-gradient(90deg,#93cebe var(--p),transparent var(--p)) no-repeat left bottom / 100% 3px;padding-bottom:3px}
+#timing{width:100%;display:block;height:223px;margin:10px 0 0}
+#delta{padding:12px 16px;background:#e9f2ee;border-radius:8px;max-width:none;color:#1b484a}
+#meta{font-size:13px;color:#bde1de}
+footer{margin:24px 0 40px;gap:18px}a{color:#14645e}
+@media(max-width:820px){.grid{grid-template-columns:1fr}section{padding:15px 12px}.tabs{gap:5px}button,select{font-size:13px;padding:7px 8px}.metrics{font-size:12px}article{padding:10px}}
+</style>
+<header><div><b>Sift &nbsp; / &nbsp; Granular physics</b><span>Native D3D11 &nbsp; · &nbsp; 1,850,398 grains &nbsp; · &nbsp; 8.358 kg</span></div></header>
+<main>
+<h1>What changes when the scoop moves in half steps?</h1>
+<p>Compare the same 12-slat scoop in EXAMM - 2, TRACE and EXAMM - 3. Auto splits a step near the moving basket into two 1/960 s updates. Off keeps the original 1/480 s interval.</p>
+<section>
+<div class="row"><div><h3>01 &nbsp; / &nbsp; Bed cross-sections</h3><h2>Where grains overlap</h2></div>
+<div class="tabs"><label>Stroke<select id="path"><option value="straight">Straight</option><option value="tilt">Turning</option><option value="reverse">Reverse</option></select></label>
+<button id="dig">End of dig</button><button id="hold">After hold</button></div></div>
+<div class="grid">
+<article><div class="row"><select id="a" aria-label="Left model"></select><span id="ca"></span></div><canvas id="pa" class="cut" aria-label="Left slice"></canvas><div class="metrics" id="ma"></div></article>
+<article><div class="row"><select id="b" aria-label="Right model"></select><span id="cb"></span></div><canvas id="pb" class="cut" aria-label="Right slice"></canvas><div class="metrics" id="mb"></div></article>
+</div>
+<div class="legend"><b>Worst overlap per grain</b><span><i style="background:#6fc0b7"></i>0–9%</span><span><i style="background:#f4bf63"></i>9–50%</span><span><i style="background:#ff7159"></i>Over 50%</span></div>
+<p id="where"></p><p>Each disc is the actual intersection of a grain and the slice. Colour uses the deepest overlap with any 3D neighbour divided by their combined radii. The figures below each cut cover all pairs across the full bed. The basket is omitted.</p>
+</section>
+<section>
+<div class="row"><div><h3>02 &nbsp; / &nbsp; Experimental results</h3><h2>Compression, settling and cost</h2></div>
+<div class="tabs"><button id="all">Three-stroke mean</button><button id="one">Selected stroke</button></div></div>
+<div class="scroll"><table><thead><tr><th>Scene and substeps</th><th>Dig over 50%</th><th>Dig p99 · µm</th><th>Above 75 mm</th><th>1 s RMS · mm</th><th>Hold p99 · µm</th><th>GPU · ms/frame</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="delta"></p>
+<p>Green rows mark the settings in the player on scene load. Height counts measure lift at frame 101. RMS is the net change of grain positions from release to one second later. The 99th percentile is measured across overlapping pairs in each run.</p>
+</section>
+<section>
+<div class="row"><div><h3>03 &nbsp; / &nbsp; Selected stroke</h3><h2>GPU time through the stroke</h2></div><span id="clock"></span></div>
+<canvas id="timing" aria-label="GPU milliseconds per frame over 244 simulation frames"></canvas>
+<div class="legend" id="legend"></div>
+<p>The timer includes eight nominal physics steps and the player buffer copy. Unity rendering, file writes and host validation are outside the measurement. Each line follows the model selected above.</p>
+</section>
+<section>
+<h3>Scope</h3><h2>What this test measures</h2>
+<p>One replay per path and setting on an RTX 5070 Ti, all from the same packing. The two graph solvers use compact, locally trained networks. The original sand checkpoint is a separate CPU reference. The acceptance checks cover numerical consistency and the contact geometry. No physical bag or scoop was measured in this experiment.</p>
+</section>
+<footer><a href="comparison.csv">Grouped results</a><a href="summary.csv">Run totals</a><a href="timings.csv">Frame timings</a><a href="geometry.csv">3D overlaps</a><a href="frames.csv">Motion samples</a></footer>
+</main>
+<script>
+'use strict';
+const {summary,plot,modes,planes,cuts,snaps}=/*TABLES*/null;
+const $=id=>document.getElementById(id);
+const names={baseline:'EXAMM - 2 · Original',trace:'TRACE · Off','trace-half':'TRACE · Auto',examm3:'EXAMM - 3 · Off','examm3-half':'EXAMM - 3 · Auto'};
+const fmt=x=>Math.round(x).toLocaleString('en-US');
+const path=()=>$('path').value;
+const run=m=>m+'-'+path()+'-1';
+const approx=(n,suffix)=>n.toFixed(1)+suffix;
+const press=(k,state)=>$(k).setAttribute('aria-pressed',state);
+let frame=74,all=true;
+function context(c){
+    const w=c.clientWidth,h=c.clientHeight,k=Math.max(2,window.devicePixelRatio||1);
+    c.width=Math.round(w*k);c.height=Math.round(h*k);
+    const ctx=c.getContext('2d');
+    ctx.scale(k,k);ctx.font='11px Segoe UI,sans-serif';return {ctx,w,h};
+}
+function cut(side){
+    const {ctx,w,h}=context($('p'+side));
+    const key=run($(side).value)+'-'+frame,g=snaps[key];
+    const bytes=Uint8Array.from(atob(cuts[key]),c=>c.charCodeAt(0)),v=new DataView(bytes.buffer);
+    const scale=(h-25)/79, X=z=>w*.5+scale*(z-(path()==='reverse'?-25:25)),Y=y=>h-18-scale*y;
+    ctx.strokeStyle='#2b4c54';ctx.fillStyle='#b7d4d3';ctx.textAlign='center';
+    for(let z=-150;z<=150;z+=25){
+        if(X(z)<15||X(z)>w-20)continue;
+        ctx.beginPath();ctx.moveTo(X(z),9);ctx.lineTo(X(z),Y(0));ctx.stroke();ctx.fillText(z,X(z),h-4);
+    }
+    for(let y=0;y<=75;y+=25){ctx.beginPath();ctx.moveTo(0,Y(y));ctx.lineTo(w,Y(y));ctx.stroke()}
+    for(let b=0;b<3;b++){
+        ctx.fillStyle=['#6fc0b7','#f4bf63','#ff7159'][b];
+        for(let i=0;i<v.byteLength;i+=8){
+            const peak=v.getUint16(i+6,true);
+            if(b!==(peak>5000?2:peak>900?1:0))continue;
+            const x=X(v.getUint16(i,true)/100-175);
+            if(x<-10||x>w+10)continue;
+            ctx.beginPath();ctx.arc(x,Y(v.getUint16(i+2,true)/100),scale*v.getUint16(i+4,true)/1000,0,Math.PI*2);ctx.fill();
+        }
+    }
+    $('c'+side).textContent=fmt(bytes.length/8)+' cut grains';
+    const field=(k,t)=>'<div>'+k+'<b>'+t+'</b></div>';
+    $('m'+side).innerHTML=field('p99 depth',approx(g.p99_overlap_um,' µm'))+field('Pairs over 9%',fmt(g.over_9pct))+field('Pairs over 50%',fmt(g.over_50pct));
+}
+function scores(){
+    const data=modes.map(m=>{
+        const r=summary.filter(v=>v.mode===m&&(all||v.path===path()));
+        const avg=k=>r.reduce((a,b)=>a+b[k],0)/r.length;
+        return {m,severe:avg('dig_over_50pct'),depth:avg('dig_p99_overlap_um'),high:avg('lift_above75'),rms:avg('hold_rms_mm'),final:avg('final_p99_overlap_um'),ms:avg('mean_gpu_ms')};
+    });
+    const bar=(v,k,dec)=>'<span class="line" style="--p:'+100*v[k]/Math.max(.0001,...data.map(r=>r[k]))+'%">'+v[k].toFixed(dec)+'</span>';
+    $('rows').innerHTML=data.map(r=>'<tr class="'+(r.m.endsWith('-half')||r.m==='baseline'?'live':'')+'">'+[names[r.m],fmt(r.severe),bar(r,'depth',1),fmt(r.high),bar(r,'rms',4),r.final.toFixed(1),bar(r,'ms',2)].map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+    function delta(a,b,k){const d=(b[k]/a[k]-1)*100;return Math.abs(d).toFixed(1)+'% '+(d>0?'higher':'lower')}
+    const compare=(model,a,b)=>model+' with Auto had '+delta(a,b,'depth')+' p99 overlap during the dig and '+delta(a,b,'ms')+' mean GPU time than with Off.';
+    $('delta').textContent=compare('TRACE',data[1],data[2])+' '+compare('EXAMM - 3',data[3],data[4]);
+}
+function timing(){
+    const {ctx,w,h}=context($('timing'));
+    const a=$('a').value,b=$('b').value,cs=['#1a736d','#db602f'];
+    const series=[plot[run(a)],plot[run(b)]],top=Math.ceil(Math.max(...series.flat())/20)*20;
+    const X=t=>35+(w-47)*(t-1)/243,Y=m=>h-25-(h-53)*m/top;
+    ctx.fillStyle='#e9f3ed';ctx.fillRect(X(184),24,X(244)-X(184),h-49);
+    ctx.strokeStyle='#d2ded9';ctx.fillStyle='#426263';
+    for(let i=0;i<=4;++i){const y=Y(top*i/4);ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(w-12,y);ctx.stroke();ctx.fillText(top*i/4,5,y+4)}
+    for(const [i,s] of [[1,'Start'],[42,'Dig'],[74,'Lift'],[124,'Tip'],[184,'Hold']]){
+        ctx.fillText(s,X(i),15);ctx.fillText(i,X(i),h-6);
+    }
+    for(let j=0;j<2;++j){ctx.beginPath();ctx.strokeStyle=cs[j];ctx.lineWidth=1.8;series[j].forEach((t,i)=>ctx.lineTo(X(i+1),Y(t)));ctx.stroke()}
+    $('legend').innerHTML=[a,b].map((m,i)=>'<span><i style="background:'+cs[i]+'"></i>'+names[m]+'</span>').join('');
+    $('clock').textContent=$('path').selectedOptions[0].text+' · ms / frame';
+}
+function draw(){
+    press('dig',frame===74);press('hold',frame===244);press('all',all);press('one',!all);
+    $('where').textContent='Frame '+frame+' · x = '+planes[path()]+' mm. Horizontal positions are in millimetres along the tray.';
+    cut('a');cut('b');scores();timing();
+}
+for(const k of ['a','b']){for(const m of modes)$(k).add(new Option(names[m],m));$(k).onchange=draw}
+$('b').value='examm3-half';$('path').onchange=draw;
+$('dig').onclick=()=>{frame=74;draw()};$('hold').onclick=()=>{frame=244;draw()};
+$('all').onclick=()=>{all=true;draw()};$('one').onclick=()=>{all=false;draw()};
+window.addEventListener('resize',draw);draw();
+</script>
+</html>
