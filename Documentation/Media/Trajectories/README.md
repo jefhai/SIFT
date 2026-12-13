@@ -1,6 +1,6 @@
 # EXAMM - 7 on the Sand test trajectories
 
-These original plots follow the presentation of [TRACE v2, Figures 10, 11, 14 and 15](https://arxiv.org/html/2609.02991v2#S3.F10). The MPM rows show the recorded reference particle positions. Short and Long show predictions from the [frozen EXAMM - 7 Graph executable](../../../Approaches/10-EXAMM-7/Paper/README.md). The comparison uses the benchmark CPU solver. The figures contain no TRACE predictions, Unity frames or game GPU timings.
+These original plots follow the presentation of [TRACE v2, Figures 10, 11, 14 and 15](https://arxiv.org/html/2609.02991v2#S3.F10). The MPM rows show the recorded reference particle positions. Short and Long show predictions from the [frozen EXAMM - 7 Graph executable](../../../Approaches/10-EXAMM-7/Paper/README.md). The comparison uses the benchmark CPU solver. The figures contain no TRACE predictions, Unity frames or GPU timings from SIFT.
 
 ## Selection
 

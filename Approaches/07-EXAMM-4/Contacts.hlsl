@@ -158,7 +158,7 @@ void Solve(uint id:SV_DispatchThreadID){
                 float2 raw=evolvedContact(features,reuse,hidden);
                 float k=max(25.,300.*features[6]+20.*raw.x);
                 float cn=.30*sqrt(k*mred);
-                // Backward Euler at the game step. The free predicted overlap
+                // Backward Euler at the simulation step. The free predicted overlap
                 // already includes this step's drift. Direct F*dt/m is unstable.
                 float stiffness=DT*DT*k;
                 float compliance=stiffness/(mred+stiffness);

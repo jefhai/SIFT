@@ -1,4 +1,4 @@
-# Full-bed GPU and player checks
+# Full-bed GPU and application checks
 
 [Offline comparison](../Results/GPU/Report.html) · [Measurements](../Results/GPU/summary.csv) · [Controller samples](../Results/GPU/frames.csv) · [Scoop motion](../Results/GPU/strokes.csv) · [Asset hashes](../Results/GPU/assets.csv)
 
@@ -33,4 +33,4 @@ The first hardware test rejected a run because the grain was behind its starting
 
 The new trace starts at exact tangent contact on the inclined face. With a purely vertical centre offset of one radius the initial sphere slightly penetrates the face. The trace tests travel along the rail tangent and bounds world height relative to the starting point until the grain has traversed 60 mm of the 64 mm half length. At 0.2 seconds it had moved 66.44 mm downhill. At step 176 it was beyond the scoop, with a positive z velocity of 0.60 m/s. By step 192 the tray wall had reversed that velocity to −0.42 m/s. The [measured path](../Results/GPU/probes.txt) includes the subsequent return across the tray. The travel distance after rebound warrants further study of rolling resistance on the tray floor.
 
-Use the [player check](../../../Documentation/Development.md) and run `node ./Approaches/10-EXAMM-7/Check/Player.cjs PATH_TO_LOG` to check all scenes, EXAMM - 7 mass, mean height, retained histories, lost records and reset. The [software regression](../Software.cpp) and [inference parity test](../Parity/README.md) exercise small controlled inputs outside Unity.
+Use the [application check](../../../Documentation/Development.md) and run `node ./Approaches/10-EXAMM-7/Check/Player.cjs PATH_TO_LOG` to check all scenes, EXAMM - 7 mass, mean height, retained histories, lost records and reset. The [software regression](../Software.cpp) and [inference parity test](../Parity/README.md) exercise small controlled inputs outside Unity.

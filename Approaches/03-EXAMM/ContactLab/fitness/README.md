@@ -23,7 +23,7 @@ Each finalist ran on the same 128 free collisions. The 128 cases represent 64 in
 | GPU state per contact | **17.3 B** | 25.3 B |
 | Sustained contacts meeting settling criteria | **48 / 144** | 46 / 144 |
 
-The mean energy score improved by 43% and exit stability loss by 12%. The overlap loss increased by 9%, and GPU inference cost increased by 23%. The GPU measurement is the mean of three finalists' median kernel times on one RTX 5070 Ti. There is no demonstrated full-game speedup. [Per-model results](results/heldout.csv) · [Individual impacts](results/impacts.csv) · [Timing and friction violations](results/timing.csv) · [Group statistics](results/comparison.json)
+The mean energy score improved by 43% and exit stability loss by 12%. The overlap loss increased by 9%, and GPU inference cost increased by 23%. The GPU measurement is the mean of three finalists' median kernel times on one RTX 5070 Ti. There is no demonstrated speedup for the full simulation. [Per-model results](results/heldout.csv) · [Individual impacts](results/impacts.csv) · [Timing and friction violations](results/timing.csv) · [Group statistics](results/comparison.json)
 
 ### How much depends on the starting seed?
 
@@ -41,7 +41,7 @@ The lowest validation score in the physics group came from **genome 882**. Its 9
 
 We also applied 48 sustained loads to each frozen model for 8,000 steps each, independently of training. Only 46 of 144 physics-selected runs met all settling criteria. Genome 882 settled in 15 of 48. The simple analytical spring and damper settled in 48 of 48. Completing every run without a numerical failure did not guarantee an accurate equilibrium. See [test design](Sustained.md) and [all trajectories' diagnostics](results/sustained.csv).
 
-These are synthetic two-grain experiments at 2 µs per step. The game uses a very different contact method and a 1/480 s step. The shipped [EXAMM scene](../../README.md) continues to use its learned scoop-occupancy forecast for extra GPU projections. No unvalidated learned forces are applied to the full bed.
+These are synthetic two-grain experiments at 2 µs per step. The full-bed solver uses a different contact method and a 1/480 s step. The shipped [EXAMM scene](../../README.md) continues to use its learned scoop-occupancy forecast for extra GPU projections. No unvalidated learned forces are applied to the full bed.
 
 ## What changed during evolution
 

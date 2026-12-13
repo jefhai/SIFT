@@ -1,6 +1,6 @@
 # Full-population GPU recordings
 
-Each trajectory uses **1,850,398 individual grains** from the standard [Grain solver](../../Approaches/02-Grain/README.md). [ExportGrain.cpp](ExportGrain.cpp) runs the same native D3D11 state and shader binaries as the player, without Unity rendering. It starts each trajectory from the shipped Bed.bin packing, whose generating shuffle uses seed 3931. The exporter never repacks the bed or recompiles the shaders.
+Each trajectory uses **1,850,398 individual grains** from the standard [Grain solver](../../Approaches/02-Grain/README.md). [ExportGrain.cpp](ExportGrain.cpp) runs the same native D3D11 state and shader binaries as the simulator, without Unity rendering. It starts each trajectory from the shipped Bed.bin packing, whose generating shuffle uses seed 3931. The exporter never repacks the bed or recompiles the shaders.
 
 ## Running the exporter
 
@@ -40,7 +40,7 @@ Each 3.5 s trajectory contains 210 rows. Predict `held` at frame *t + 6* from ob
 | Validation | valid09, valid15 | 408 | 26.211 g | 60.742 g |
 | Test | test12, test19 | 408 | 28.819 g | 62.460 g |
 
-Persistence uses the observation at *t* as the forecast at *t + 6*. Metrics pool the pairs within each split in physical units. Both test slat counts are held out. The test covers interpolation on one packing and one material under related motions. It cannot establish accuracy for independent initial beds, free player motion or physical litter.
+Persistence uses the observation at *t* as the forecast at *t + 6*. Metrics pool the pairs within each split in physical units. Both test slat counts are held out. The test covers interpolation on one packing and one material under related motions. It cannot establish accuracy for independent initial beds, unconstrained manual scoop motion or physical litter.
 
 ## Integrity and timing
 

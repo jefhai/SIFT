@@ -12,7 +12,7 @@ These original diagrams explain the [deployed solver](../../../Approaches/10-EXA
 
 ![Graph construction, pooling and per-contact state](Graph.svg)
 
-[Gather and Solve](../../../Approaches/10-EXAMM-7/Contacts.hlsl) rebuild contacts at predicted positions. [Eight fitted coefficients](../../../Approaches/10-EXAMM-7/Context.h) score contacts and pool scores at each grain. With weighting on, the pair multiplier is the smaller endpoint gain times the contact score, capped at one. The game also limits each endpoint by contact count and total score. This weighting acts on the **decoded impulses**. The recurrent cell receives no pooled context.
+[Gather and Solve](../../../Approaches/10-EXAMM-7/Contacts.hlsl) rebuild contacts at predicted positions. [Eight fitted coefficients](../../../Approaches/10-EXAMM-7/Context.h) score contacts and pool scores at each grain. With weighting on, the pair multiplier is the smaller endpoint gain times the contact score, capped at one. The simulator also limits each endpoint by contact count and total score. This weighting acts on the **decoded impulses**. The recurrent cell receives no pooled context.
 
 An active owner looks up its neighbour by ID, discarding a previous normal if it almost perfectly reverses. It writes the current normal, ID and half-precision state to the next bank. Wake-up and synchronized contacts across local substep regions restart history.
 

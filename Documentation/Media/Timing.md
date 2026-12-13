@@ -18,7 +18,7 @@ if ($LASTEXITCODE) { throw 'Build failed' }
 if ($LASTEXITCODE) { throw 'Timing check failed' }
 ```
 
-Use `Assets/StreamingAssets/Approaches` as the first argument when testing the project payloads before packaging a player. The final argument selects either one or three runs per solver. Three repeats rotate the starting solver so each occupies each slot once. The command prints the adapter and writes `frames.csv` with individual GPU milliseconds and `summary.csv` with one mean and nearest-rank 95th percentile per run. Average the per-run means for an equal-weight comparison. The 184 frames within one run belong to a single trajectory.
+Use `Assets/StreamingAssets/Approaches` as the first argument when testing the project payloads before packaging the simulator. The final argument selects either one or three runs per solver. Three repeats rotate the starting solver so each occupies each slot once. The command prints the adapter and writes `frames.csv` with individual GPU milliseconds and `summary.csv` with one mean and nearest-rank 95th percentile per run. Average the per-run means for an equal-weight comparison. The 184 frames within one run belong to a single trajectory.
 
 This timing experiment is separate from the [three-stroke comparison](../../Approaches/10-EXAMM-7/Check/README.md), which uses EXAMM - 6 in place of Grain and a longer stationary hold. The compact TRACE scene differs from the authors’ full network evaluated on Sand.
 
@@ -30,11 +30,11 @@ The GIF headers and [phase chart](Stroke.svg) use the [second run set](Timing/su
 
 ## Render and encode the comparison
 
-The optional `-sift-reel` switch uses the [Windows player](../../Assets/Scripts/Studio.cs). It opens Grain, TRACE and EXAMM - 7 in sequence with their original DLLs. It saves the same particle buffer through two cameras at frames 1, 4, 7 and every third frame through 184. The cameras look down at 53° and 26°. The 832 × 720 images are supersampled relative to the finished 364 × 315 panels. The renderer uses the normal grain material. Both cameras see the same scoop and particle state on each frame. Rendered output can vary slightly between runs because of parallel GPU updates.
+The optional `-sift-reel` switch uses the [Windows build](../../Assets/Scripts/Studio.cs). It opens Grain, TRACE and EXAMM - 7 in sequence with their original DLLs. It saves the same particle buffer through two cameras at frames 1, 4, 7 and every third frame through 184. The cameras look down at 53° and 26°. The 832 × 720 images are supersampled relative to the finished 364 × 315 panels. The renderer uses the normal grain material. Both cameras see the same scoop and particle state on each frame. Rendered output can vary slightly between runs because of parallel GPU updates.
 
 The combined GIFs have 62 frames each. An 80 ms display interval stretches 50 ms of simulated time so the lift and fall are easier to see. The last frame holds for 480 ms. The clock marks simulated time. Every panel advances at the same time, regardless of solver cost.
 
-Run from the SIFT root after [building the player](../Development.md). Choose an empty capture folder and allow space for 372 PNGs. Use Node.js with Sharp 0.35.5.
+Run from the SIFT root after [building the simulator](../Development.md). Choose an empty capture folder and allow space for 372 PNGs. Use Node.js with Sharp 0.35.5.
 
 ```powershell
 $frames=(New-Item -ItemType Directory -Path Checks/Reel).FullName

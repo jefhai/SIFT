@@ -63,4 +63,4 @@ For example, column 2 has 56.190 mg of moving grains. At the bottom, analytical 
 
 Archived EXAMM 955 stopped early in all three columns under gravity. EXAMM 965 completed the three cycles but settled zero of 45 rows. The controls show why a completed trajectory and accurate average support alone cannot demonstrate rest.
 
-This test isolates normal support under a frictionless vertical constraint. It excludes lateral rearrangement, shear, spin and force redistribution through a three-dimensional bed. The soft contact coefficients are synthetic, and 120 ms of evolution cannot establish long-term creep or game-timestep stability.
+This test isolates normal support under a frictionless vertical constraint. It excludes lateral rearrangement, shear, spin and force redistribution through a three-dimensional bed. The soft contact coefficients are synthetic, and 120 ms of evolution cannot establish long-term creep or stability at the runtime timestep.

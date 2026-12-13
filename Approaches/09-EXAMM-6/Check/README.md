@@ -1,6 +1,6 @@
 # Ninth scene hardware checks
 
-Run from the project root after rebuilding the player. Requires Windows, LLVM-MinGW, Node.js and a Direct3D 11 hardware adapter. Use a fresh results folder. This harness loads the installed DLLs and their kernels directly.
+Run from the project root after rebuilding the simulator. Requires Windows, LLVM-MinGW, Node.js and a Direct3D 11 hardware adapter. Use a fresh results folder. This harness loads the installed DLLs and their kernels directly.
 
 ```powershell
 $check = 'Approaches/09-EXAMM-6/Check'
@@ -10,7 +10,7 @@ node "$check/Score.cjs" Checks/WallGPU
 node "$check/Report.cjs" Checks/WallGPU
 ```
 
-Check a completed Windows player run with `node "$check/Player.cjs" PATH_TO_LOG` after following the [scene-cycle instructions](../../../Documentation/Development.md). The [recorded cycle](../Results/player.csv) checks the bed before and after use, reset and reload. [Software tests](../Results/kernel.txt) also cover learned response, contact history, free flight, loads, isolated impacts and empty dispatches.
+Check a completed run of the Windows simulator with `node "$check/Player.cjs" PATH_TO_LOG` after following the [scene-cycle instructions](../../../Documentation/Development.md). The [recorded cycle](../Results/player.csv) checks the bed before and after use, reset and reload. [Software tests](../Results/kernel.txt) also cover learned response, contact history, free flight, loads, isolated impacts and empty dispatches.
 
 ## Hardware experiment
 

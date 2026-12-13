@@ -15,7 +15,7 @@ $bench='./Approaches/08-EXAMM-5/Check'
 
 ## Hardware runs
 
-Reserve GPU time before choosing any of the following commands. Close competing GPU workloads. Each command requires a fresh results directory. By default, the driver uses the DLLs in Assets/StreamingAssets/Approaches. These examples select the installed player. The tests run offscreen, with no Unity editor or player.
+Reserve GPU time before choosing any of the following commands. Close competing GPU workloads. Each command requires a fresh results directory. By default, the driver uses the DLLs in Assets/StreamingAssets/Approaches. These examples select the installed simulator. The tests run offscreen, with no Unity editor or standalone application.
 
 ```powershell
 $bench='./Approaches/08-EXAMM-5/Check'
@@ -35,9 +35,9 @@ node "$bench/Report.cjs" ./Checks/EX5-timing
 
 The runner creates a standalone Report.html after scoring. Select a path or repeat and click the solver names to change the lines displayed. The GPU and height charts share the frame cursor. The same raw measurements can be checked and the report regenerated offline with the last two commands.
 
-## Player verification
+## Standalone validation
 
-Run the built Windows player separately, outside any timed trials. This captures all scenes, including reset and reload. Use a fresh output folder.
+Run the Windows build separately, outside any timed trials. This captures all scenes, including reset and reload. Use a fresh output folder.
 
 ```powershell
 $dir=(New-Item -Type Directory ./Checks/Player08).FullName
@@ -65,7 +65,7 @@ Every trial opens a new world. The driver reads back the entire initial bed and 
 
 The first two strokes match [the previous paired trials](../../07-EXAMM-4/Check/README.md). They use a straight dig at 12 slats and a turning dig at 7 slats. A new 17-slat return arc moves the scoop from the far side with a curved lateral sweep. The path index rotates the first solver. Repeat two reverses repeat one, then the next pair starts one solver later. This balances early and late slots. All trials still use a single packing. New strokes increase coverage, without testing transfer to new beds.
 
-`device.txt` identifies the graphics adapter. `assets.csv` records SHA-256 hashes for the player payloads. A second hash check rejects edits during measurement. `strokes.csv` stores the actual poses and slat counts. `frames.csv` includes per-frame GPU times, lift counts, sensed mass and directed contact counters. Pass and wait counters are cumulative. `summary.csv` includes trial timings, overlap measurements and hold motion.
+`device.txt` identifies the graphics adapter. `assets.csv` records SHA-256 hashes for the packaged binaries. A second hash check rejects edits during measurement. `strokes.csv` stores the actual poses and slat counts. `frames.csv` includes per-frame GPU times, lift counts, sensed mass and directed contact counters. Pass and wait counters are cumulative. `summary.csv` includes trial timings, overlap measurements and hold motion.
 
 GPU timestamps surround the public eight-step callback and output copy. Scene creation, diagnostic readbacks, the zero-step telemetry flush, independent CPU geometry scans and rendering are outside this interval. Simulated seconds per GPU second is 1000 / (60 × mean GPU ms). This is a solver-only throughput estimate. The nearest-rank p95 in the scorecard pools all frames for each model and stroke. Dig time averages frames 42–74 and hold time averages frames 161–220.
 

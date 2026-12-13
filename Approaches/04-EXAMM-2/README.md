@@ -8,7 +8,7 @@ Choose **EXAMM - 2** with **4** or **Enter** in the Sift menu. Use **Esc** and *
 
 The [resting contact study](../03-EXAMM/ContactLab/resting/README.md) found that a normal stiffness model could support a stack, but an unconstrained shear prediction could let grains slip. This scene uses **genome 947 from seed 5167** plus a stored displacement in the contact plane. The [frozen weights and exported replay](../03-EXAMM/ContactLab/resting/results/slope-5167/) remain available for comparison. The analytical components of this model impose important physical constraints. The network receives material coefficients, including stiffness, as inputs.
 
-The training fixtures used 2 µs steps. The game advances at 1/480 s, about 1,042 times longer. A direct multiplication of the laboratory forces by this interval can generate enormous velocity changes. [Contacts.hlsl](Contacts.hlsl) uses the trained outputs in a coarse-step contact law. The results from the small fixtures cannot be transferred directly to the game.
+The training fixtures used 2 µs steps. The simulator advances at 1/480 s, about 1,042 times longer. A direct multiplication of the laboratory forces by this interval can generate enormous velocity changes. [Contacts.hlsl](Contacts.hlsl) uses the trained outputs in a coarse-step contact law. The results from the small fixtures cannot be transferred directly to the simulator.
 
 1. The GPU predicts each awake grain's free motion including gravity. All grains, including sleepers, enter the neighbour grid. A moving scoop or disturbed support can wake grains.
 2. Every overlapping neighbour of an awake grain goes through [Genome.hlsl](Genome.hlsl). The inputs use canonical radius order by particle ID, reduced mass, predicted compression, approach speed, slip speed and the material parameters. Compression is clipped to 44 µm for inference. The geometric solve still sees the entire penetration. Material settings use 220 and 121 N/m for normal and tangential stiffness, damping ratios 0.15 and 0.065, and friction 0.56.
@@ -41,7 +41,7 @@ The new solver reported no cache overflow in this run. Both models still had mov
 
 ## Dense 3D follow-up
 
-The [rotating grain study](Dense3D/README.md) replays this solver with angular velocities, changing contact normals and persistent shear. Across 48 full-bed trials, the experimental solver showed more net displacement during the hold and higher GPU cost. The [offline report](Dense3D/results/Comparison.html) includes a separate memory audit and cross-sections from the actual GPU data. All experimental shader paths require a test define. The playable scene retains the original kernels.
+The [rotating grain study](Dense3D/README.md) replays this solver with angular velocities, changing contact normals and persistent shear. Across 48 full-bed trials, the experimental solver showed more net displacement during the hold and higher GPU cost. The [offline report](Dense3D/results/Comparison.html) includes a separate memory audit and cross-sections from the actual GPU data. All experimental shader paths require a test define. The deployed scene retains the original kernels.
 
 ## Reproduce from the Sift project root
 
@@ -50,4 +50,4 @@ The [rotating grain study](Dense3D/README.md) replays this solver with angular v
 ./Approaches/04-EXAMM-2/Smoke.ps1 -Compiler clang++.exe -Stroke -AlsoLegacy
 ```
 
-The first command rebuilds only the new scene's payload, checks model parity and runs the shorter lifecycle test. The second compares the longer stroke and hold. Follow the [Unity build and player checks](../../Documentation/Development.md) to refresh the playable executable. The original [research methods and references](../03-EXAMM/ContactLab/resting/Methods.md) describe the training, force scaling and selection rule.
+The first command rebuilds only the new scene's payload, checks model parity and runs the shorter lifecycle test. The second compares the longer stroke and hold. Follow the [Unity build and validation instructions](../../Documentation/Development.md) to refresh the Windows executable. The original [research methods and references](../03-EXAMM/ContactLab/resting/Methods.md) describe the training, force scaling and selection rule.

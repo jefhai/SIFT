@@ -10,7 +10,7 @@ Use `-Compiler` for a full path to clang++.exe, `-Assets` for an alternative Str
 
 ## TRACE target
 
-Use the following commands from the project root to reproduce the paired comparison on the installed player files. [Target.cjs](Target.cjs) accepts two or more directories in alternating order. Running it without arguments summarizes [target1](target1/summary.csv) and [target2](target2/summary.csv). The script verifies frame totals, trial counts, active TRACE substeps, contact activity, grain counts and cache overflow before computing the [scorecard](target.csv).
+Use the following commands from the project root to reproduce the paired comparison on the installed simulation files. [Target.cjs](Target.cjs) accepts two or more directories in alternating order. Running it without arguments summarizes [target1](target1/summary.csv) and [target2](target2/summary.csv). The script verifies frame totals, trial counts, active TRACE substeps, contact activity, grain counts and cache overflow before computing the [scorecard](target.csv).
 
 ```powershell
 $bench = './Approaches/07-EXAMM-4/Check'

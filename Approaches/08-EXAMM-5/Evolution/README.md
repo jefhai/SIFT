@@ -65,7 +65,7 @@ The unweighted mean of the 33 per-case positional RMSEs fell from **0.909 mm to 
 
 ## Reproduce
 
-Run from the project root with x64 LLVM-MinGW clang++, CMake, mingw32-make, the pinned EXACT checkout in Research/exact and Python 3.12 with NumPy 2.3.5 and PyTorch 2.15 CPU. Use new output directories. The first two commands build and audit the frozen networks. The remainder train a fresh set in Checks without touching the installed player.
+Run from the project root with x64 LLVM-MinGW clang++, CMake, mingw32-make, the pinned EXACT checkout in Research/exact and Python 3.12 with NumPy 2.3.5 and PyTorch 2.15 CPU. Use new output directories. The first two commands build and audit the frozen networks. The remainder train a fresh set in Checks without touching the installed simulator.
 
 ```powershell
 $e = './Approaches/08-EXAMM-5/Evolution'

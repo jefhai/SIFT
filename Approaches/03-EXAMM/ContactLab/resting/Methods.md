@@ -89,4 +89,4 @@ rest::Stick<ContactModel> contact{}; // one persistent instance per active pair
 // Multiply the returned fn and ft by 0.032 to obtain newtons.
 ```
 
-The [input scaling](../reference/README.md) and the contact lifetime are part of this interface. A raw slope header's first output encodes stiffness. Its [resolved HLSL file](results/slope-5167/Resolved.hlsl) implements the replay interface and requires the same history layout. The game dispatch uses different buffers and timesteps.
+The [input scaling](../reference/README.md) and the contact lifetime are part of this interface. A raw slope header's first output encodes stiffness. Its [resolved HLSL file](results/slope-5167/Resolved.hlsl) implements the replay interface and requires the same history layout. The GPU dispatch uses different buffers and timesteps.

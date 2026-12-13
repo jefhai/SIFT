@@ -31,7 +31,7 @@ The native benchmark drives the same dig, push, lift, drain and tip trajectory f
 
 For 12 slats, rest averaged 3.12 ms per eight steps. These times include a synchronization and readback per phase, excluding UI and drawing. Every stage checked all particle radii, finite centres and bounding limits. Summed mass was 8.357807 kg throughout. Native atomics can change the order of floating-point operations across runs. See [the test logs](tests/) for complete measurements.
 
-From the root directory, run `./Tools/Build-Native.ps1 -Check` with a MinGW-w64 compiler. After the build, `./Temp/SiftTools/Bake.exe ./Assets/StreamingAssets/Approaches/02-Grain check 23` runs the narrow-gap trial. Omit the word check and final argument only when deliberately regenerating Bed.bin. Rebuilding shaders or the bed requires updating the Unity player too.
+From the root directory, run `./Tools/Build-Native.ps1 -Check` with a MinGW-w64 compiler. After the build, `./Temp/SiftTools/Bake.exe ./Assets/StreamingAssets/Approaches/02-Grain check 23` runs the narrow-gap trial. Omit the word check and final argument only when deliberately regenerating Bed.bin. Rebuilding shaders or the bed requires updating the Unity build too.
 
 ## Limits and calibration
 

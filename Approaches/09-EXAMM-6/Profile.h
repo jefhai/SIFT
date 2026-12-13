@@ -1,4 +1,4 @@
-// Optional isolated profiling run. No queries or GPU waits in normal play.
+// Optional isolated profiling run. No queries or GPU waits during normal simulation.
 // Begin/end a disjoint range per Queue with nonzero steps. The benchmark
 // deliberately does not nest this pass inside the whole-scene GPU timer.
 struct ProfileTimers {

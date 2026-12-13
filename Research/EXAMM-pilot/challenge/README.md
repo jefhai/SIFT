@@ -2,7 +2,7 @@
 
 These six trajectories measure how a frozen model handles unfamiliar actions. Reserve them for independent scoring. Fit the architecture, weights, feature scales and any correction gains on the separate development data. All six slat counts are absent from the original training and validation files.
 
-Each file contains 240 consecutive frames at 60 Hz from the full **1,850,398-grain** D3D11 solver. Every sequence starts above a fresh copy of the same prepacked bed. The slats, movement and timings differ across files. These are scripted motions under the player's speed limits. They test new movements and aperture widths on one material and packing.
+Each file contains 240 consecutive frames at 60 Hz from the full **1,850,398-grain** D3D11 solver. Every sequence starts above a fresh copy of the same prepacked bed. The slats, movement and timings differ across files. These are scripted motions under the scoop’s speed limits. They test new movements and aperture widths on one material and packing.
 
 | Recording | Action | Yaw (rad) | Peak occupancy (g) | Persistence MAE (g) |
 |---|---|---:|---:|---:|

@@ -1,16 +1,16 @@
 # Gyroscope orbit
 
-The Windows player can use a motion controller to orbit the tray. Try a DualSense or a Nintendo Switch Pro Controller over a USB data cable. Sift accepts the first controller for which SDL reports and enables a standard gyro. A controller that exposes only sticks and buttons cannot provide motion input. Paired Joy-Con devices with only separate left and right gyro channels are outside this implementation.
+The Windows build can use a motion controller to orbit the tray. Try a DualSense or a Nintendo Switch Pro Controller over a USB data cable. Sift accepts the first controller for which SDL reports and enables a standard gyro. A controller that exposes only sticks and buttons cannot provide motion input. Paired Joy-Con devices with only separate left and right gyro channels are outside this implementation.
 
 Press **G** to toggle gyro orbit. Press **H** with the controller still to recalibrate if the view drifts. **Home** resets the camera. You can also hold the **right mouse button** and drag to orbit, then use the **mouse wheel** to zoom.
 
 ## Quick check
 
-1. Connect the controller, focus the game window and enable gyro orbit with **G**. Leave the controller still for half a second during calibration.
+1. Connect the controller, focus the SIFT window and enable gyro orbit with **G**. Leave the controller still for half a second during calibration.
 2. With the buttons facing up and the triggers pointing away from you, turn the controller to the right. The camera should orbit right. Raise the trigger edge to move the camera higher. Stop moving and check that the view holds steady.
 3. Unplug the controller and try right-dragging. Reconnect it and allow a second for detection, then hold it still for calibration.
 
-If the game reports **No gyro**, try a direct USB connection. A controller remapper can present a virtual gamepad with no motion sensor. Bluetooth support varies. Sift leaves [PlayStation extended Bluetooth reports](https://wiki.libsdl.org/SDL2/SDL_HINT_JOYSTICK_HIDAPI_PS5_RUMBLE) at the system default because forcing them can disrupt DirectInput in other applications. SDL includes [PlayStation 5](https://wiki.libsdl.org/SDL2/SDL_HINT_JOYSTICK_HIDAPI_PS5) and [Switch](https://wiki.libsdl.org/SDL2/SDL_HINT_JOYSTICK_HIDAPI_SWITCH) HID drivers. Individual controller and firmware combinations still need a physical test.
+If SIFT reports **No gyro**, try a direct USB connection. A controller remapper can present a virtual controller with no motion sensor. Bluetooth support varies. Sift leaves [PlayStation extended Bluetooth reports](https://wiki.libsdl.org/SDL2/SDL_HINT_JOYSTICK_HIDAPI_PS5_RUMBLE) at the system default because forcing them can disrupt DirectInput in other applications. SDL includes [PlayStation 5](https://wiki.libsdl.org/SDL2/SDL_HINT_JOYSTICK_HIDAPI_PS5) and [Switch](https://wiki.libsdl.org/SDL2/SDL_HINT_JOYSTICK_HIDAPI_SWITCH) HID drivers. Individual controller and firmware combinations still need a physical test.
 
 ## How the camera receives motion
 
@@ -22,7 +22,7 @@ The main thread reads one sample per rendered frame. The [sensor axes](https://g
 
 ## Library and verification
 
-The bundled `Assets/Plugins/x86_64/SDL2.dll` is an unmodified Windows x64 build of **SDL 2.28.2** from Blender 5.1's `blender.shared` directory. Blender's `license/license.md` lists SDL under the zlib license. The [SDL notice](../Assets/StreamingAssets/ThirdParty/SDL2.txt) travels with the player. The [upstream release](https://github.com/libsdl-org/SDL/tree/release-2.28.2) documents the library source.
+The bundled `Assets/Plugins/x86_64/SDL2.dll` is an unmodified Windows x64 build of **SDL 2.28.2** from Blender 5.1's `blender.shared` directory. Blender's `license/license.md` lists SDL under the zlib license. The [SDL notice](../Assets/StreamingAssets/ThirdParty/SDL2.txt) travels with the simulator. The [upstream release](https://github.com/libsdl-org/SDL/tree/release-2.28.2) documents the library source.
 
 SHA-256 of the packaged DLL is `0E2DFEC48DFEE583767074F01FA7A725D11F359BF8DB8872625AA7409383B54B`.
 

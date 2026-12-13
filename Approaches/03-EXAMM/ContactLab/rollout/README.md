@@ -47,4 +47,4 @@ clang++.exe -std=c++17 -O3 -Wall -Wextra -static Collide.cpp -o Collide.exe
 ./Collide.exe ../gru/weights.txt repeat
 ```
 
-A second run of the same executable produced identical CSV hashes. The benchmark tests one planar contact at a time using synthetic soft-sphere parameters. The analytical model is a numerical reference. This test cannot certify a physical bentonite sample, crowded 3D interactions, real-time throughput or stability at Sift's much larger game timestep.
+A second run of the same executable produced identical CSV hashes. The benchmark tests one planar contact at a time using synthetic soft-sphere parameters. The analytical model is a numerical reference. This test cannot certify a physical bentonite sample, crowded 3D interactions, real-time throughput or stability at Sift's much larger simulation timestep.

@@ -1,8 +1,8 @@
-# EXAMM - 5 · Impulses over a game step
+# EXAMM - 5 · Impulses over a simulation step
 
 Open [Sift](../../Play/Sift.exe) and choose **8 · EXAMM - 5**. Press **Tab** to change **Scoop substeps** and **Learned impulses** independently. Use **R** after a change to start from the same bed with fresh history. **Esc** returns to the archive. EXAMM - 2 remains the default.
 
-[**Open the interactive GPU comparison**](Results/GPU/Report.html) · [Physics findings](Results/README.md) · [Player checks](Results/player.csv)
+[**Open the interactive GPU comparison**](Results/GPU/Report.html) · [Physics findings](Results/README.md) · [Application checks](Results/player.csv)
 
 This build fixes the collapse seen during longer scoop strokes. The [30% target](../../Documentation/EXAMM-5.md) remains open. The baseline is the compact TRACE scene in Sift. TRACE and the other archived solvers are unchanged.
 
@@ -10,7 +10,7 @@ This build fixes the collapse seen during longer scoop strokes. The [30% target]
 
 [Indexed simulations](Data/manifest.csv) · [Reference method](Data/README.md) · [Teacher and controls](Teacher/README.md) · [Evolution and audits](Evolution/README.md) · [Comparison protocol](Check/README.md)
 
-The new target is the impulse accumulated during a complete contact interval, including the two shear components. The [reference generator](Data/Generate.cpp) integrates each full game step at 1/480 s using 1,042 double-precision DEM substeps. Half and quarter intervals use 521 and 261 substeps. The 132 independent case folders include synthetic spinning collisions, static columns, dense pockets, changing neighbours, slats, corners and rail contacts. They are small controlled fixtures. The study still needs new full-bed packings, patches extracted from actual scoop strokes and calibration against physical litter.
+The new target is the impulse accumulated during a complete contact interval, including the two shear components. The [reference generator](Data/Generate.cpp) integrates each full simulation step at 1/480 s using 1,042 double-precision DEM substeps. Half and quarter intervals use 521 and 261 substeps. The 132 independent case folders include synthetic spinning collisions, static columns, dense pockets, changing neighbours, slats, corners and rail contacts. They are small controlled fixtures. The study still needs new full-bed packings, patches extracted from actual scoop strokes and calibration against physical litter.
 
 The 8,917 pair intervals split into 4,410 training, 2,249 validation and 2,258 testing examples. The [sequence map](Evolution/Winners/sequences.csv) records the subsample used for fitting. A two-layer, 10,722-parameter GRU produced training targets. We trained six independent EXAMM populations with three paired seeds, 96 proposals each. Validation selected [genome 51](Evolution/Winners/Small/winner.json) from the blended-target search with seed 5021. Selection used CPU physics scores and cost proxies. The [GPU measurements](Evolution/Hardware/README.md) followed selection and did not affect which genome won.
 
@@ -30,7 +30,7 @@ The 8,917 pair intervals split into 4,410 training, 2,249 validation and 2,258 t
 | Mean trajectory RMSE across 33 CPU fixture rollouts | 0.909 mm | 0.766 mm |
 | Rollouts with negative inferred dissipation | 22 of 33 | 20 of 33 |
 
-The selected model cut [impulse error](Evolution/Results/heldout.csv) by 1.95% and reduced [trajectory error](Evolution/Results/rollouts.csv) by 15.7% relative to the analytical control. The latter comparison uses a separate coarse CPU integrator without sleep, adaptive stepping or the player's grounded contact rule. It improved positions on 32 of 33 fixtures. Negative inferred dissipation indicates unresolved energy gain. All predictors also missed 630 intervals with nonzero reference impulse because the analytical response started at zero. These results use the original impulse rule. [Repeating the rollout with the revised rule](Evolution/Results/stabilized.csv) reduced the learned model's advantage over its matched analytical control to **1.27%**. See [the full analysis](Results/README.md) for the tradeoff between sustained support and short-trajectory error.
+The selected model cut [impulse error](Evolution/Results/heldout.csv) by 1.95% and reduced [trajectory error](Evolution/Results/rollouts.csv) by 15.7% relative to the analytical control. The latter comparison uses a separate coarse CPU integrator without sleep, adaptive stepping or the solver’s grounded contact rule. It improved positions on 32 of 33 fixtures. Negative inferred dissipation indicates unresolved energy gain. All predictors also missed 630 intervals with nonzero reference impulse because the analytical response started at zero. These results use the original impulse rule. [Repeating the rollout with the revised rule](Evolution/Results/stabilized.csv) reduced the learned model's advantage over its matched analytical control to **1.27%**. See [the full analysis](Results/README.md) for the tradeoff between sustained support and short-trajectory error.
 
 ### One full-bed frame on the CPU
 
@@ -54,7 +54,7 @@ The active list passed empty, sparse, wake-up and full dispatch checks. The pack
 
 ## Reproduce
 
-From the project root in PowerShell with LLVM-MinGW on PATH, the first command builds 08 and checks small patches using WARP. The next two commands test the full-size scene DLL and controls in Assets on one CPU thread. The full-size test requires at least 8 GiB of free RAM. Use the player path instead to check an installed build.
+From the project root in PowerShell with LLVM-MinGW on PATH, the first command builds 08 and checks small patches using WARP. The next two commands test the full-size scene DLL and controls in Assets on one CPU thread. The full-size test requires at least 8 GiB of free RAM. Use the build path instead to check an installed build.
 
 ```powershell
 ./Tools/Build-EXAMM5.ps1 -Compiler clang++.exe -Check
@@ -63,4 +63,4 @@ clang++.exe -std=c++17 -O2 -static -municode ./Approaches/08-EXAMM-5/SoftwareBed
 ./Checks/SoftwareBed.exe ./Assets/StreamingAssets/Approaches --compare
 ```
 
-See [development](../../Documentation/Development.md) for the player build. Run the [GPU study](Check/README.md) on an idle GPU. It compares five configurations and three paths with alternating order, profiles separate kernel groups and tests the 30% timing target. The baseline is Sift's compact TRACE implementation. Any claim about the paper's full model requires a separate comparison.
+See [development](../../Documentation/Development.md) for the Windows build. Run the [GPU study](Check/README.md) on an idle GPU. It compares five configurations and three paths with alternating order, profiles separate kernel groups and tests the 30% timing target. The baseline is Sift's compact TRACE implementation. Any claim about the paper's full model requires a separate comparison.

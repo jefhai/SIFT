@@ -40,7 +40,7 @@ Even perfect row-specific choices of both gains produce at least **273.81 nN·s*
 
 The oracle diagnostic uses the test labels only after model selection. For each feasible normal impulse, the closest tangential impulse is the target clamped between the lower and upper shear gains, each clipped by the Coulomb limit. The optimum lies at a normal endpoint, a change of slope, or the closest point on a horizontal or friction-limited line segment. [Audit.py](Audit.py) checks all such points. An independent grid of 12,001 normal gains gave 273.80936 compared with 273.80926 analytically.
 
-A useful follow-up would model the fraction of each interval actually in contact, including delayed impacts and separations. The solver could account for work from the moving boundary and compressive neighbours during that interval while preserving an explicit energy budget. Check the geometry gate separately before attributing any of the false pushes to the game.
+A useful follow-up would model the fraction of each interval actually in contact, including delayed impacts and separations. The solver could account for work from the moving boundary and compressive neighbours during that interval while preserving an explicit energy budget. Check the geometry gate separately before attributing any of the false pushes to the simulator.
 
 ## Inputs and search
 
@@ -80,7 +80,7 @@ Normal and shear use absolute impulse errors divided by mass. Energy uses the ab
 
 With `--measure-gpu`, each compatible proposal compiles to an isolated Direct3D 11 shader. A dispatch covers 131,072 slots repeating eight resident validation histories over 64 steps. The cost uses GPU timestamps per dispatch, with one warm-up sequence and three timed sequences. The search rejects a CPU/GPU raw output discrepancy of 0.001 or greater. Selected timings were **5.071 µs** for the aware model and **4.429 µs** for the blind one. They exclude feature collection, collision detection, response decoding and the remaining solver. Timing noise can change future searches.
 
-The copy probe alternates two 128 MiB buffers. The score uses the estimated time for `131072 × (52 + 8 × state_words)` logical bytes at the measured copy rate. This proxy represents uncached float inputs, outputs and history. Feature reuse and half-precision game storage make physical traffic different. No DRAM counters were recorded.
+The copy probe alternates two 128 MiB buffers. The score uses the estimated time for `131072 × (52 + 8 × state_words)` logical bytes at the measured copy rate. This proxy represents uncached float inputs, outputs and history. Feature reuse and half-precision storage at runtime make physical traffic different. No DRAM counters were recorded.
 
 The CPU audit reloads every binary, verifies its SHA-256 and regenerates the shader byte for byte. It compiles the selected HLSL expressions with C++ float syntax and replays both full and half-precision stored history. [Results/parity.csv](Results/parity.csv) gives peak absolute gain deviations of 2.82e−7 or less in float and 8.59e−5 or less with packed state.
 

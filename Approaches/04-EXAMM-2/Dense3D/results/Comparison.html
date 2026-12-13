@@ -58,7 +58,7 @@ button,select{font-size:13px;padding:6px 8px}th,td{padding:7px}
 </div>
 <section>
 <div class="row"><div><div class="eyebrow">01 &nbsp; Straight stroke · Run 1</div><h2>Inside the bed</h2></div>
-<label>Contact model<select id="mode"><option value="spin">Spin + transport</option><option value="baseline">Playable EXAMM - 2</option><option value="project">Spin + projection</option><option value="reset">Spin + reset</option></select></label></div>
+<label>Contact model<select id="mode"><option value="spin">Spin + transport</option><option value="baseline">EXAMM - 2 baseline</option><option value="project">Spin + projection</option><option value="reset">Spin + reset</option></select></label></div>
 <div class="row"><div class="tabs" id="times" role="group" aria-label="Snapshot">
 <button data-t="0">Initial bed</button><button data-t="74">Dig</button><button data-t="101">Lift</button><button data-t="184">Release</button><button data-t="244">After 1 s</button></div>
 <div class="tabs" role="group" aria-label="Scale"><button id="detail">Close-up</button><button id="full">Full width</button></div></div>
@@ -101,10 +101,10 @@ const int=x=>Math.round(x).toLocaleString('en-US');
 const avg=(a,f)=>a.reduce((s,r)=>s+f(r),0)/a.length;
 const sum=k=>data.audits.reduce((s,r)=>s+r[k],0);
 const mode=el('mode'),path=el('path'),canvas=el('plot');
-const labels={baseline:'Playable EXAMM - 2',spin:'Spin + transport',project:'Spin + projection',reset:'Spin + reset'};
+const labels={baseline:'EXAMM - 2 baseline',spin:'Spin + transport',project:'Spin + projection',reset:'Spin + reset'};
 const names={straight:'Straight',tilt:'Turning',reverse:'Reverse'};
 const description={
-baseline:'The playable solver projects the old spring into the current contact plane. It has no per-grain spin.',
+baseline:'The baseline solver projects the old spring into the current contact plane. It has no per-grain spin.',
 spin:'Transport turns the stored spring with the contact plane and the two grains. The solver keeps recurrent state while the contact persists.',
 project:'Projection keeps recurrent state and removes the spring component outside the new contact plane. This can shorten the spring.',
 reset:'Reset clears the spring and recurrent state before every contact update. The grains can still spin.'
@@ -171,7 +171,7 @@ function scores(){
         r.m==='baseline'?'—':int(r.rotating),r.energy.toFixed(5),bar(r,'gpu',2)],r.m===mode.value?'selected':'')).join('');
     const [base,spin]=rows;
     const change=k=>{const v=(spin[k]/base[k]-1)*100;return Math.abs(v).toFixed(1)+'% '+(v>=0?'higher':'lower')};
-    el('comparison').textContent='Across '+base.n+' trials per model, spin with transport had '+change('step')+' last-frame movement, '+change('hold')+' one-second displacement and '+change('gpu')+' GPU time than the playable model.';
+    el('comparison').textContent='Across '+base.n+' trials per model, spin with transport had '+change('step')+' last-frame movement, '+change('hold')+' one-second displacement and '+change('gpu')+' GPU time than the baseline model.';
 }
 for(const p of data.paths)path.add(new Option(names[p],p));
 path.onchange=scores;

@@ -1,6 +1,6 @@
 # More full-population trajectories
 
-Thirty scripted runs extend the [GPU pilot](../GrainData.md). Every trajectory starts from a fresh copy of the shipped 1,850,398-grain packing. Each has a separate motion seed and its own sequence of player-like targets. Each CSV spans four seconds with 240 rows at 60 Hz, eight 480 Hz solver steps per row.
+Thirty scripted runs extend the [GPU pilot](../GrainData.md). Every trajectory starts from a fresh copy of the shipped 1,850,398-grain packing. Each has a separate motion seed and its own sequence of targets that mimic manual scoop motion. Each CSV spans four seconds with 240 rows at 60 Hz, eight 480 Hz solver steps per row.
 
 ## Data splits
 

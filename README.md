@@ -4,7 +4,7 @@
 > **SIFT is a research project exploring how neural networks can simulate granular physics.** The results are preliminary. We use a scoop moving through dry litter to study what a model learns about contact, motion and settling.
 >
 > - **Grain GPU** approximates particle contacts and friction. We use it to generate training examples. Its behaviour has yet to be calibrated against physical measurements of litter.
-> - **TRACE** in the game is a compact, locally trained adaptation. Its timing and accuracy cannot be attributed to the [published model](https://arxiv.org/html/2609.02991v2). We label the paper’s results separately.
+> - **SIFT’s TRACE scene** uses a compact, locally trained adaptation of the published architecture. Its timing and accuracy cannot be attributed to the [published model](https://arxiv.org/html/2609.02991v2). We label the paper’s results separately.
 > - **EXAMM** scenes are experiments. A fast model can still let grains overlap, enter the tray floor or stop in midair. The networks have no established real-world accuracy.
 > - **Testing is under development.** The chart uses one GPU, one bed and one scripted scoop path that we also used during development. Three repeats measure variation on that setup. They cannot establish general performance or physical accuracy.
 
@@ -14,7 +14,7 @@
 
 [Chart data and test method](Documentation/Media/Solvers/README.md) · [EXAMM - 8 training and limits](Approaches/11-EXAMM-8/README.md) · [Sand accuracy tests](Approaches/11-EXAMM-8/Paper/README.md)
 
-SIFT is a Windows sandbox with 11 loadable scenes. Each scene owns a C++ solver. Unity renders the tray and grains, handles the camera and passes scoop poses to the DLL.
+SIFT runs on Windows and includes 11 loadable simulation scenes. Each scene owns a C++ solver. Unity renders the tray and grains, handles the camera and passes scoop poses to the DLL.
 
 [Run SIFT](#run-sift) · [Earlier GPU timing](#gpu-timing) · [Inside EXAMM - 7](#inside-examm---7) · [Sand tests](#sand-tests) · [Scene archive](#scene-archive)
 
@@ -74,7 +74,7 @@ EXAMM evolved the pair network. The wall response, gravity, free-flight motion, 
 
 ## Sand tests
 
-How accurately does the same contact model predict sand collapsing in a box? These charts use the [TRACE paper's public Sand tasks](https://arxiv.org/html/2609.02991v2#A1), with 30 two-dimensional scenes and 100 three-dimensional scenes. A separate [CPU version of EXAMM - 7](Approaches/10-EXAMM-7/Paper/README.md) predicts 300 steps from two initial states. The reference comes from a material point method (MPM) simulation. This transfer omits grain spin and uses different position updates from the game.
+How accurately does the same contact model predict sand collapsing in a box? These charts use the [TRACE paper's public Sand tasks](https://arxiv.org/html/2609.02991v2#A1), with 30 two-dimensional scenes and 100 three-dimensional scenes. A separate [CPU version of EXAMM - 7](Approaches/10-EXAMM-7/Paper/README.md) predicts 300 steps from two initial states. The reference comes from a material point method (MPM) simulation. This transfer omits grain spin and uses different position updates from the interactive simulation.
 
 **The target is 30% lower mean position error than published TRACE.** The learned graph reduced root mean square error (RMSE) relative to uniform contact weights by 11.90% in 2D and 4.10% in 3D. It missed the TRACE target in both dimensions.
 
@@ -197,9 +197,9 @@ Open interactive HTML reports locally after cloning the project.
 
 [Individual contact memory study](Approaches/03-EXAMM/ContactLab/README.md) · [Interactive force and collision comparison](Approaches/03-EXAMM/ContactLab/Comparison.html)
 
-The [dense 3D study](Approaches/04-EXAMM-2/Dense3D/README.md) tests rotating grains and changing neighbours in EXAMM - 2. Open the [offline comparison](Approaches/04-EXAMM-2/Dense3D/results/Comparison.html) to inspect the 3D bed in cross-section, compare scoop paths and review contact memory. Rotation is experimental and the playable build is unchanged.
+The [dense 3D study](Approaches/04-EXAMM-2/Dense3D/README.md) tests rotating grains and changing neighbours in EXAMM - 2. Open the [offline comparison](Approaches/04-EXAMM-2/Dense3D/results/Comparison.html) to inspect the 3D bed in cross-section, compare scoop paths and review contact memory. Rotation is experimental and the Windows build is unchanged.
 
-The contact study compares two evolved EXAMM networks, a fixed GRU and a spring with friction. It includes GPU replay and 1,024 free-impact simulations. The force networks remain experimental. The playable EXAMM scene uses the occupancy model described below.
+The contact study compares two evolved EXAMM networks, a fixed GRU and a spring with friction. It includes GPU replay and 1,024 free-impact simulations. The force networks remain experimental. The EXAMM scene uses the occupancy model described below.
 
 [Machine learning todo list](TODO.md) · [EXAMM research](Research/EXAMM-pilot/README.md) · [Interactive EXAMM comparison](Research/EXAMM-pilot/v2/Comparison.html)
 

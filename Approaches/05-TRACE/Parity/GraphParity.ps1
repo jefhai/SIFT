@@ -1,4 +1,4 @@
-# Test the compiled game shaders using the frozen graph fixture.
+# Test the compiled runtime shaders using the frozen graph fixture.
 param(
     [string]$Compiler='clang++.exe',
     [string]$Build="$PSScriptRoot/../../../Checks/TraceParity",

@@ -26,7 +26,7 @@ Project each target (Jn, −Jt) onto this polygon and include the unrepresentabl
 
 - The normal ceiling falls short by more than 10⁻¹³ N·s on 1,784 rows, including every LoadedRest row. The best possible reduction against the control is 9.43% on this task.
 - Removing just the stored-energy ceiling gives a floor of 1,122.17 nN·s. Removing just the speed ceiling gives 1,046.79. Relaxing both gives 230.02. These hypothetical bounds isolate restrictions. They provide no stability guarantee.
-- The game's additional work limit would force zero normal impulse on 925 positive targets if applied to these starting features. The game reconstructs features after prediction and separately corrects positions. This diagnostic does not measure missed game collisions.
+- The solver’s additional work limit would force zero normal impulse on 925 positive targets if applied to these starting features. The solver reconstructs features after prediction and separately corrects positions. This diagnostic does not measure missed collisions in the simulation.
 
 ## Why predict net motion
 
@@ -44,9 +44,9 @@ This supports testing one net displacement per grain under changing load. Displa
 
 The [wall model](../../10-EXAMM-7/External/README.md) trained separately on 3,698 plate candidates and 4,096 single-sphere plane impacts. Only 32 positive plate training rows had three or more nearby grains. On 852 positive plate test rows the raw normal MAE was 0.07529 m/s. Applying [wall velocity limits](../../10-EXAMM-7/Surface.hlsl) to the same inputs raised it to 0.10664 m/s. On 705 rows the integrated target exceeded twice the initial positive closing speed. [Plate diagnostics](walls.csv) exclude runtime detection, sticking and geometric projection.
 
-The [game solver](../../10-EXAMM-7/Contacts.hlsl) still supplies contact detection, directions, impulse limits, overlap correction, support, damping and sleep. [Neighbour weighting](../../10-EXAMM-7/Data/README.md) scales responses down and reduced recorded net impulse error by 0.33%. Neither this fit nor the pair search optimized full-bed trajectories.
+The [runtime solver](../../10-EXAMM-7/Contacts.hlsl) still supplies contact detection, directions, impulse limits, overlap correction, support, damping and sleep. [Neighbour weighting](../../10-EXAMM-7/Data/README.md) scales responses down and reduced recorded net impulse error by 0.33%. Neither this fit nor the pair search optimized full-bed trajectories.
 
-Across 30 [2D Sand runs](rollouts.csv), mean RMSE at the same fifteen 20-step endpoints was 0.01637 with resets and 0.17976 uninterrupted. The first window matched exactly. In 3D, 52 of 100 runs exceeded twice the reference peak kinetic energy. These [CPU transfers](../../10-EXAMM-7/Paper/README.md) differ from the game in spin, scale and integration. They demonstrate sensitivity to feedback without identifying a unique cause.
+Across 30 [2D Sand runs](rollouts.csv), mean RMSE at the same fifteen 20-step endpoints was 0.01637 with resets and 0.17976 uninterrupted. The first window matched exactly. In 3D, 52 of 100 runs exceeded twice the reference peak kinetic energy. These [CPU transfers](../../10-EXAMM-7/Paper/README.md) differ from the simulator in spin, scale and integration. They demonstrate sensitivity to feedback without identifying a unique cause.
 
 ## Reproduce
 

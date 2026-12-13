@@ -2,7 +2,7 @@
 
 [Graph.cpp](Graph.cpp) evaluates a frozen discrete grain solver on the held-out 2D and 3D Sand trajectories. The [TRACE paper](https://arxiv.org/html/2609.02991v2) and the [existing test harness](../../09-EXAMM-6/Paper/README.md) define the position, energy and deposit measurements. The reference trajectories come from a material point method. The executable uses no continuum grid dynamics. Each input particle keeps its identity throughout a rollout.
 
-The [interactive comparison](../Results/Sand/Report.html) uses the shared pair, wall, acceleration and context models. The game also has a later displacement fit for isolated free flight. These CPU executables retain their original position integration and reference particle mass. They do not replay the D3D11 program or time a TRACE checkpoint.
+The [interactive comparison](../Results/Sand/Report.html) uses the shared pair, wall, acceleration and context models. The simulator also has a later displacement fit for isolated free flight. These CPU executables retain their original position integration and reference particle mass. They do not replay the D3D11 program or time a TRACE checkpoint.
 
 ## Reproduce
 

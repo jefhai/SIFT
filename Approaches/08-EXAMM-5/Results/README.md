@@ -24,7 +24,7 @@ The mean savings fall short even before the confidence checks. Two repeats yield
 | Tilted | 3.24 ms | 13.60 ms | 8.01 ms | 0.10 ms |
 | Return arc | 3.29 ms | 16.12 ms | 8.01 ms | 0.10 ms |
 
-All nine instrumented trials returned 220 valid frames. These are separate replays, so their sums can differ from the uninstrumented means. The main pass combines neighbour lookup, history access, recurrent inference, friction, spin and projection. The isolated network timings exclude most of that work. Mean cost during frames 42–74 rose to 38.35, 64.27 and 64.24 ms on the three respective paths. **EXAMM - 5 saves time during the hold but costs more while digging.** Average TRACE time during frames 42–74 was 32.99, 34.65 and 35.84 ms. Over the last 60 frames EXAMM - 5 used 16.54, 17.40 and 20.40 ms, compared with 27.57, 31.58 and 32.62 ms for TRACE. The difference matters during play. On the tilted stroke, the 95th percentile frame took 71.78 ms with EXAMM - 5 and 40.39 ms with TRACE. Focus optimization on contacts in the moving region and monitor overlap throughout the dig.
+All nine instrumented trials returned 220 valid frames. These are separate replays, so their sums can differ from the uninstrumented means. The main pass combines neighbour lookup, history access, recurrent inference, friction, spin and projection. The isolated network timings exclude most of that work. Mean cost during frames 42–74 rose to 38.35, 64.27 and 64.24 ms on the three respective paths. **EXAMM - 5 saves time during the hold but costs more while digging.** Average TRACE time during frames 42–74 was 32.99, 34.65 and 35.84 ms. Over the last 60 frames EXAMM - 5 used 16.54, 17.40 and 20.40 ms, compared with 27.57, 31.58 and 32.62 ms for TRACE. The difference matters during interactive simulation. On the tilted stroke, the 95th percentile frame took 71.78 ms with EXAMM - 5 and 40.39 ms with TRACE. Focus optimization on contacts in the moving region and monitor overlap throughout the dig.
 
 ## Compression and settling
 
@@ -54,11 +54,11 @@ The Unity test tips the scoop after lift. The timed benchmark holds it still. At
 |---|---|
 | ![Original bed after collapse](before-lift.png) | ![Repaired bed carrying the scoop load](after-lift.png) |
 
-The [frame records](GPU/frames.csv) contain 6,600 timed frames. No configuration lost contact history. EXAMM - 5 stayed above 24.39 mm across all recorded frames and finished at mean heights of 24.59, 24.60 and 24.54 mm across the three paths. A 20 mm regression floor now catches global collapse in both the native driver and independent score reader. The [player check](../Check/Player.cjs) checks the actual Unity cycle, including lift, reset and reload. [Player readings](player.csv) and [standalone gravity and rail checks](GPU/probes.txt) are separate from timing.
+The [frame records](GPU/frames.csv) contain 6,600 timed frames. No configuration lost contact history. EXAMM - 5 stayed above 24.39 mm across all recorded frames and finished at mean heights of 24.59, 24.60 and 24.54 mm across the three paths. A 20 mm regression floor now catches global collapse in both the native driver and independent score reader. The [application check](../Check/Player.cjs) checks the actual Unity cycle, including lift, reset and reload. [Application readings](player.csv) and [standalone gravity and rail checks](GPU/probes.txt) are separate from timing.
 
 ## What the network contributes
 
-We reran the same 33 small DEM fixtures with the revised normal response, using the existing genome and an analytical control for each rule. We give each case equal weight. The [original rollout](../Evolution/Results/rollouts.csv) was reproduced byte for byte before running [the revised decoder](../Evolution/Results/stabilized.csv). This CPU diagnostic keeps the same integrator across both rules. It omits the player's local projection, sleep and scoop stepping.
+We reran the same 33 small DEM fixtures with the revised normal response, using the existing genome and an analytical control for each rule. We give each case equal weight. The [original rollout](../Evolution/Results/rollouts.csv) was reproduced byte for byte before running [the revised decoder](../Evolution/Results/stabilized.csv). This CPU diagnostic keeps the same integrator across both rules. It omits the solver’s local projection, sleep and scoop stepping.
 
 | Rule | Analytical position RMSE | Learned position RMSE | Cases improved | Learned runs with negative inferred dissipation |
 |---|---:|---:|---:|---:|
@@ -69,4 +69,4 @@ The revised model improved mean position error by 1.27% and mean absolute dissip
 
 ## Next experiment
 
-Train against the stabilized response and include the moving-tool projection in the rollout. Record wall work, projection work and per-contact energy before and after clipping. Use the analytical control as the minimum hurdle for a learned model. Test a smaller candidate using measured inference cost, then time the full solver with the same contact law and fresh beds. Keep TRACE unchanged for the game comparison and audit paper fidelity separately.
+Train against the stabilized response and include the moving-tool projection in the rollout. Record wall work, projection work and per-contact energy before and after clipping. Use the analytical control as the minimum hurdle for a learned model. Test a smaller candidate using measured inference cost, then time the full solver with the same contact law and fresh beds. Keep TRACE unchanged for the full-bed comparison and audit paper fidelity separately.

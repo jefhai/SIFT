@@ -3,7 +3,7 @@
 Can the learner predict motion near a moving surface when its shape and
 path change together? These ten offline experiments use plain plates,
 ramps, parallel strips and square perforations. The training path never
-uses the player scoop. Each case starts with all 1,850,398 grains in the
+uses the SIFT scoop. Each case starts with all 1,850,398 grains in the
 same packed bed. The [manifest](Inputs/manifest.csv) records the ten
 inputs, split, checksums, crop coverage, lift and release measurements.
 

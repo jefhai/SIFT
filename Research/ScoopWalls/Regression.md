@@ -12,7 +12,7 @@ Gravity first advances the sphere. On an established upper contact with a statio
 
 ## Verification
 
-The tests read back actual D3D11 particle positions and velocities on an RTX 5070 Ti. They use the same packaged kernels as the game. The isolated probes include the archived TRACE as an unchanged control. Pass criteria apply to the four revised scenes.
+The tests read back actual D3D11 particle positions and velocities on an RTX 5070 Ti. They use the same packaged kernels as the simulator. The isolated probes include the archived TRACE as an unchanged control. Pass criteria apply to the four revised scenes.
 
 - The [single-grain sweep](Fixed/one.csv) starts one grain on the rim at each of five pitches. All four held at the normal release angle and slipped off at +0.21 rad. A level-rail control also checks longitudinal creep.
 - [Two touching spheres](Fixed/pair.csv) started at rest on the central crossbar, with the lower sphere asleep. Both the wall and center cases measured zero upward displacement in the first tick in all four scenes. Previously the upper sphere rose by about 34–41 µm.
@@ -48,11 +48,11 @@ The first experiment that removed all learned load support averaged 59.31 ms per
 
 ## Reproduction
 
-Run from the Sift root in PowerShell using LLVM-MinGW and a D3D11 GPU. The default regression runs the small controls. Add `-Loaded` to load the full beds. The script writes to a fresh folder in Checks. To test the Windows player assets supply `-Assets ./Play/Sift_Data/StreamingAssets/Approaches`.
+Run from the Sift root in PowerShell using LLVM-MinGW and a D3D11 GPU. The default regression runs the small controls. Add `-Loaded` to load the full beds. The script writes to a fresh folder in Checks. To test the Windows build assets supply `-Assets ./Play/Sift_Data/StreamingAssets/Approaches`.
 
 ```powershell
 ./Research/ScoopWalls/Regression.ps1 -Compiler clang++.exe -Loaded
 ./Tools/Build-Graph.ps1 -Compiler clang++.exe -ExammOnly -Check
 ```
 
-Use the [benchmark instructions](../../Approaches/05-TRACE/Benchmark/Methods.md) with the final arm argument `examm3-half` for the three timed runs. The paired fixture for the revised player is in 06-EXAMM-3/Parity. No model training is needed for the D3D11 checks.
+Use the [benchmark instructions](../../Approaches/05-TRACE/Benchmark/Methods.md) with the final arm argument `examm3-half` for the three timed runs. The paired fixture for the revised build is in 06-EXAMM-3/Parity. No model training is needed for the D3D11 checks.

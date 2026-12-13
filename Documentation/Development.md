@@ -1,6 +1,6 @@
 # Developing Sift
 
-The packaged player needs no editor or compiler. Development used Unity 6000.5.6f1, the built-in render pipeline, Mono x64 and LLVM-MinGW clang++ 23 with the MinGW-w64 Windows headers. Unity presents the tray, UI and camera. Each of the eleven C++ DLLs owns its litter algorithm. The Unity host passes a kinematic pose and a rendering buffer. The grain contacts, integration, boundary constraints and sleep decisions all run in the native solvers.
+The packaged simulator needs no editor or compiler. Development used Unity 6000.5.6f1, the built-in render pipeline, Mono x64 and LLVM-MinGW clang++ 23 with the MinGW-w64 Windows headers. Unity presents the tray, UI and camera. Each of the eleven C++ DLLs owns its litter algorithm. The Unity host passes a kinematic pose and a rendering buffer. The grain contacts, integration, boundary constraints and sleep decisions all run in the native solvers.
 
 ## Build
 
@@ -12,21 +12,21 @@ clang++.exe -std=c++17 -O3 -static Approaches/01-Talus/tests/test.cpp -o Temp/Ta
 ./Temp/TalusTest.exe
 ```
 
-Use -Repack to regenerate the initial 29,606,368-byte particle file. Without it, the tool reuses the existing bed. The native build writes the scene payloads to Assets/StreamingAssets/Approaches. Close any running editor Play session or player that has loaded the files you plan to replace. A loaded Windows module can remain locked until its host process exits.
+Use -Repack to regenerate the initial 29,606,368-byte particle file. Without it, the tool reuses the existing bed. The native build writes the scene payloads to Assets/StreamingAssets/Approaches. Close any running editor Play session or standalone application that has loaded the files you plan to replace. A loaded Windows module can remain locked until its host process exits.
 
 Build the experimental eleventh scene with `./Tools/Build-EXAMM8.ps1 -Compiler clang++.exe`. Its two GPU kernels run a learned 120 Hz displacement model with no subsequent contact correction. See [training, validation and shader checks](../Approaches/11-EXAMM-8/README.md) and the [ten-solver timing protocol](Media/Solvers/README.md).
 
 For the tenth scene, run `./Tools/Build-EXAMM7.ps1 -Compiler clang++.exe -Check`. This verifies the frozen model hashes and exercises the five compute kernels with D3D11 WARP. See the [EXAMM - 7 instructions](../Approaches/10-EXAMM-7/README.md) for the GPU and Sand evaluations.
 
-Use `./Tools/Build-EXAMM6.ps1 -Compiler clang++.exe -Check` for the ninth scene. The [Sand comparison](../Approaches/09-EXAMM-6/Paper/README.md) uses separate research executables. It leaves the packaged player and the archived TRACE solver intact.
+Use `./Tools/Build-EXAMM6.ps1 -Compiler clang++.exe -Check` for the ninth scene. The [Sand comparison](../Approaches/09-EXAMM-6/Paper/README.md) uses separate research executables. It leaves the packaged simulator and the archived TRACE solver intact.
 
 Run `./Tools/Build-EXAMM5.ps1 -Compiler clang++.exe -Check` for EXAMM - 5 alone. This uses D3D11 WARP on the CPU for the small tests. [Full-size offline checks](../Approaches/08-EXAMM-5/README.md) and [dedicated GPU runs](../Approaches/08-EXAMM-5/Check/README.md) are separate. The native solver and frozen contact model are in the 08 folder.
 
-To build EXAMM - 4 alone, run `./Tools/Build-EXAMM4.ps1 -Compiler clang++.exe -Check`. Its frozen student is checked against the checkpoint digest. The full-bed check loads the archived EXAMM - 2 player payload and the new payload under Assets. The [training and audit instructions](../Approaches/07-EXAMM-4/Evolution/README.md) are needed only for a new experiment.
+To build EXAMM - 4 alone, run `./Tools/Build-EXAMM4.ps1 -Compiler clang++.exe -Check`. Its frozen student is checked against the checkpoint digest. The full-bed check loads the archived EXAMM - 2 runtime payload and the new payload under Assets. The [training and audit instructions](../Approaches/07-EXAMM-4/Evolution/README.md) are needed only for a new experiment.
 
 To rebuild only EXAMM and compare native policies while keeping both prior scene binaries intact, run `./Tools/Build-EXAMM.ps1 -Compiler clang++.exe -Check`. The script takes a snapshot of the existing Grain bed and compiles the five kernels plus the EXAMM DLL. The [EXAMM notes](../Approaches/03-EXAMM/README.md) cover the model, training tools and test conditions.
 
-Open the root folder with Unity, open Assets/Scenes/Lab.unity and press Play. Use **Sift → Build Windows** to rebuild the player. For a batch build, with the editor closed, run the following in PowerShell.
+Open the root folder with Unity, open Assets/Scenes/Lab.unity and press Play. Use **Sift → Build Windows** to rebuild the simulator. For a batch build, with the editor closed, run the following in PowerShell.
 
 ```powershell
 $editor = 'C:\Program Files\Unity\Hub\Editor\6000.5.6f1\Editor\Unity.exe'
@@ -38,11 +38,11 @@ $project = (Get-Location).Path
 
 After the scoop and gravity correction, use `./Tools/Build-Graph.ps1 -Compiler clang++.exe -ExammOnly -Check` to rebuild EXAMM - 3 independently. The graph build script selects each scene's shader and the current paired reference. The archived compiler and reference inside 05-TRACE represent the original comparison. For the [D3D11 scoop and free-fall regression](../Research/ScoopWalls/Regression.md), use `./Research/ScoopWalls/Regression.ps1 -Compiler clang++.exe -Loaded`.
 
-To build only the two graph solvers use `./Tools/Build-Graph.ps1 -Compiler clang++.exe -Check`. This checks both network exports and replays a graph through the compiled game kernels. A Python installation is only needed for [retraining](../Approaches/05-TRACE/Training/README.md) or regenerating the fixtures. The [full benchmark](../Approaches/05-TRACE/Benchmark/Methods.md) uses the Windows DLLs without Unity.
+To build only the two graph solvers use `./Tools/Build-Graph.ps1 -Compiler clang++.exe -Check`. This checks both network exports and replays a graph through the compiled runtime kernels. A Python installation is only needed for [retraining](../Approaches/05-TRACE/Training/README.md) or regenerating the fixtures. The [full benchmark](../Approaches/05-TRACE/Benchmark/Methods.md) uses the Windows DLLs without Unity.
 
-To build only EXAMM - 2, use `./Tools/Build-EXAMM2.ps1 -Compiler clang++.exe -Check`. Its tests check the frozen network on D3D11 and run both older EXAMM DLLs in one process. Run `./Approaches/04-EXAMM-2/Smoke.ps1 -Stroke -AlsoLegacy` for the scripted lift and hold. Rebuild the Unity player after changing any DLL or compute shader.
+To build only EXAMM - 2, use `./Tools/Build-EXAMM2.ps1 -Compiler clang++.exe -Check`. Its tests check the frozen network on D3D11 and run both older EXAMM DLLs in one process. Run `./Approaches/04-EXAMM-2/Smoke.ps1 -Stroke -AlsoLegacy` for the scripted lift and hold. Rebuild SIFT in Unity after changing any DLL or compute shader.
 
-The following mode captures the 3D camera directly, drives the basket, reads back positions and checks the grain mass. It visits all eleven scenes via the main menu, resets each and reloads the nine recurrent scenes. It checks controller activity, substeps or extra passes, retained contacts where available, sample loss and fresh state on reload. It exits automatically after a successful cycle. The in-game HUD is separate from these camera captures. The test runs eight nominal 480 Hz ticks per frame. EXAMM - 8 consumes those ticks in two learned intervals.
+The following mode captures the 3D camera directly, drives the basket, reads back positions and checks the grain mass. It visits all eleven scenes via the main menu, resets each and reloads the nine recurrent scenes. It checks controller activity, substeps or extra passes, retained contacts where available, sample loss and fresh state on reload. It exits automatically after a successful cycle. The on-screen telemetry is separate from these camera captures. The test runs eight nominal 480 Hz ticks per frame. EXAMM - 8 consumes those ticks in two learned intervals.
 
 ```powershell
 $project = (Get-Location).Path
@@ -56,4 +56,4 @@ Look for **SIFT | PASS repeated scene load** in the log. The native checks exerc
 1. Keep EXAMM model and controller revisions in the EXAMM approach. Store each model's measurements under Research/EXAMM-pilot. For a distinct new solver, create a separate numbered source folder under Approaches with its own README, cited data, tests and limitations. Give the DLL and scene a new basename. Preserve existing exports and frozen scene data.
 2. Keep the [shared ABI](../Approaches/Shared.h) in metres and radians. Talus uses Create, Step, Read, Mass and Destroy. Grain uses Open, Queue, Callback, Error and Destroy. EXAMM adds Status to the GPU ABI. A new ABI requires an additional host adapter.
 3. Add the build to [Build-Native.ps1](../Tools/Build-Native.ps1) and output into its own numbered folder in Assets/StreamingAssets/Approaches. Register its path and ABI in [ScenePhysics.cs](../Assets/Scripts/ScenePhysics.cs), add the scene to [Assemble.cs](../Assets/Editor/Assemble.cs) and add its choice to the [menu](../Assets/Scripts/Interface.cs). Run Sift → Prepare scenes and save the new scene before building.
-4. Verify each released approach still loads, responds to input and can return to the menu. The player retains loaded code for pending GPU callbacks and frees the per-scene simulation on exit. Changing scene creates a new simulation. This is a compiled scene list, with no arbitrary DLL discovery or live replacement of a loaded binary.
+4. Verify each released approach still loads, responds to input and can return to the menu. The runtime retains loaded code for pending GPU callbacks and frees the per-scene simulation on exit. Changing scene creates a new simulation. This is a compiled scene list, with no arbitrary DLL discovery or live replacement of a loaded binary.

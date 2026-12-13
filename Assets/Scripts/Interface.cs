@@ -4,7 +4,7 @@ using UnityEngine;
 
 public partial class Studio {
     // Fit the complete selector in a smaller window without shrinking the
-    // scene shortcuts to accommodate the wider in-game telemetry strip.
+    // scene shortcuts to accommodate the wider simulation telemetry strip.
     float Scale=>menu ? Mathf.Min(Screen.height/1140f,Screen.width/970f)
                       : Mathf.Min(Screen.height/900f,Screen.width/1160f);
     float Width=>Screen.width/Scale;

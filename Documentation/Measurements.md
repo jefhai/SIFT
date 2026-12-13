@@ -6,7 +6,7 @@ The reference fill is **about 1.85 million coarse bentonite granules**, occupyin
 
 [Iwabuchi-Inoue et al., experiment 1](https://www.jstage.jst.go.jp/article/jvms/87/6/87_24-0468/_pdf/-char/en#page=2) used 40, 50 and 60 cm wide boxes, each 35 cm deep with a 5 cm layer of clumping clay. We use the middle footprint as a representative size. It is the arithmetic mean of those three sizes, with no claim about the average of all households.
 
-The game's plastic tray has a 500 × 350 mm interior with vertical sides and a 32 mm inside corner radius. The rounded corners are a design choice. For a level 50 mm fill, subtract the four corner cutouts before computing volume.
+The simulated plastic tray has a 500 × 350 mm interior with vertical sides and a 32 mm inside corner radius. The rounded corners are a design choice. For a level 50 mm fill, subtract the four corner cutouts before computing volume.
 
     Area = 500 × 350 − (4 − π) × 32² = 174,120.99 mm²
     V = area × 50 = 8,706,049.54 mm³ = 8.70605 L

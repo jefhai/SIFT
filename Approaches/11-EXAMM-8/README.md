@@ -2,7 +2,7 @@
 
 **Press F1 in the menu** to run this experimental scene. It uses a shared neural network to predict individual grain motion. Every grain passes through a learned activity classifier at 120 Hz. The classifier can decide that the displacement is zero. Otherwise an evolved recurrent network and a trained motion head decide how far and in what direction the grain moves.
 
-[EXAMM - 7 audit](Audit/README.md) · [Training recipes](Train/README.md) · [All solver measurements](../../Documentation/Media/Solvers/README.md) · [Sand transfer](Paper/README.md) · [Player check](Results/player.csv)
+[EXAMM - 7 audit](Audit/README.md) · [Training recipes](Train/README.md) · [All solver measurements](../../Documentation/Media/Solvers/README.md) · [Sand transfer](Paper/README.md) · [Application check](Results/player.csv)
 
 ## What improved and what failed
 
@@ -12,7 +12,7 @@ On a fixed 12-slat stroke, EXAMM - 8 used **3.02 ms** per simulated frame on an 
 
 **The accuracy goal failed.** Average severe overlaps at the end of the dig were 94,630 pairs, versus 138,075 for Grain and less than one for compact TRACE. After the tip, EXAMM - 8 retained 18,812 pairs and 9,370 grains intruded into the tray by more than 1 µm. The other scenes resolved almost all severe overlap. Height at lift measures material motion and includes grains in flight. There is no measured real-world lift target. The first 17 frames of the undisturbed bed match the seed at the measured checkpoints.
 
-The [frozen Sand tests](Paper/README.md) scored **0.2894** mean rollout RMSE in 2D and **0.2061** in 3D. [TRACE v2, Tables A.3 and A.4](https://arxiv.org/html/2609.02991v2#A1) reports **0.0933** and **0.0989**. The playable TRACE DLL and published TRACE are distinct comparisons. This zero-shot transfer uses a litter model trained at 120 Hz on data recorded at 400 Hz in Sand. One model transition per record mismatches elapsed time. These results do not establish a limit on a model trained with the correct timestep.
+The [frozen Sand tests](Paper/README.md) scored **0.2894** mean rollout RMSE in 2D and **0.2061** in 3D. [TRACE v2, Tables A.3 and A.4](https://arxiv.org/html/2609.02991v2#A1) reports **0.0933** and **0.0989**. The compact TRACE DLL and published TRACE are distinct comparisons. This zero-shot transfer uses a litter model trained at 120 Hz on data recorded at 400 Hz in Sand. One model transition per record mismatches elapsed time. These results do not establish a limit on a model trained with the correct timestep.
 
 ## Why change the prediction target?
 
@@ -21,9 +21,9 @@ The [training audit](Audit/README.md) found that even ideal predictions inside E
 1. [EXAMM8.cpp](EXAMM8.cpp) queues a fresh scene and batches nominal 480 Hz ticks into intervals of four. Unity supplies poses, controls and rendering. The DLL owns all 1,850,398 positions, radii, displacement histories and learned states.
 2. [Contacts.hlsl](Contacts.hlsl) indexes the current grains, measures surface geometry and collects recent motion in nearby 4 mm cells. The [learned gate](Gate/README.md) classifies every grain. A zero decision leaves its position unchanged and clears motion and history. It can miss unsupported grains and static compression.
 3. For selected grains [Features.h](Features.h) measures two local distance bands, neighbour motion, density, radius and surface geometry. The nearest surface includes the tray, slats, back and tapered rails. Relative displacements, direction averages, world up and surface motion form eight vector channels. Twenty scalar inputs enter the [EXAMM core](Evolution/README.md). Two activations persist per active grain, a previous gap feature and a recurrent hidden value.
-4. The [jointly tuned model](Train/motion.json) combines transformed inputs and the eight evolved outputs through hidden layers of width 24 and 16. It learns eight vector coefficients plus a second binary movement decision. The output activation bounds each axis. The [generated network](Motion.hlsl) returns millimetres. The shader adds just that displacement to position, converting to metres. No separate force law, gravity increment, friction rule, wall projection, overlap repair or velocity damping runs in the player. The model does not explicitly track spin or enforce conservation of energy or momentum.
+4. The [jointly tuned model](Train/motion.json) combines transformed inputs and the eight evolved outputs through hidden layers of width 24 and 16. It learns eight vector coefficients plus a second binary movement decision. The output activation bounds each axis. The [generated network](Motion.hlsl) returns millimetres. The shader adds just that displacement to position, converting to metres. No separate force law, gravity increment, friction rule, wall projection, overlap repair or velocity damping runs in the simulator. The model does not explicitly track spin or enforce conservation of energy or momentum.
 
-The training teacher is a numerical approximation. The player never consults that teacher. The DLL has no analytical backup path. Native geometry, aggregation and vector bases still impose structure on what it can learn.
+The training teacher is a numerical approximation. The simulator never consults that teacher. The DLL has no analytical backup path. Native geometry, aggregation and vector bases still impose structure on what it can learn.
 
 ## How the model was selected
 
@@ -47,4 +47,4 @@ On 21,946 held-out eight-step windows, mean displacement error was **0.22458 mm*
 
 ## Build and validate
 
-Run `./Tools/Build-EXAMM8.ps1 -Compiler clang++.exe` from the Sift root. Rebuild the Windows player as described in [Development](../../Documentation/Development.md). [The WARP test](Check/Parity.md) compares 8,192 neural steps to PyTorch. [The player check](Check/Player.cjs) reads a completed `-sift-check` log. [Trial and quality instructions](../../Documentation/Media/Solvers/README.md) cover the ten DLLs on the same bed.
+Run `./Tools/Build-EXAMM8.ps1 -Compiler clang++.exe` from the Sift root. Rebuild the Windows simulator as described in [Development](../../Documentation/Development.md). [The WARP test](Check/Parity.md) compares 8,192 neural steps to PyTorch. [The application check](Check/Player.cjs) reads a completed `-sift-check` log. [Trial and quality instructions](../../Documentation/Media/Solvers/README.md) cover the ten DLLs on the same bed.

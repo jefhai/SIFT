@@ -2,7 +2,7 @@
 
 [Cases](manifest.csv) · [DEM generator](Generate.cpp) · [Independent checks](Verify.cjs) · [Refinement](convergence.csv) · [Separate Sand calibration](Calibration/README.md)
 
-This experiment predicts the impulse a prescribed moving solid delivers directly to a grain in one coarse interval. The generator uses generic finite flat plates with solid surfaces or openings cut through their full thickness. It uses no game tool model or dimensions. Identical local features describe flat faces, moving edges and rounded rims. Shape, motion, simulation ID and future contact status are excluded from the feature vector.
+This experiment predicts the impulse a prescribed moving solid delivers directly to a grain in one coarse interval. The generator uses generic finite flat plates with solid surfaces or openings cut through their full thickness. It uses neither the SIFT scoop mesh nor its dimensions. Identical local features describe flat faces, moving edges and rounded rims. Shape, motion, simulation ID and future contact status are excluded from the feature vector.
 
 ## Splits and geometry
 
@@ -52,7 +52,7 @@ All dimensional columns use SI units. `episode,step` are zero-based within a fol
 | pressure | Sum over neighbours of positive overlaps divided by the corresponding summed radii. This is a dimensionless compression proxy |
 | mu | Plate friction coefficient |
 
-A candidate satisfies gap ≤ max(1.25r, max(0, approach) Δt + 0.35r). This rule uses only the starting geometry and motion. All 3,010 reference intervals with positive direct impulse passed the rule. Many candidates have zero target. A sequence follows one grain across consecutive candidates and ends upon leaving the band. The fine solver clears spring memory at separation. The training sequence may contain a gap and subsequent recontact. In the game, geometric contact detection and feature identity can reset the learned state sooner.
+A candidate satisfies gap ≤ max(1.25r, max(0, approach) Δt + 0.35r). This rule uses only the starting geometry and motion. All 3,010 reference intervals with positive direct impulse passed the rule. Many candidates have zero target. A sequence follows one grain across consecutive candidates and ends upon leaving the band. The fine solver clears spring memory at separation. The training sequence may contain a gap and subsequent recontact. In the full simulation, geometric contact detection and feature identity can reset the learned state sooner.
 
 The two scalar target columns are `jn`, the sum of nonnegative normal force × microstep, and `jt`, the magnitude of the accumulated **vector** tangential impulse. Both are measured in N·s. They include only the direct moving-solid contact. The Coulomb bound jt ≤ μ jn holds even as the contact frame rotates. Additional fields expose normal and tangent world impulses (`jnx…jnz`, `jtx…jtz`), angular impulse at the grain center (`lx…lz`), work and contact events. In the complete impulse ledger, `px…pz` and `tx…tz` give the net linear and angular impulses from other grains. Neither these diagnostics nor the final states are predictors.
 

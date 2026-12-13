@@ -54,7 +54,7 @@ const double raw[8] = {double(slats), y, z, pitch, vy, vz, pitchRate, occupancyG
 double reading = std::clamp(forecast.step(raw), 0.0, 800.0);
 ```
 
-Supply the pose at the measurement time. One 60 Hz row spans eight physics steps at 480 Hz. Feed samples in chronological order and start with zero velocities. The 100 ms horizon is measured from observation time. GPU readback and UI latency shorten the lead available to the player. Accuracy after very long sequences, discontinuities, slat changes or missing samples remains unmeasured.
+Supply the pose at the measurement time. One 60 Hz row spans eight physics steps at 480 Hz. Feed samples in chronological order and start with zero velocities. The 100 ms horizon is measured from observation time. GPU readback and UI latency shorten the prediction time available to the operator. Accuracy after very long sequences, discontinuities, slat changes or missing samples remains unmeasured.
 
 [Score.cpp](Score.cpp) reproduced the saved validation loss and found a **maximum absolute difference of zero grams** over all 4,092 pairs between the streaming header and the upstream batch evaluator on this build. No future inputs enter the streaming model. The reference evaluator receives zeros for its target argument. Median mean inference time was **0.157 µs per sample**, across 2,000 timed batches of 240 observations each after 100 warm-up batches. Each batch includes a reset, scaling and CPU inference. It excludes GPU sampling, synchronization and drawing. No inference speedup for the underlying contact simulation is claimed.
 
@@ -77,4 +77,4 @@ node Search.cjs ../v2-repeat ../build/search.exe
 ./Score.ps1 -Run ../v2-repeat -Build ../build -Exact ../../exact -Compiler clang++.exe
 ```
 
-A new run does not change the archived model or any player DLL. Validate a new winner and explicitly rebuild any consuming DLL to use it.
+A new run does not change the archived model or any solver DLL. Validate a new winner and explicitly rebuild any consuming DLL to use it.

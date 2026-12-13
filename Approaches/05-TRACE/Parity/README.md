@@ -53,7 +53,7 @@ This test can detect changes in the integration and exported model implementatio
 
 ### Replay the compiled shaders
 
-From the Sift root, use the packaged [fixture](GraphCases.bin) and the Windows Direct3D 11 shader binaries. The script compiles the host only. The graph buffer uses the same two-bank layout as the game and occupies about 800 MiB even at 80 grains.
+From the Sift root, use the packaged [fixture](GraphCases.bin) and the Windows Direct3D 11 shader binaries. The script compiles the host only. The graph buffer uses the same two-bank layout as the simulator and occupies about 800 MiB even at 80 grains.
 
 ```powershell
 ./Approaches/05-TRACE/Parity/GraphParity.ps1 -Report ./Checks/TraceParity/graph.txt

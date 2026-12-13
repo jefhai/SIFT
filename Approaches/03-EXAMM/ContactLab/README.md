@@ -6,9 +6,9 @@
 
 **A smaller, faster contact network was feasible. Stability remains the obstacle.** EXAMM found a 137-parameter network with 28 bytes of GPU state per pair. On this GPU its inference took about 39% less time than a 12-unit GRU. Its predicted tangential force was less accurate, and 16 of 128 simulated collisions gained energy. The analytical reference took about half the time of the faster learned model.
 
-[Explore the paired contacts and free collisions](Comparison.html) · [Return to the playable EXAMM solver](../README.md)
+[Explore the paired contacts and free collisions](Comparison.html) · [Return to the EXAMM solver](../README.md)
 
-These experiments are part of approach 03. They use standalone test programs. The released DLL uses the 100 ms occupancy forecast to schedule local GPU projections. The experimental force outputs stay outside the player.
+These experiments are part of approach 03. They use standalone test programs. The released DLL uses the 100 ms occupancy forecast to schedule local GPU projections. The experimental force outputs stay outside the simulator.
 
 ## What the papers establish
 
@@ -37,7 +37,7 @@ For the second search, limiting explicit delays to one step let the exporter reu
 
 **The most accurate learned combination on free impacts was analytical normal force with GRU shear.** Mean outgoing velocity error was 0.01037 m/s. An extra dissipative guard on EXAMM 965 shear with analytical normal force reduced that variant's error from 0.02070 to 0.01574 m/s with zero observed energy gains. It constrained about 39% of contact steps and removed elastic shear recoil. This exploratory change used the same evaluation impacts. It needs independent validation.
 
-Read the [GPU benchmark](gpu/README.md) for timing exclusions and [closed-loop audit](rollout/README.md) for all eight configurations. The 128 impacts comprise 64 independent parameter choices and their mirrored counterparts. The microsecond-scale training law cannot be applied directly at the game's step, roughly 1,042 times longer. A complete speed comparison would include pair tracking, feature extraction, integration, and the physical time advanced per step.
+Read the [GPU benchmark](gpu/README.md) for timing exclusions and [closed-loop audit](rollout/README.md) for all eight configurations. The 128 impacts comprise 64 independent parameter choices and their mirrored counterparts. The microsecond-scale training law cannot be applied directly at the simulator’s timestep, roughly 1,042 times longer. A complete speed comparison would include pair tracking, feature extraction, integration, and the physical time advanced per step.
 
 ## Follow-up study
 

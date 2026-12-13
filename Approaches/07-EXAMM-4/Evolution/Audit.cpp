@@ -32,7 +32,7 @@ vector<Window> readExamples(const Path& data){
 }
 // Compile the actual deployment entry point as a separate GPU replay.
 // The fitness kernel stores scalars directly. This check also covers the
-// float3 wrapper, lane order and reset flag used in the game.
+// float3 wrapper, lane order and reset flag used in the simulator.
 double verifyExport(fit::Meter& meter,const Path& dest,const string& stage,
                     const string& kernel,int words,const Batch& reference){
     require(words>0&&words<=3,"Unexpected deployment layout");

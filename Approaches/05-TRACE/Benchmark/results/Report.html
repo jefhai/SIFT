@@ -63,13 +63,13 @@ footer{margin:24px 0 40px;gap:18px}a{color:#14645e}
 <div class="tabs"><button id="all">Three-stroke mean</button><button id="one">Selected stroke</button></div></div>
 <div class="scroll"><table><thead><tr><th>Scene and substeps</th><th>Dig over 50%</th><th>Dig p99 · µm</th><th>Above 75 mm</th><th>1 s RMS · mm</th><th>Hold p99 · µm</th><th>GPU · ms/frame</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p id="delta"></p>
-<p>Green rows mark the settings in the player on scene load. Height counts measure lift at frame 101. RMS is the net change of grain positions from release to one second later. The 99th percentile is measured across overlapping pairs in each run.</p>
+<p>Green rows mark the default settings when each scene loads. Height counts measure lift at frame 101. RMS is the net change of grain positions from release to one second later. The 99th percentile is measured across overlapping pairs in each run.</p>
 </section>
 <section>
 <div class="row"><div><h3>03 &nbsp; / &nbsp; Selected stroke</h3><h2>GPU time through the stroke</h2></div><span id="clock"></span></div>
 <canvas id="timing" aria-label="GPU milliseconds per frame over 244 simulation frames"></canvas>
 <div class="legend" id="legend"></div>
-<p>The timer includes eight nominal physics steps and the player buffer copy. Unity rendering, file writes and host validation are outside the measurement. Each line follows the model selected above.</p>
+<p>The timer includes eight nominal physics steps and the copy to the rendering buffer. Unity rendering, file writes and host validation are outside the measurement. Each line follows the model selected above.</p>
 </section>
 <section>
 <h3>Scope</h3><h2>What this test measures</h2>

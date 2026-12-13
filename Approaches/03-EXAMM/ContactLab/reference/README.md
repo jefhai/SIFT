@@ -49,7 +49,7 @@ The normal points from A to B along +X, the tangent lies along +Y and both spins
 
 When sticking, retain ξ_trial. When sliding, set ξ = −(Ft + ct vt) / kt to avoid accumulating deformation beyond the cap. On separation or loss of normal load, clear ξ and return zero force. The force on A is −Fn n + Ft t and B receives its negative. Sphere spin enters the surface velocity only. A full solver would need torque integration, a rotating tangent frame and contact creation and deletion. The reference uses translational reduced mass for both damping terms as a modelling choice.
 
-The maximum sampled Δt √(kn / mred) is 0.034881. This resolves the reference spring timescale with a small increment. The 480 Hz game step would be over 1,000 times longer. The test gives no stability guarantee at that step or evidence of a speedup over the analytic update.
+The maximum sampled Δt √(kn / mred) is 0.034881. This resolves the reference spring timescale with a small increment. The 480 Hz simulation step would be over 1,000 times longer. The test gives no stability guarantee at that step or evidence of a speedup over the analytic update.
 
 ## Reproduce and verify
 

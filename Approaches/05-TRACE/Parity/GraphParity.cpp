@@ -145,7 +145,7 @@ struct GPU {
             std::ifstream input(file,std::ios::binary);
             std::vector<char> blob(std::filesystem::file_size(file));
             read(input,blob.data(),blob.size());
-            check(dev->CreateComputeShader(blob.data(),blob.size(),nullptr,&kernels[i]),"Load game shader");
+            check(dev->CreateComputeShader(blob.data(),blob.size(),nullptr,&kernels[i]),"Load runtime shader");
         }
         UINT zero[4]={};
         ctx->ClearUnorderedAccessViewUint(uav[6].Get(),zero);

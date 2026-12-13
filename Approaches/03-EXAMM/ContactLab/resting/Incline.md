@@ -4,7 +4,7 @@
 
 ## Fixture
 
-The moving sphere starts at rest with no stored shear. Its centre stays on the midplane. A frictionless guide takes any difference between the two normal reactions without supplying vertical support or torque. The sphere can translate vertically and rotate about an axis perpendicular to the drawing plane. Plate separation is constant. This idealized fixture represents a confined contact, with no walls or constraints added to the game.
+The moving sphere starts at rest with no stored shear. Its centre stays on the midplane. A frictionless guide takes any difference between the two normal reactions without supplying vertical support or torque. The sphere can translate vertically and rotate about an axis perpendicular to the drawing plane. Plate separation is constant. This idealized fixture represents a confined contact, with no walls or constraints added to the simulator.
 
 - Use the five smallest [Sift sieve midpoints](../../../../Documentation/Measurements.md) at 1,600 kg/m³ grain density. A solid sphere of mass m and radius r has inertia 0.4mr² and weight W = 9.80665m in SI units.
 - The normal stiffness is 220 N/m, tangential stiffness 121 N/m, damping ratios 0.15 and 0.065 and friction coefficient μ = 0.50. These are synthetic choices within the [contact generator's ranges](../reference/README.md).

@@ -37,6 +37,6 @@ Use Windows x64 with LLVM-MinGW, Node.js and D3D11. Run the following from the S
 ./Approaches/10-EXAMM-7/Check/Run.ps1 -Compiler clang++.exe -Assets Play/Sift_Data/StreamingAssets/Approaches -Results Checks/Scene10 -Screen -Probes
 ```
 
-[Player build](../../Documentation/Development.md) · [GPU protocol](Check/README.md) · [CPU and shader agreement](Parity/README.md) · [Sand tests](Paper/README.md) · [EXAMM training](Evolution/README.md) · [Plate and flight training](External/README.md)
+[Windows build](../../Documentation/Development.md) · [GPU protocol](Check/README.md) · [CPU and shader agreement](Parity/README.md) · [Sand tests](Paper/README.md) · [EXAMM training](Evolution/README.md) · [Plate and flight training](External/README.md)
 
 The [TRACE paper](https://arxiv.org/html/2609.02991v2) motivates the contact graph and individual recurrent histories. The [archived scene](../05-TRACE/README.md) uses a compact local model. The Sand comparison uses the published aggregate errors as the reference. Neither comparison establishes a speedup over the authors’ full network.

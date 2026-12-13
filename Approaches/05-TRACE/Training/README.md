@@ -25,7 +25,7 @@ The two networks trade places on the final-position metric. Reinitializing every
 - **Decoding, equations 21–26.** The node readout predicts external acceleration including gravity. The edge readout uses a positive softplus normal magnitude, a tangent vector and a friction coefficient of 0.1 + 0.9 sigmoid(logit). Forces are scaled by 45 µN. The [runtime graph](../Graph.hlsl) projects shear onto the tangent plane, limits its magnitude to μFn and applies opposite signs to the two grains.
 - **Rollout, equations 27–28.** Starting from the first sample, the CPU rebuilds the graph from its own predictions, uses semi-implicit Euler, applies a simultaneous half-overlap correction and projects onto the known box boundaries. A complete rollout spans 33.3 or 66.7 ms. Each check verifies finite outputs, the friction cone and internal force balance.
 
-The optional second stage uses two drift steps and four position-supervised steps. Four epochs increased test rollout errors to 0.613 mm for GRU and 0.592 mm for EXAMM - 3. Its checkpoints stay separate. The game uses the acceleration-trained models.
+The optional second stage uses two drift steps and four position-supervised steps. Four epochs increased test rollout errors to 0.613 mm for GRU and 0.592 mm for EXAMM - 3. Its checkpoints stay separate. The simulator uses the acceleration-trained models.
 
 ## Reproduce on Windows
 

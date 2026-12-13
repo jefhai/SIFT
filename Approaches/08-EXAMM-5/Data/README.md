@@ -2,11 +2,11 @@
 
 [Case index](manifest.csv) · [Double-precision C++ generator](Generate.cpp) · [CSV verifier](Verify.cjs) · [Time-step comparison](convergence.csv)
 
-**The target is the impulse accumulated during a simulation step.** Each numbered folder contains one independent small 3D DEM simulation. A coarse step lasts 1/480, 1/960 or 1/1920 second. Each grain has a position, linear velocity, angular velocity, material density, radius, mass and solid-sphere inertia. Every grain in a fixture participates in contact resolution. The spheres and their material parameters are synthetic. These fixtures approximate local regions of the litter and moving scoop. They do not come from cropping an in-game frame.
+**The target is the impulse accumulated during a simulation step.** Each numbered folder contains one independent small 3D DEM simulation. A coarse step lasts 1/480, 1/960 or 1/1920 second. Each grain has a position, linear velocity, angular velocity, material density, radius, mass and solid-sphere inertia. Every grain in a fixture participates in contact resolution. The spheres and their material parameters are synthetic. These fixtures approximate local regions of the litter and moving scoop. They do not come from cropping a frame of the full simulation.
 
 ## How much of the scoop reaches training?
 
-The tool affects the simulated trajectories. The shared contact model never sees a scoop mesh, tool pose, wall distance, surface normal, slat spacing or tool speed as an explicit input. [Samples.py](../Evolution/Samples.py) reads grain pairs from impulses.csv. [Generate.cpp](Generate.cpp) writes grain-to-solid reactions separately in walls.csv. The player resolves the [scoop geometry](../../Scoop.hlsl) analytically. A separate forecast for the HUD sees pose and slat information. It does not set grain forces.
+The tool affects the simulated trajectories. The shared contact model never sees a scoop mesh, tool pose, wall distance, surface normal, slat spacing or tool speed as an explicit input. [Samples.py](../Evolution/Samples.py) reads grain pairs from impulses.csv. [Generate.cpp](Generate.cpp) writes grain-to-solid reactions separately in walls.csv. The solver resolves the [scoop geometry](../../Scoop.hlsl) analytically. A separate forecast for the HUD sees pose and slat information. It does not set grain forces.
 
 The [selected training sequences](../Evolution/Winners/sequences.csv) contain 503 histories spanning 2,057 pair intervals after sampling. The [coverage audit](../Check/GeometryCoverage.cjs) joins those pairs to wall contacts by case, interval and grain ID, verifying summed contact ticks against the manifest. Reproduce it with `node ./Approaches/08-EXAMM-5/Check/GeometryCoverage.cjs` from the project root.
 
@@ -23,13 +23,13 @@ The [selected training sequences](../Evolution/Winners/sequences.csv) contain 50
 
 [Zhou et al., sections 2.6–2.7 and Table 1](https://arxiv.org/html/2609.02991v2) train on particle positions from 2D and 3D material point method simulations of collapsing sand inside a rigid container. The examples include floor, wall and sand-body collisions. They infer interaction forces from motion. They first fit acceleration with reference states, then feed predictions back during rollout training. The paper also describes explicit wall projection. Its reported training benchmarks do not include a moving scoop.
 
-The paper describes position features. The [released 3D code](https://github.com/Data-Driven-Computational-Geotechnics/TRACE/blob/7c2ec2618b63f226f17cca9eb27dcb16ec784d0a/trace/tracegnn/model3d.py#L359-L383) supports clipped distances to all six faces. Our [checkpoint verification](../../05-TRACE/Reference/Verify.py) checks that this option is on in the released Sand-3D model. The playable [compact TRACE scene](../../05-TRACE/Training/README.md) was fitted separately to small DEM pours with a moving floor. Its inputs use particle position. The scoop is a runtime constraint.
+The paper describes position features. The [released 3D code](https://github.com/Data-Driven-Computational-Geotechnics/TRACE/blob/7c2ec2618b63f226f17cca9eb27dcb16ec784d0a/trace/tracegnn/model3d.py#L359-L383) supports clipped distances to all six faces. Our [checkpoint verification](../../05-TRACE/Reference/Verify.py) checks that this option is on in the released Sand-3D model. The [compact TRACE scene](../../05-TRACE/Training/README.md) was fitted separately to small DEM pours with a moving floor. Its inputs use particle position. The scoop is a runtime constraint.
 
 A useful next test is to extract moving-tool patches from actual scoop strokes. Hold out complete geometries, slat counts and stroke paths. Compare existing grain-only inputs with local surface distance, normal, relative tool velocity and clearance to a second surface. Keep solid projection analytical. Measure the residual learned effect on grain interactions, work by the scoop, severe overlap, retained mass, discharge and dig time.
 
 ## How to find an input
 
-For example, [085-SlatEdge-train-1-d1](085-SlatEdge-train-1-d1) is case 085, the first training variant of SlatEdge, using the full game interval. The `d2` and `d4` suffixes indicate half and quarter intervals. Each folder name encodes the index, fixture, split, one-based variant and interval divisor. The manifest also supplies its generator seed and physical parameters. Always keep the complete simulation in one split.
+For example, [085-SlatEdge-train-1-d1](085-SlatEdge-train-1-d1) is case 085, the first training variant of SlatEdge, using the full simulation interval. The `d2` and `d4` suffixes indicate half and quarter intervals. Each folder name encodes the index, fixture, split, one-based variant and interval divisor. The manifest also supplies its generator seed and physical parameters. Always keep the complete simulation in one split.
 
 | Cases | Fixture | Purpose |
 |---|---|---|
@@ -65,7 +65,7 @@ All physical quantities use SI units. The table describes the generated CSVs in 
 | [input.csv](085-SlatEdge-train-1-d1/input.csv) | Grain state at frame 0, after any settling, at 17 significant digits |
 | [states.csv](085-SlatEdge-train-1-d1/states.csv) | Grain state after each coarse interval, including every surrounding particle |
 | [springs.csv](085-SlatEdge-train-1-d1/springs.csv) | Persistent contacts, original birth time in seconds, last normal and full tangential spring vector at every frame boundary |
-| [events.csv](085-SlatEdge-train-1-d1/events.csv) | Contact starts and separations at the resolution of the fine solver, including events wholly inside one game step |
+| [events.csv](085-SlatEdge-train-1-d1/events.csv) | Contact starts and separations at the resolution of the fine solver, including events wholly inside one simulation step |
 | [impulses.csv](085-SlatEdge-train-1-d1/impulses.csv) | Pair inputs and integrated impulses, grouped by contact sequence and then step |
 | [walls.csv](085-SlatEdge-train-1-d1/walls.csv) | Linear and angular impulses exerted on each grain by an individual boundary, normal impulse, work and active ticks |
 | [trajectory.csv](085-SlatEdge-train-1-d1/trajectory.csv) | End time and tool displacement, kinetic and elastic energies, work, rolling loss, numerical residual and contact counts |

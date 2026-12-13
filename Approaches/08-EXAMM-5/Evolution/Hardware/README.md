@@ -10,7 +10,7 @@ This is a post-selection experiment. It reads the original weights and shader di
 
 The selected Blend-5021 model took a median 6.469 µs for 131,072 inference slots. The original bounded decoder with that model took 7.590 µs, versus 6.300 µs with unit gains. Inference alone ranged from 4.859 to 6.469 µs across the six winners. The selected model was the slowest of those six on this workload. These results make a case for including measured latency in a fresh search.
 
-All 13 profiles passed the CPU comparison. The streaming test returned 813.48 GB/s effective throughput. The bounded test uses the original training decoder. The [player changes](../../Results/README.md) constrain normal rebound in dense beds. The complete simulation also pays for the grid, neighbour history and scoop substeps.
+All 13 profiles passed the CPU comparison. The streaming test returned 813.48 GB/s effective throughput. The bounded test uses the original training decoder. The [runtime changes](../../Results/README.md) constrain normal rebound in dense beds. The complete simulation also pays for the grid, neighbour history and scoop substeps.
 
 ## Reproduce
 

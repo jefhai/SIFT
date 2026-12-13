@@ -52,7 +52,7 @@ pairState.reset();
 
 The Windows x64 C++ build used 312 bytes per active contact. [Score.cpp](Score.cpp) found **zero maximum absolute difference** between the streaming header and the upstream full-sequence evaluator over both components of all 1,024 validation and test samples. It also reproduced the saved validation loss. The scorer passes zero placeholders in the reference evaluator's target argument.
 
-On the measured CPU, the median of seven timed batches was **137.5 ns per contact step**, each batch repeating eight 64-step test histories 256 times with one reset per history. The measurement includes double-precision inference and a checksum. It excludes neighbor discovery, pair-state lookup, transfers, integration and rendering. It uses a small repeatedly accessed working set. Large-bed throughput and stability under force feedback remain unmeasured by this test. The 2 µs reference timestep, one tangential axis and prescribed motion limit direct use in the game.
+On the measured CPU, the median of seven timed batches was **137.5 ns per contact step**, each batch repeating eight 64-step test histories 256 times with one reset per history. The measurement includes double-precision inference and a checksum. It excludes neighbor discovery, pair-state lookup, transfers, integration and rendering. It uses a small repeatedly accessed working set. Large-bed throughput and stability under force feedback remain unmeasured by this test. The 2 µs reference timestep, one tangential axis and prescribed motion limit direct use in the simulator.
 
 ## Reproduction
 

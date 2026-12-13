@@ -175,7 +175,7 @@ def pair_audit(rows):
     unconstrained_normal=closest(jn,-jt,js,jn+abs(jt),tmax,fr)
     free_direction=closest(jn,np.hypot(jt,js),np.zeros_like(js),nmax,tmax,fr)
     # Isolate the additional Solve normal work cap on the same true starting
-    # features, before aggregation or integration. No claim of a game replay.
+    # features, before aggregation or integration. No claim of a full simulation replay.
     release=np.clip((d-.055*(ra+rb))/dt,0,.40)
     limit2=np.minimum(nmax,m*np.maximum(0,u+np.hypot(u,release)))
     stricter=closest(jn,-jt,js,limit2,tmax,fr)

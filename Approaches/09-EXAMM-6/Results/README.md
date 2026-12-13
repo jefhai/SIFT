@@ -2,7 +2,7 @@
 
 [Explore the Sand results](Sand/Report.html) · [Explore the litter trials](GPU/Report.html) · [Training and control experiments](../Evolution/README.md)
 
-**The hybrid material-point solver cleared the 30% accuracy target on both Sand tests. Most of the improvement came from the analytical interior.** The evolved wall response contributed a smaller improvement on continuous rollouts and a small regression on short ones. The game missed its separate performance and compression targets.
+**The hybrid material-point solver cleared the 30% accuracy target on both Sand tests. Most of the improvement came from the analytical interior.** The evolved wall response contributed a smaller improvement on continuous rollouts and a small regression on short ones. The full-bed solver missed its separate performance and compression targets.
 
 ## 1 · Published TRACE test scenes
 
@@ -51,7 +51,7 @@ The 3D tests cover 4,975–19,762 points. GPU time increased by 0.0604 ms per ad
 
 At the last step the median normalized 3D kinetic energy was 0.0000144 versus 0.0000141 in the reference. The slight excess in edge density during spreading is worth tracking alongside final shape.
 
-## 2 · Playable 1,850,398-grain scene
+## 2 · Full simulation with 1,850,398 grains
 
 These results compare the installed DLLs over the same three recorded scoop strokes on the RTX 5070 Ti. The comparator here is Sift's **compact TRACE Auto**, a different model and task. Each value averages two 220-frame runs in reverse order. Times cover a simulated 1/60 s of physics. Lower is better. No history overflow occurred.
 

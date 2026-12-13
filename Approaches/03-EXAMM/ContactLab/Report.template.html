@@ -16,7 +16,7 @@
 <svg viewBox="0 0 900 245" id="scatter" role="img" aria-label="Energy ratios by collision index"></svg>
 <small>Collisions 0–63 use the lower speed band. Rust marks an energy gain. Open circles mark a timeout, excluded from exit energy.</small>
 <section id="stats" class="tiles"></section>
-<p class="note">These synthetic two-sphere tests use a 2 µs timestep and a fixed contact law for comparison. The guarded hybrid limits sliding impulses and suppresses elastic shear recoil. The player uses a different timestep and solver.</p></article>
+<p class="note">These synthetic two-sphere tests use a 2 µs timestep and a fixed contact law for comparison. The guarded hybrid limits sliding impulses and suppresses elastic shear recoil. The simulator uses a different timestep and solver.</p></article>
 <footer><a href="gpu/metrics.csv">GPU measurements</a> &nbsp; · &nbsp; <a href="rollout/impacts.csv">Collision data</a> &nbsp; · &nbsp; <a href="README.md">Research notes</a></footer></main>
 <script>
 const runs=/*TRACES*/,models=/*IMPACTS*/,by=id=>document.getElementById(id);

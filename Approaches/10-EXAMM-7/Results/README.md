@@ -40,7 +40,7 @@ Across the three strokes mean times were 31.57 ms for compact TRACE, 23.59 ms fo
 
 An early direct solver had a mean grain height of 20.03 mm and 3,577,264 lost records in the observation at frame 100 of the straight stroke. After expanding storage and limiting simultaneous impulses, a preliminary run still showed 84,217 severe pairs at frame 74. The revised bound permits a limited release of compression above 5.5% of the summed radii. A preliminary straight trial with this change counted 23,821 severe pairs. These are development observations. The final trials above include the subsequent free-flight and material fits.
 
-The [Windows player](player.csv) loaded all ten scenes and reloaded all eight recurrent scenes. Its [EXAMM - 7 stroke](lift.png) raised 4,840 grains above 75 mm. Mean height was 25.32 mm at the start and 24.59 mm after tipping. Reset and reload both restored the initial values. All 181 controller observations arrived and contact storage overflow stayed at zero.
+The [Windows simulator](player.csv) loaded all ten scenes and reloaded all eight recurrent scenes. Its [EXAMM - 7 stroke](lift.png) raised 4,840 grains above 75 mm. Mean height was 25.32 mm at the start and 24.59 mm after tipping. Reset and reload both restored the initial values. All 181 controller observations arrived and contact storage overflow stayed at zero.
 
 ## Small controlled checks
 

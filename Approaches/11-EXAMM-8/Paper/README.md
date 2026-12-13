@@ -111,7 +111,7 @@ python -B "$src/Plot.py" $out
 
 For the original Fit checkpoint use a fresh output folder and append
 `--fit` to the Run.py command. This builds an isolated copy from
-[the archived weights](Fit/motion.json) without replacing the player model.
+[the archived weights](Fit/motion.json) without replacing the deployed model.
 
 [Run.py](Run.py) verifies the shader against the export, compiles
 the executable and runs the existing full-split evaluator and comparator.
