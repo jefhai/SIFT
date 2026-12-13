@@ -24,8 +24,6 @@ if ($LASTEXITCODE) { throw 'Trial build failed' }
 if ($LASTEXITCODE) { throw 'Metric verification failed' }
 & "$work/Trial.exe" $assets "$work/All" 3
 if ($LASTEXITCODE) { throw 'Timed run failed' }
-& "$work/Trial.exe" $assets "$work/MonitorGrain" denseGrain
-if ($LASTEXITCODE) { throw 'Grain monitoring failed' }
 & "$work/Trial.exe" $assets "$work/Monitor" dense
 if ($LASTEXITCODE) { throw 'Monitoring failed' }
 & "$work/Trial.exe" $assets "$work/MonitorGrain" denseGrain
