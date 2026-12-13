@@ -53,7 +53,7 @@ struct Sim {
         }
         p.h=p.dt;
     }
-    Frame advance(int frame,bool learned){
+    Frame advance(int frame,bool learned,bool stabilized){
         auto old=p.b;
         Frame obs(memory.size());
         double dt=p.dt;
@@ -100,7 +100,12 @@ struct Sim {
                 h.live=true;
             }
             double push=b?max(0.,1.25*u+min(.08,.20*depth/dt))*scales.x:1.025*max(0.,u);
-            push=min(push,max(0.,u+sqrt(u*u+p.kn/mass*depth*depth)));
+            // Isolate the new normal decoder in the same offline integrator.
+            // Keep the original branch for reproducible selection-time scores.
+            if(b&&stabilized)
+                push=max(0.,u+scales.x*(.085*max(0.,u)+min(.060,.14*depth/dt)));
+            double available=max(0.,u+sqrt(u*u+p.kn/mass*depth*depth));
+            push=min(push,available);
             double gain=1.+2.5*arm*arm,mt=mass/gain,ct=2*p.zt*sqrt(p.kt*mass);
             V trial=(s.xi*p.kt+tangentSpeed*(ct+p.kt*dt))*(-dt*scales.y/(mt+dt*(ct+p.kt*dt)));
             double limit=p.mu*push*gain;
@@ -108,7 +113,14 @@ struct Sim {
             V shear=after-tangentSpeed;
             s.xi=trial.sq()>limit*limit?(shear*(mt/dt)+after*ct)*(-1/p.kt):s.xi+after*dt;
             s.xi=bounded(s.xi,p.mu*push*mass/(dt*p.kt));
-            V J=n*(mass*push)+shear*mt;
+            // The emergency pressure term changes normal separation only.
+            // Friction and rolling still use the ordinary impulse budget.
+            double separation=push;
+            if(b&&stabilized){
+                double hard=min(.65,max(0.,depth-.09*rr)*(2.2/dt));
+                separation=min(available,max(push,hard));
+            }
+            V J=n*(mass*separation)+shear*mt;
             V wr=tangent(a.w-(b?b->w:V{}),n);
             double radius=b?a.r*b->r/rr:a.r;
             V L=bounded(wr*(-1./(1./a.I+(b?1./b->I:0))),p.roll*mass*push*radius);
@@ -141,7 +153,7 @@ struct Sim {
         return obs;
     }
 };
-void run(const fs::path& root,const string& folder,int k,int d,bool learned,ostream& out){
+void run(const fs::path& root,const string& folder,int k,int d,bool learned,bool stabilized,ostream& out){
     auto dir=root/folder;
     Sim s(k,d,dir);
     auto& p=s.p;
@@ -155,7 +167,7 @@ void run(const fs::path& root,const string& folder,int k,int d,bool learned,ostr
     double initial=p.kinetic()+p.springEnergy(),diss=0,expected=0,body=0;
     int pairs=0;
     for(int f=0;f<p.frames;f++){
-        auto frame=s.advance(f,learned);
+        auto frame=s.advance(f,learned,stabilized);
         dep=max(dep,frame.peak);
         work+=frame.work;body+=frame.body;
         refWork+=reference.at(f).at(10);
@@ -185,12 +197,13 @@ void run(const fs::path& root,const string& folder,int k,int d,bool learned,ostr
 }
 }
 int main(int argc,char** argv)try{
-    require(argc==3,"Rollout.exe DATA OUTPUT.csv");
+    bool stabilized=argc==4&&string(argv[3])=="--stabilized";
+    require(argc==3||stabilized,"Rollout.exe DATA OUTPUT.csv [--stabilized]");
     auto out=csv(argv[2],"folder,model,grains,steps,pairs,position_rmse_mm,velocity_rmse_m_s,spin_rmse_rad_s,impulse_mae_nNs,shear_mae_nNs,peak_overlap_um,wall_work_nJ,ref_wall_work_nJ,dissipated_nJ,ref_dissipated_nJ,dissipation_error_nJ");
     for(int k=0;k<Count;k++)for(int div:{1,2,4}){
         char name[100];
         snprintf(name,sizeof(name),"%03d-%s-test-4-d%d",12*k+10+(div==2?1:div==4?2:0),family[k],div);
-        for(bool learned:{false,true})loop::run(argv[1],name,k,div,learned,out);
+        for(bool learned:{false,true})loop::run(argv[1],name,k,div,learned,stabilized,out);
     }
     return 0;
 }catch(exception& e){cerr<<e.what()<<endl;return 1;}

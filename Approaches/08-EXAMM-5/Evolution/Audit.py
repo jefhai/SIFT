@@ -52,6 +52,7 @@ def audit(exe,compiler,dest,winners,teacher):
         (work/'Replay.inc').write_text(code)
         subprocess.run([compiler,'-I.',EV/'Rollout.cpp','-std=c++20','-O2','-static','-o','Rollout.exe'],check=True,cwd=work)
         subprocess.run([work/'Rollout.exe',DATA,dest/'rollouts.csv'],check=True,cwd=work)
+        subprocess.run([work/'Rollout.exe',DATA,dest/'stabilized.csv','--stabilized'],check=True,cwd=work)
         subprocess.run([compiler,'-I.',EV/'Replay.cpp','-std=c++20','-O2','-static','-o','Replay.exe'],check=True,cwd=work)
         subprocess.run([work/'Replay.exe','test.txt','cpu.txt'],check=True,cwd=work)
         cpu=np.loadtxt(work/'cpu.txt')

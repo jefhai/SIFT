@@ -89,6 +89,7 @@ function verify(rows,frames){
         for(const [k,f] of group.entries()){
             for(const key of ['order','path','repeat','model','slats'])assert.equal(f[key],r[key]);
             assert(f.frame===k+1&&f.gpu_ms>0&&f.above75>=0&&f.above75<=N);
+            assert(Number.isFinite(f.mean_y_mm)&&f.mean_y_mm>20,'Missing height or collapsed bed');
             assert(f.retained>=0&&f.sliding>=0&&f.evaluations>=Math.max(f.retained,f.sliding)&&f.overflow>=0);
         }
         for(const key of ['evaluations','retained','sliding','overflow'])assert.equal(sum(group.map(x=>x[key])),r[key]);

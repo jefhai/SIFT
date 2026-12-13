@@ -41,7 +41,8 @@ try {
     $before=$files | Get-FileHash -Algorithm SHA256
     & $check $root $Results $Repeats $mode
     if($LASTEXITCODE){throw 'Hardware benchmark failed'}
-    $before | Export-Csv -LiteralPath "$Results/assets.csv" -NoTypeInformation
+    $before | Select-Object Algorithm,Hash,@{Name='Path';Expression={$_.Path.Substring($root.TrimEnd('\').Length+1).Replace('\','/')}} |
+        Export-Csv -LiteralPath "$Results/assets.csv" -NoTypeInformation
     if($Probes){
         & $probe "$root/08-EXAMM-5" | Set-Content -LiteralPath "$Results/probes.txt" -Encoding ascii
         if($LASTEXITCODE){throw 'Free fall or static rail regression failed'}
@@ -51,6 +52,8 @@ try {
     if(!$Smoke){
         & node "$PSScriptRoot/Score.cjs" $Results
         if($LASTEXITCODE){throw 'Report validation failed'}
+        & node "$PSScriptRoot/Report.cjs" $Results
+        if($LASTEXITCODE){throw 'Interactive comparison failed'}
     }
 } finally {
     $env:Path=$originalPath

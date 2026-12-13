@@ -1,0 +1,10 @@
+{
+  "benchmark": "Installed compact TRACE Auto",
+  "fraction_of_trace": 0.7,
+  "repeats": 2,
+  "enough_blocks": false,
+  "no_overflow": true,
+  "timing_pass_all_paths": false,
+  "geometry_pass_all_paths": false,
+  "full_physics_accuracy": "Requires independent DEM, free-flight, loaded rest and energy tests"
+}

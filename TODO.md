@@ -4,7 +4,8 @@
 
 - [x] [Train a step-level contact resolver](Approaches/08-EXAMM-5/Evolution/README.md) on 132 numbered 3D fixtures. Compare full, half and quarter intervals, fixed GRUs, analytical impulses and three paired EXAMM seeds with and without a teacher.
 - [x] Build the eighth scene, test rotating contacts and static load transmission and run a short [full-size software comparison](Approaches/08-EXAMM-5/README.md).
-- [ ] Run the [hardware study](Approaches/08-EXAMM-5/Check/README.md) on an idle GPU and verify all scenes in the player. Report the per-path time and geometry criteria separately. Measure physical memory traffic using vendor counters.
+- [x] Run the [hardware screen](Approaches/08-EXAMM-5/Results/README.md) on five configurations and three strokes. Verify the player, empty and sparse dispatches, and whole-bed height. [Explore the comparison](Approaches/08-EXAMM-5/Results/GPU/Report.html).
+- [ ] Measure actual memory traffic in the fused contact solve with vendor counters. Repeat the time study with at least six reversed pairs after the mean and geometry targets are within reach.
 - [ ] Prioritize work and energy accounting, newly forming contacts and sustained pressure in real scoop trajectories. Add a fresh blind bed, matched controls and a direct comparison with measured litter. The 30% TRACE objective remains open.
 
 ## 07 · EXAMM - 4

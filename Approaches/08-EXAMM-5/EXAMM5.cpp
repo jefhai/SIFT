@@ -240,7 +240,9 @@ struct State {
         consume(ctx);
         profiler.begin(device.Get(),ctx,steps>0);
         bool split=adaptive.load();
-        unsigned controls=learned.load()?0u:8u;
+        // Bit 4 enables the compact solve. At the endpoint the local
+        // list is retired, so the active list can reuse its storage.
+        unsigned controls=16u|(learned.load()?0u:8u);
         Pose a=previous;
         for(int k=0;k<steps;++k){
             Pose b=mix(previous,target,float(k+1)/steps);
@@ -259,7 +261,7 @@ struct State {
                 ctx->ClearUnorderedAccessViewUint(list[2],zero);
                 ctx->ClearUnorderedAccessViewUint(pageCounters.Get(),zero);
                 const D3D11_BOX dispatchRow{16,0,0,32,1,1};
-                if(phase==1){
+                if(last || q==1){
                     const UINT emptyList[]={0,1,1,0};
                     ctx->UpdateSubresource(histories.Get(),0,&dispatchRow,emptyList,0,0);
                 }
@@ -270,7 +272,9 @@ struct State {
                 }
                 if(last){
                     profiler.mark(ctx,0);
-                    run(solve.Get(),128);
+                    ctx->CopySubresourceRegion(indirect.Get(),0,0,0,0,histories.Get(),0,&dispatchRow);
+                    ctx->CSSetShader(solve.Get(),nullptr,0);
+                    ctx->DispatchIndirect(indirect.Get(),0);
                     profiler.mark(ctx,1);
                 }else{
                     if(q==1)ctx->CopySubresourceRegion(indirect.Get(),0,0,0,0,histories.Get(),0,&dispatchRow);

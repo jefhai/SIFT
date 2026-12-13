@@ -26,7 +26,7 @@ function fixture(repeats){
                 end_over_50pct:0,end_pairs:10,end_mean_um:.5,end_p99_um:1,mean_gpu_ms:ms,p95_gpu_ms:ms,
                 simulated_s_per_gpu_s:1000/(60*ms)});
             for(let frame=1;frame<=220;frame++)frames.push({...id,frame,passes,gpu_ms:ms,
-                above75:2,evaluations:2,retained:1,sliding:1,overflow:0});
+                above75:2,evaluations:2,retained:1,sliding:1,overflow:0,mean_y_mm:25.32});
         }
     }
     return {summary,frames};
@@ -47,5 +47,8 @@ const small=fixture(2),screen=()=>aggregate(small.summary,small.frames);
 assert(!screen().decision.enough_blocks&&!screen().decision.timing_pass_all_paths);
 small.summary[1].order=3;assert.throws(screen);small.summary[1].order=1;
 small.frames[0].gpu_ms=.01;assert.throws(screen);small.frames[0].gpu_ms=10;
+small.frames[100].mean_y_mm=8.69;assert.throws(screen,/collapsed bed/);
+delete small.frames[100].mean_y_mm;assert.throws(screen,/Missing height/);
+small.frames[100].mean_y_mm=25.32;
 small.frames.pop();assert.throws(screen);
 console.log('PASS CPU scoring, confidence, missing frame, order, overflow, geometry and timing integrity checks.');

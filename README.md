@@ -2,6 +2,8 @@
 
 Open **Play/Sift.exe** on Windows. Choose **8** for [**EXAMM - 5**](Approaches/08-EXAMM-5/README.md), **7** for [**EXAMM - 4**](Approaches/07-EXAMM-4/README.md), **5** for **TRACE**, **6** for **EXAMM - 3**, or **Enter / 4** for **EXAMM - 2**. Press **Esc** to compare another scene in the same player. Every entry starts a fresh bed and clears model history. The slat preference carries over.
 
+[Explore EXAMM - 5 vs compact TRACE](Approaches/08-EXAMM-5/Results/GPU/Report.html) · [Research findings and limits](Approaches/08-EXAMM-5/Results/README.md)
+
 EXAMM - 5 and the two experimental graph scenes start with **Scoop substeps** on **Auto**. Press **Tab** and switch that setting to **Off** to try a single physics step instead. EXAMM - 5 also has a **Learned impulses** switch for an analytical control. Use R after switching to start with the same bed. The [original interactive comparison](Approaches/05-TRACE/Benchmark/results/Report.html) shows the same three scoop strokes for both settings and the archived solver.
 
 See the [scoop and gravity regression](Research/ScoopWalls/Regression.md) for the current physics results. Grain and all EXAMM scenes use the revised rail and support constraints. EXAMM - 3 also uses analytic gravity. The archived comparison predates these updates. TRACE remains unchanged.

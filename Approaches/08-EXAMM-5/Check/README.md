@@ -2,6 +2,8 @@
 
 [Native benchmark](Check.cpp) · [Scorecard](Score.cjs) · [Gravity and rail checks](Probes.cpp) · [Research criteria](../../../Documentation/EXAMM-5.md)
 
+[Measured report](../Results/GPU/Report.html) · [Scorecard](../Results/GPU/scorecard.csv) · [Decision](../Results/GPU/decision.json) · [Interpretation](../Results/README.md)
+
 ## Offline checks
 
 Run from the Sift root using Windows x64 LLVM-MinGW and Node.js 18 or newer. The first command compiles both C++ hosts, validates the CPU overlap scanner against exhaustive pair enumeration, checks the trial order and runs [synthetic scoring tests](Test.cjs). It creates no graphics device. The synthetic numbers stay in memory and never appear in the results. Use `-Compiler` for a full path to clang++.exe or `-Build` for a scratch build directory.
@@ -22,6 +24,7 @@ $assets='./Play/Sift_Data/StreamingAssets/Approaches'
 & "$bench/Run.ps1" -Assets $assets -Results ./Checks/EX5-screen -Repeats 2 -Profile
 & "$bench/Run.ps1" -Assets $assets -Results ./Checks/EX5-timing -Repeats 12 -Probes
 node "$bench/Score.cjs" ./Checks/EX5-timing
+node "$bench/Report.cjs" ./Checks/EX5-timing
 ```
 
 - **Smoke** exercises EXAMM - 5 once on the straight path. Review the output, telemetry and overflow before longer tests. This run cannot produce a comparative score.
@@ -29,6 +32,24 @@ node "$bench/Score.cjs" ./Checks/EX5-timing
 - **Timing** runs 180 trials. Six balanced blocks are the minimum needed by the median confidence test. More repeats can improve precision. Use an even count from 2 to 40. A trial-order check rejects partial or reordered data.
 - **Probes** dispatches the installed 08 Predict and Solve kernels on a single awake sphere using the [archived fixture](../../../Research/ScoopWalls/Single.cpp). Free flight must have zero lateral acceleration and the expected first-tick vertical velocity after drag. Once settled on the rail, four stationary poses must stay within 0.01 mm for 2.5 seconds. A pitch of +0.21 radians must send the grain down by at least 50 mm. Results go to `probes.txt`. This test exercises gravity and boundaries without a second grain.
 - **Profile** runs nine additional trials after all timed trials. It requests native per-kernel timestamps for EXAMM - 5 and its two controls. See `profile.csv` for mean milliseconds per valid frame. The groups are grid clear and prediction, the fused solve, local extra passes, observation, and output copy. Compare full and analytical solves with care. Different trajectories change contact counts. This difference cannot isolate neural instruction cost. Hardware memory-traffic counters and individual operations inside the fused solve remain unmeasured.
+
+The runner creates a standalone Report.html after scoring. Select a path or repeat and click the solver names to change the lines displayed. The GPU and height charts share the frame cursor. The same raw measurements can be checked and the report regenerated offline with the last two commands.
+
+## Player verification
+
+Run the built Windows player separately, outside any timed trials. This captures all scenes, including reset and reload. Use a fresh output folder.
+
+```powershell
+$dir=(New-Item -Type Directory ./Checks/Player08).FullName
+$shots=(New-Item -Type Directory "$dir/screens").FullName
+$log="$dir/player.log"
+$player=Start-Process -FilePath ./Play/Sift.exe -WindowStyle Hidden -PassThru -Wait -ArgumentList @(
+    '-force-d3d11','-sift-check',('"{0}"' -f $shots),'-logFile',('"{0}"' -f $log))
+if($player.ExitCode){throw 'Player failed'}
+node ./Approaches/08-EXAMM-5/Check/Player.cjs $log
+```
+
+[Player.cjs](Player.cjs) verifies eight cycles, six fresh reloads, full grain count and mass in 08, a successful lift, no dropped observations or contact history overflow, and fresh state after reset and reload. It checks mean height at all six instrumented checkpoints. The frame driver and score reader independently reject a bed averaging 20 mm or less at any measured frame. This threshold detects a catastrophic change from the initial 25.32 mm. It is specific to this box, fill and sequence. The mean weights every grain equally. It can hide localized compaction, so pairwise overlap scans remain essential.
 
 ## Matched simulations
 

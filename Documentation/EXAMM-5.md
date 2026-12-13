@@ -1,6 +1,6 @@
 # EXAMM - 5 research plan
 
-The [implemented scene and test results](../Approaches/08-EXAMM-5/README.md) are available under approach 08. The original comparison and targets below establish the starting point. [Hardware evaluation](../Approaches/08-EXAMM-5/Check/README.md) is pending.
+The [implemented scene and test results](../Approaches/08-EXAMM-5/README.md) are available under approach 08. The original comparison and targets below establish the starting point. The [first hardware screen](../Approaches/08-EXAMM-5/Results/README.md) covers 30 trials across three paths, with a separate kernel profile and [interactive results](../Approaches/08-EXAMM-5/Results/GPU/Report.html). The measured time and overlap targets remain unmet.
 
 **Beat TRACE by 30%.** We interpret this as using at most 70% of TRACE's GPU time per equal interval of simulated time on each scoop path while matching or improving physics accuracy. That corresponds to 1.43× throughput. This is a proposed definition of “better” for the project.
 

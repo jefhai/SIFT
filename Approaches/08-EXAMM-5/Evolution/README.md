@@ -51,7 +51,7 @@ The two arms each ran three seeds with 96 genomes per seed, two islands of six, 
 
 [The loss](Impulse.h) combines mean normal and shear errors per unit reduced mass, 0.25 times the mean absolute pair kinetic-energy change error per unit mass, 0.10 times each of absolute and positive normal displacement error divided by dt, and 0.15 times normal error per mass in slow contacts. For the path terms, integrate the difference in normal impulses with common external motion and restart after eight intervals or at separation. The slow set requires approach magnitude and slip below 0.015 m/s. The numerical weights are engineering choices across different units. Size penalties are 0.00005 per state float, 0.000002 per parameter and 0.000006 per tanh or sigmoid operation.
 
-This run was deliberately CPU-only so it could run alongside a game. The gpu_us fields are empty. There was **no measured GPU contribution to these winners**. For a separate hardware search, add `--measure-gpu` to **both** training calls. The [D3D11 kernel](Measure.hlsl) then measures raw network inference on 131,072 slots repeating eight cyclic 64-step validation histories, taking a median of three after warm-up. Each genome must pass CPU/GPU comparison, and the score adds 0.0001 per microsecond. This microbenchmark excludes neighbour discovery and integration. The [whole-solver check](../Check/README.md) is necessary to assess the target against the installed TRACE scene.
+This search used the CPU. [Follow-up timings](Hardware/README.md) cover all six frozen candidates. The gpu_us fields are empty. There was **no measured GPU contribution to these winners**. For a separate hardware search, add `--measure-gpu` to **both** training calls. The [D3D11 kernel](Measure.hlsl) then measures raw network inference on 131,072 slots repeating eight cyclic 64-step validation histories, taking a median of three after warm-up. Each genome must pass CPU/GPU comparison, and the score adds 0.0001 per microsecond. This microbenchmark excludes neighbour discovery and integration. The [whole-solver check](../Check/README.md) is necessary to assess the target against the installed TRACE scene.
 
 ## Independent closed-loop check
 
@@ -80,3 +80,9 @@ python -B "$e/Audit.py" $exe clang++.exe ./Checks/Replay5New ./Checks/Winners5 .
 ```
 
 The selected topology can change when the hardware timing option or toolchain changes. The shipped weights and input checksums are archived so that evaluation does not require repeating the search.
+
+## After full-bed validation
+
+[Results with the new decoder](Results/stabilized.csv) use the same 33 test cases and unchanged genome. Audit.py runs Rollout.exe twice. The default reproduces the original CSV byte for byte, and the second invocation uses `--stabilized`. This changes the normal response to match the deployed analytical closing-speed term, bounded learned rebound and additional separation for severe pre-existing compression. It retains the same symmetric CPU Jacobi integrator, initial conditions, body forces, contact memory and stationary or moving walls. The test isolates the normal rule and omits the local GPU projection and sleep logic. These cases have already been inspected. A new blind set is needed before drawing a generalization claim.
+
+[Interpretation and full-bed comparisons](../Results/README.md)

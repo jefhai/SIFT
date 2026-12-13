@@ -86,7 +86,7 @@ struct Output {
     Output(const Path& folder,bool profiling):frames(folder/"frames.csv"),summary(folder/"summary.csv"){
         for(auto file:{&summary,&frames}){file->exceptions(ios::badbit|ios::failbit);*file<<setprecision(13);}
         string label="repeat,path,order,model,slats,";
-        frames<<label<<"frame,gpu_ms,above75,zone_g,passes,waits,evaluations,retained,sliding,overflow\n";
+        frames<<label<<"frame,gpu_ms,above75,zone_g,passes,waits,evaluations,retained,sliding,overflow,mean_y_mm\n";
         summary<<label<<"grains,mass_kg,frames,mean_gpu_ms,p95_gpu_ms,simulated_s_per_gpu_s,"
              "evaluations,retained,sliding,overflow,passes,waits,lift_above75,lift_zone_g,"
              "mid_above75,end_above75,mid_retained,hold_rms_mm,mid_dy_mm";
@@ -146,7 +146,7 @@ void timedTrial(GPU& gpu,const Path& root,Observations& o,int path,int repeat,in
     Telemetry t{};
     vector<double> ms;
     unsigned lifted=0,mid=0,high=0,retained=0;
-    double liftZone=0,rms=0,dy=0;
+    double liftZone=0,rms=0,dy=0,meanY=0;
     unique_ptr<Overlap> dig;
     for(int f=1;f<=endFrame;++f){
         ms.push_back(gpu.timed(api,scene.get(),stroke(path,f)));
@@ -157,9 +157,16 @@ void timedTrial(GPU& gpu,const Path& root,Observations& o,int path,int repeat,in
         require(c.retained<=c.evaluations&&c.sliding<=c.evaluations,"Inconsistent contact counts");
         eval+=c.evaluations;kept+=c.retained;slid+=c.sliding;overflow+=c.overflow;
         o.read(gpu,f);
-        high=count_if(o.p.begin(),o.p.end(),[](const Grain& g){return g.y>.075f;});
+        high=0;meanY=0;
+        for(const auto& g:o.p){high+=g.y>.075f;meanY+=g.y;}
+        meanY*=1000./N;
+        if(f%25==0 || f==74 || f==220)
+            cout<<"  "<<f<<" mean y (mm) "<<meanY<<" above "<<high<<" overflow "<<c.overflow<<endl;
+        // A global collapse can preserve every ID and radius. Stop before
+        // neighbours become so dense that the run exhausts the contact pool.
+        require(meanY>20.,"Bed collapsed below the regression floor of 20 mm");
         out.frames<<label<<','<<f<<','<<ms.back()<<','<<high<<','<<t.grams<<','<<t.passes<<','<<t.waits
-                  <<','<<c.evaluations<<','<<c.retained<<','<<c.sliding<<','<<c.overflow<<'\n';
+                  <<','<<c.evaluations<<','<<c.retained<<','<<c.sliding<<','<<c.overflow<<','<<meanY<<'\n';
         if(f==digFrame)dig=make_unique<Overlap>(o.p);
         if(f==liftFrame){lifted=high;liftZone=t.grams;}
         if(f==midFrame){mid=high;o.release=o.p;}
@@ -167,6 +174,7 @@ void timedTrial(GPU& gpu,const Path& root,Observations& o,int path,int repeat,in
     scene.reset();
     check(gpu.dev->GetDeviceRemovedReason(),"D3D11 device lost");
     require(eval&&kept&&lifted,"No contacts, retained history or lift");
+    if(model==Ex5)require(!overflow,"Lost EXAMM - 5 contact history");
     if(model==Trace||model==Ex5||model==Analytic)require(t.passes>0,"Inactive Auto substeps");
     if(model==Unsplit)require(!t.passes,"Unexpected extra steps in control");
     for(unsigned i=0;i<N;i++){
@@ -186,6 +194,7 @@ void timedTrial(GPU& gpu,const Path& root,Observations& o,int path,int repeat,in
 }
 void profileTrial(GPU& gpu,const Path& root,Observations& o,int path,int model,Output& out){
     // Completely separate replay so instrumentation never contaminates a timed trial.
+    cout<<"Profile "<<strokes[path]<<' '<<solver[model].name<<endl;
     const Arm& arm=solver[model];
     Plugin api(root,arm);
     unique_ptr<void,Plugin::Destroy> scene(api.open(gpu.output.Get(),api.dir.c_str()),api.destroy);

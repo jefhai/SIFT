@@ -84,7 +84,15 @@ struct Harness {
                 require(overflowPage,"Spill path not exercised");
                 if(adaptive){
                     auto arg=read<U4>(s->histories.Get(),1);
-                    require(arg.x==1&&arg.y==1&&arg.z==1&&arg.w==48,"Incorrect local dispatch list");
+                    unsigned local=0;
+                    for(auto a:info)local+=a.z;
+                    require(local==48,"Incorrect local membership");
+                    require(arg.x==1&&arg.y==1&&arg.z==1&&arg.w==N,"Incorrect active dispatch count");
+                    array<bool,N> seen{};
+                    for(auto entry:read<array<U4,N>>(s->histories.Get(),EX5_LIST(N))){
+                        require(entry.x<N && !seen[entry.x],"Invalid or duplicate active index");
+                        seen[entry.x]=true;
+                    }
                 }
             }
         }
@@ -95,6 +103,39 @@ struct Harness {
         cout<<"patch learned="<<learned<<" auto="<<adaptive<<" extra="<<s->passes
             <<" evaluated="<<counts.evaluations<<" retained="<<counts.retained<<" lost="<<counts.overflow<<"\n";
         return read<Rows>(target.Get());
+    }
+    void sparse(){
+        // Noncontiguous IDs, an empty dispatch and waking one grain
+        // exercise reuse of the compact list across endpoint passes.
+        Rows p{},v{};
+        for(unsigned i=0;i<N;i++){
+            p[i]={.008f*float(int(i%12)-6),.001f,.008f*float(int(i/12)-4),.001f};
+            v[i].r=36;
+        }
+        Pose tool{.20f,.02f,0,0,0,12};
+        auto s=make(p,v,tool);
+        s->advance(ctx.Get(),tool,1);
+        auto arg=read<U4>(s->histories.Get(),1);
+        require(!arg.x&&!arg.w,"Empty bed dispatch mismatch");
+        auto empty=read<Rows>(target.Get());
+        require(!memcmp(p.data(),empty.data(),sizeof(Rows)),"Moved a sleeping owner");
+        array<UINT,N> wake{};
+        wake.back()=1;
+        ctx->UpdateSubresource(s->buffers[6].Get(),0,nullptr,wake.data(),0,0);
+        for(unsigned i=0;i<N;i+=7)v[i].r=0;
+        ctx->UpdateSubresource(s->buffers[1].Get(),0,nullptr,v.data(),0,0);
+        s->advance(ctx.Get(),tool,1);
+        arg=read<U4>(s->histories.Get(),1);
+        require(arg.x==1&&arg.w==(N+6)/7+1,"Missing wake or invalid sparse dispatch");
+        auto ids=read<array<U4,N>>(s->histories.Get(),EX5_LIST(N));
+        array<bool,N> active{};
+        for(unsigned j=0;j<arg.w;j++){
+            auto id=ids[j].x;
+            require(id<N&&!active[id],"Invalid sparse ID");
+            active[id]=true;
+        }
+        for(unsigned i=0;i<N;i++)require(active[i]==(i%7==0||i==N-1),"Wrong awake set");
+        cout<<"sparse dispatch empty=0 active="<<arg.w<<" woken=1"<<endl;
     }
     void flight(){
         Rows p{},v{};
@@ -236,7 +277,7 @@ int main(int argc,char** argv)try{
     if(GetProcessAffinityMask(GetCurrentProcess(),&mask,&available))SetProcessAffinityMask(GetCurrentProcess(),mask&(~mask+1));
     Harness h(argv[1]);
     cout<<setprecision(10);
-    h.flight();h.unsupported();h.impacts();h.rail();h.loaded();
+    h.sparse();h.flight();h.unsupported();h.impacts();h.rail();h.loaded();
     Rows learned=h.patch(true,true),analytic=h.patch(false,true),whole=h.patch(true,false);
     require(memcmp(learned.data(),analytic.data(),sizeof(Rows))!=0,"Learned toggle had no effect");
     require(memcmp(learned.data(),whole.data(),sizeof(Rows))!=0,"Substeps had no effect");
