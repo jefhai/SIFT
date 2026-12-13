@@ -1,0 +1,89 @@
+{
+  "source": "https://arxiv.org/html/2609.02991v2",
+  "scope": "Rounded published TRACE values. Negative reduction means larger error. The 30 percent target applies to mean rollout RMSE in each dimension. Timing is excluded.",
+  "comparisons": [
+    {
+      "dataset": "Sand",
+      "protocol": "300 autoregressive",
+      "trajectories": 30,
+      "exe": "Uniform.exe",
+      "exe_sha256": "754fddbead878d5f99ea0365393681c4ee10c10ece199064deb39d0e575119be",
+      "test_sha256": "592d2c74d22a693815123c3793d6b7c3fea4ac58710d969a8408443cadc54c62",
+      "published_table": "A.3",
+      "metrics": {
+        "roll_avg": {
+          "statistic": "mean",
+          "measured": 0.19563582787911096,
+          "published": 0.0933,
+          "error_reduction_pct": -109.68470297868271,
+          "goal_30pct_lower_rollout_rmse": {
+            "threshold_from_printed_mean": 0.06531,
+            "status": "missed"
+          }
+        },
+        "final": {
+          "statistic": "mean",
+          "measured": 0.2387521194914977,
+          "published": 0.1175,
+          "error_reduction_pct": -103.19329318425336
+        },
+        "deposit": {
+          "statistic": "mean",
+          "measured": 0.23831973584989707,
+          "published": 0.0785,
+          "error_reduction_pct": -203.5920201909517
+        }
+      }
+    },
+    {
+      "dataset": "Sand",
+      "protocol": "15 x 20 reset",
+      "trajectories": 30,
+      "exe": "Uniform.exe",
+      "exe_sha256": "754fddbead878d5f99ea0365393681c4ee10c10ece199064deb39d0e575119be",
+      "test_sha256": "592d2c74d22a693815123c3793d6b7c3fea4ac58710d969a8408443cadc54c62",
+      "published_table": "A.3",
+      "metrics": {
+        "short_avg": {
+          "statistic": "mean",
+          "measured": 0.0076460815267637375,
+          "published": 0.0042,
+          "error_reduction_pct": -82.04956016104138
+        }
+      }
+    },
+    {
+      "dataset": "Sand-3D",
+      "protocol": "300 autoregressive",
+      "trajectories": 100,
+      "exe": "Uniform.exe",
+      "exe_sha256": "754fddbead878d5f99ea0365393681c4ee10c10ece199064deb39d0e575119be",
+      "test_sha256": "8aeffcb30685ca94c356ea347fafde965766247e08e2c80990b551a8df1a078f",
+      "published_table": "A.4",
+      "metrics": {
+        "roll_avg": {
+          "statistic": "mean",
+          "measured": 0.19569058999419212,
+          "published": 0.0989,
+          "error_reduction_pct": -97.86712840666543,
+          "goal_30pct_lower_rollout_rmse": {
+            "threshold_from_printed_mean": 0.06923,
+            "status": "missed"
+          }
+        },
+        "final": {
+          "statistic": "mean",
+          "measured": 0.2365709526091814,
+          "published": 0.1113,
+          "error_reduction_pct": -112.55251806754845
+        },
+        "ke_peak_ratio": {
+          "statistic": "median",
+          "measured": 2.3158328073307066,
+          "published": 0.992,
+          "ideal": 1.0
+        }
+      }
+    }
+  ]
+}

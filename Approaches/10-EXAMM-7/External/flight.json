@@ -1,0 +1,29 @@
+{
+  "features": [
+    "dt*v_initial",
+    "dt*delta_velocity"
+  ],
+  "weights": [
+    0.9999981215377282,
+    0.5005142464551865
+  ],
+  "float32": [
+    0.9999980926513672,
+    0.5005142688751221
+  ],
+  "train": {
+    "vectors": 3874,
+    "component_rmse_um": 0.002065410266950593,
+    "old_rmse_um": 7.062200102229146
+  },
+  "validation": {
+    "vectors": 1141,
+    "component_rmse_um": 0.0020264470662616457,
+    "old_rmse_um": 7.323965106105757
+  },
+  "test": {
+    "vectors": 2780,
+    "component_rmse_um": 0.002019600883399343,
+    "old_rmse_um": 7.62823098069738
+  }
+}

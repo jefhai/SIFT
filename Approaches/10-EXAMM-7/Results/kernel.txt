@@ -1,0 +1,18 @@
+Compiled five EXAMM - 7 compute kernels.
+sparse dispatch empty=0 active=15 woken=1
+PASS surface history, separation and isolated wall independence
+drop_um=21.30120993
+freefall grains=96 ax=0 ay=-9.806650162 az=0
+unsupported columns min_drop_mm=0.3405958414 max_drop_mm=0.3405958414
+pair impacts=144 excess_energy=0 peak_ratio=0.658734 approaching=0 changed_spin=143
+rail pitch=-0.1099999994 dy_mm=-2.980232239e-05 dz_mm=0.0001652680623
+rail pitch=0.2099999934 dy_mm=-138.6895478 dz_mm=75.29143989
+load_weights=1 settled_of_14=14 peak_tail_fraction=2.910382907e-07 worst_rms_m_s=0.007430093348
+load_weights=2 settled_of_14=14 peak_tail_fraction=2.910382907e-07 worst_rms_m_s=0.01114514538
+load_weights=3 settled_of_14=14 peak_tail_fraction=0.01058848521 worst_rms_m_s=0.005957931472
+load_weights=4 settled_of_14=14 peak_tail_fraction=2.910382907e-07 worst_rms_m_s=0.007044736145
+patch learned=1 auto=1 extra=32 evaluated=9892 retained=9326 lost=0
+patch learned=0 auto=1 extra=32 evaluated=9694 retained=9126 lost=0
+patch learned=1 auto=0 extra=0 evaluated=6930 retained=6420 lost=0
+PASS software D3D11, no hardware timing
+Built EXAMM - 7 with learned particle and wall responses, gravity and message weights.

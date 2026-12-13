@@ -1,0 +1,2 @@
+episodes,rows,float_max_mps,half_max_mps,swapped_exact,slides,friction_mae,friction_rmse,nominal_mu_rmse,nominal_mu_mae
+888,2258,2.787050961128301e-07,2.787050961128301e-07,True,197,0.05719503817868332,0.10091837705923587,0.1080841261691438,0.03828585316892877

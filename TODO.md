@@ -1,5 +1,12 @@
 # Sift research and development
 
+## 10 · EXAMM - 7
+
+- [x] [Evolve a direct pair model](Approaches/10-EXAMM-7/Evolution/README.md), train the surface response and fit acceleration, effective friction and neighbourhood weights. Test impulse error, spin, static support, histories and CPU to HLSL agreement.
+- [x] Package an independent tenth scene and test the full bed. Evaluate the discrete model on all three [Sand protocols](Approaches/10-EXAMM-7/Results/Sand/Report.html). The 30% error target remains open.
+- [ ] Train on short packed-bed rollouts with varying support and unloading. Let each contact remember the direction of tangential strain. Track excessive overlap, impulse work, bed height and lost histories. Compare against a matched memory-free decoder.
+- [ ] For Sand, fit collective stress and transport on training trajectories with a long-horizon loss and validation-only selection. Compare equal integration budgets, including the 09 continuum approach. Check the 30% accuracy target independently in both dimensions before comparing GPU time against the full TRACE model.
+
 ## 09 · EXAMM - 6
 
 - [x] Train from [96 numbered generic plate experiments](Approaches/09-EXAMM-6/Data/README.md). Reserve unseen holes, slot arrangements and motion. Compare three paired searches with and without geometry features.

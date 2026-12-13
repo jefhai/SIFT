@@ -1,0 +1,30 @@
+{
+  "exponent": 3.0000000000000013,
+  "degree": 3,
+  "nominal_density": 1600.0,
+  "mass_scale": 6702.064327658225,
+  "spin_scale": 2.5,
+  "splits": {
+    "train": {
+      "grains": 900,
+      "max_relative_mass_error": 4.440892098500626e-16,
+      "max_relative_spin_error": 4.440892098500626e-16,
+      "max_relative_normalized_float_error": 9.235475972868556e-08,
+      "max_relative_ignoring_density": 0.33280615619584175
+    },
+    "valid": {
+      "grains": 450,
+      "max_relative_mass_error": 4.440892098500626e-16,
+      "max_relative_spin_error": 4.440892098500626e-16,
+      "max_relative_normalized_float_error": 9.235475972868556e-08,
+      "max_relative_ignoring_density": 0.33204069250968304
+    },
+    "test": {
+      "grains": 450,
+      "max_relative_mass_error": 4.440892098500626e-16,
+      "max_relative_spin_error": 4.440892098500626e-16,
+      "max_relative_normalized_float_error": 9.235475972868556e-08,
+      "max_relative_ignoring_density": 0.3287976123019709
+    }
+  }
+}

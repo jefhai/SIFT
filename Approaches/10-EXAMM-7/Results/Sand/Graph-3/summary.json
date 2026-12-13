@@ -1,0 +1,67 @@
+{
+  "dataset": "Sand-3D",
+  "test_sha256": "8aeffcb30685ca94c356ea347fafde965766247e08e2c80990b551a8df1a078f",
+  "exe": "Graph.exe",
+  "exe_sha256": "e5d5c166e95487e0a5b7d892847bfa9d50ba4537742412207a6dc17026636022",
+  "dimension": 3,
+  "split": "test",
+  "trajectories": 100,
+  "full_split": true,
+  "particle_total": 996690,
+  "protocol": "300 autoregressive",
+  "dt_seconds": 0.0025,
+  "workers": 10,
+  "batch_wall_s": 48.14554009999847,
+  "timing_scope": "Local process wall time includes process startup and file I/O. Concurrent workers may overlap. No GPU throughput comparison.",
+  "stats": {
+    "particles": {
+      "mean": 9966.9,
+      "std_population": 2988.3313755338445,
+      "median": 9395.5,
+      "q25": 7979.0,
+      "q75": 11293.25
+    },
+    "roll_avg": {
+      "mean": 0.18765953168272972,
+      "std_population": 0.05667453484049188,
+      "median": 0.1764034479856491,
+      "q25": 0.1473655253648758,
+      "q75": 0.2194315381348133
+    },
+    "roll_future": {
+      "mean": 0.1882850619405508,
+      "std_population": 0.056863450262022594,
+      "median": 0.17699145525693893,
+      "q25": 0.14785673469305038,
+      "q75": 0.22016297280788422
+    },
+    "final": {
+      "mean": 0.2259955221414566,
+      "std_population": 0.05404514680949929,
+      "median": 0.22767066210508347,
+      "q25": 0.19085806980729103,
+      "q75": 0.2642030492424965
+    },
+    "ke_peak_ratio": {
+      "mean": 3.2342342504217125,
+      "std_population": 3.3961996989054044,
+      "median": 2.0141962986297344,
+      "q25": 1.402403656887095,
+      "q75": 3.5852454826252504
+    },
+    "ke_mae": {
+      "mean": 1.5827364074700179,
+      "std_population": 1.7888022040290512,
+      "median": 1.1202097538703242,
+      "q25": 0.6134586093694653,
+      "q75": 1.8253276354101942
+    },
+    "process_wall_s": {
+      "mean": 4.334014732999785,
+      "std_population": 1.855400866035782,
+      "median": 4.068104749996564,
+      "q25": 2.976840124989394,
+      "q75": 5.381502100004582
+    }
+  }
+}

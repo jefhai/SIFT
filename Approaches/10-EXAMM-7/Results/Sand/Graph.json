@@ -1,0 +1,89 @@
+{
+  "source": "https://arxiv.org/html/2609.02991v2",
+  "scope": "Rounded published TRACE values. Negative reduction means larger error. The 30 percent target applies to mean rollout RMSE in each dimension. Timing is excluded.",
+  "comparisons": [
+    {
+      "dataset": "Sand",
+      "protocol": "300 autoregressive",
+      "trajectories": 30,
+      "exe": "Graph.exe",
+      "exe_sha256": "e5d5c166e95487e0a5b7d892847bfa9d50ba4537742412207a6dc17026636022",
+      "test_sha256": "592d2c74d22a693815123c3793d6b7c3fea4ac58710d969a8408443cadc54c62",
+      "published_table": "A.3",
+      "metrics": {
+        "roll_avg": {
+          "statistic": "mean",
+          "measured": 0.17236052751541137,
+          "published": 0.0933,
+          "error_reduction_pct": -84.73797161351702,
+          "goal_30pct_lower_rollout_rmse": {
+            "threshold_from_printed_mean": 0.06531,
+            "status": "missed"
+          }
+        },
+        "final": {
+          "statistic": "mean",
+          "measured": 0.2136877196530501,
+          "published": 0.1175,
+          "error_reduction_pct": -81.86188906642565
+        },
+        "deposit": {
+          "statistic": "mean",
+          "measured": 0.49229629145314296,
+          "published": 0.0785,
+          "error_reduction_pct": -527.1290336982713
+        }
+      }
+    },
+    {
+      "dataset": "Sand",
+      "protocol": "15 x 20 reset",
+      "trajectories": 30,
+      "exe": "Graph.exe",
+      "exe_sha256": "e5d5c166e95487e0a5b7d892847bfa9d50ba4537742412207a6dc17026636022",
+      "test_sha256": "592d2c74d22a693815123c3793d6b7c3fea4ac58710d969a8408443cadc54c62",
+      "published_table": "A.3",
+      "metrics": {
+        "short_avg": {
+          "statistic": "mean",
+          "measured": 0.007304313212322692,
+          "published": 0.0042,
+          "error_reduction_pct": -73.91221934101648
+        }
+      }
+    },
+    {
+      "dataset": "Sand-3D",
+      "protocol": "300 autoregressive",
+      "trajectories": 100,
+      "exe": "Graph.exe",
+      "exe_sha256": "e5d5c166e95487e0a5b7d892847bfa9d50ba4537742412207a6dc17026636022",
+      "test_sha256": "8aeffcb30685ca94c356ea347fafde965766247e08e2c80990b551a8df1a078f",
+      "published_table": "A.4",
+      "metrics": {
+        "roll_avg": {
+          "statistic": "mean",
+          "measured": 0.18765953168272972,
+          "published": 0.0989,
+          "error_reduction_pct": -89.74674588749214,
+          "goal_30pct_lower_rollout_rmse": {
+            "threshold_from_printed_mean": 0.06923,
+            "status": "missed"
+          }
+        },
+        "final": {
+          "statistic": "mean",
+          "measured": 0.2259955221414566,
+          "published": 0.1113,
+          "error_reduction_pct": -103.05078359519912
+        },
+        "ke_peak_ratio": {
+          "statistic": "median",
+          "measured": 2.0141962986297344,
+          "published": 0.992,
+          "ideal": 1.0
+        }
+      }
+    }
+  ]
+}

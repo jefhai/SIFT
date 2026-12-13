@@ -5,7 +5,7 @@ using UnityEngine;
 public partial class Studio {
     // Fit the complete selector in a smaller window without shrinking the
     // scene shortcuts to accommodate the wider in-game telemetry strip.
-    float Scale=>menu ? Mathf.Min(Screen.height/990f,Screen.width/970f)
+    float Scale=>menu ? Mathf.Min(Screen.height/1065f,Screen.width/970f)
                       : Mathf.Min(Screen.height/900f,Screen.width/1160f);
     float Width=>Screen.width/Scale;
     float Height=>Screen.height/Scale;
@@ -71,6 +71,7 @@ public partial class Studio {
         "EXAMM4"=>"EXAMM - 4",
         "EXAMM5"=>"EXAMM - 5",
         "EXAMM6"=>"EXAMM - 6",
+        "EXAMM7"=>"EXAMM - 7",
         _=>name
     };
     void Entry(float x,float y,int key,string name,string caption){
@@ -114,7 +115,7 @@ public partial class Studio {
         float countX=contactStats?309:mode=="EXAMM"?285:263;
         Box(154,27,titleWidth,49,Paper,12);
         Box(174,47,10,10,(paused||settings)?Orange:Hex(0x388C76),5);
-        Say(196,26,countX-196,49,!learned && mode=="EXAMM6"?"E6 · Control":mode=="EXAMM5" && !learned?"E5 · Control":SceneLabel(mode),19,Ink,bold);
+        Say(196,26,countX-196,49,!learned && mode=="EXAMM7"?"E7 · Uniform":!learned && mode=="EXAMM6"?"E6 · Control":mode=="EXAMM5" && !learned?"E5 · Control":SceneLabel(mode),19,Ink,bold);
         Say(countX,27,155,49,scene!=null && scene.Full?"1,850,398 grains":"Hybrid bed",16,Muted,mono);
         if(neural && scene!=null){
             var t=scene.ReadStatus();
@@ -161,7 +162,7 @@ public partial class Studio {
     }
     void Options(){
         Box(0,0,Width,Height,new Color(.015f,.052f,.054f,.32f));
-        float h=(mode=="EXAMM5" || mode=="EXAMM6")?874:substeps?792:710;
+        float h=(mode=="EXAMM5" || mode=="EXAMM6" || mode=="EXAMM7")?874:substeps?792:710;
         float w=442,x=Width-w-30,y=(Height-h)/2;
         Box(x,y,w,h,Paper,22);
         x+=30;
@@ -187,14 +188,14 @@ public partial class Studio {
         Box(x,y+310,382,1,Warm);
         if(substeps){
             Say(x,y+325,262,29,"Scoop substeps",19,Ink,bold);
-            Say(x,y+352,262,28,(mode=="EXAMM5" || mode=="EXAMM6")?"Half or quarter steps near scoop":"Half steps near a moving scoop",16,Muted);
+            Say(x,y+352,262,28,(mode=="EXAMM5" || mode=="EXAMM6" || mode=="EXAMM7")?"Half or quarter steps near scoop":"Half steps near a moving scoop",16,Muted);
             if(Button(x+271,y+332,111,42,shortSteps?"Auto":"Off",shortSteps))SetShortSteps(!shortSteps);
             y+=82;
             Box(x,y+310,382,1,Warm);
         }
-        if(mode=="EXAMM5" || mode=="EXAMM6"){
-            Say(x,y+325,262,29,"Learned impulses",19,Ink,bold);
-            Say(x,y+352,262,28,learned?(mode=="EXAMM6"?"Recurrent surface response":"EXAMM contact corrections"):"Analytical contacts only",16,Muted);
+        if(mode=="EXAMM5" || mode=="EXAMM6" || mode=="EXAMM7"){
+            Say(x,y+325,262,29,mode=="EXAMM7"?"Neighbour attention":"Learned impulses",19,Ink,bold);
+            Say(x,y+352,262,28,mode=="EXAMM7"?(learned?"Learned contact weights":"Uniform contact weights"):learned?(mode=="EXAMM6"?"Recurrent surface response":"EXAMM contact corrections"):"Analytical contacts only",16,Muted);
             if(Button(x+271,y+332,111,42,learned?"On":"Off",learned)){
                 learned=!learned;
                 scene?.UseLearned(learned);

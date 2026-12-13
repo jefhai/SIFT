@@ -1,0 +1,36 @@
+{
+  "seed": 7741,
+  "budget": 92,
+  "iterations": 8,
+  "friction": {
+    "coefficients": [
+      0.9057316452873033,
+      0.019615689557202394
+    ],
+    "training_rows": 402,
+    "mae": 0.050092817710203706
+  },
+  "winner": {
+    "order": 74.0,
+    "id": 74.0,
+    "mse": 0.15934430527,
+    "normal": 0.0112127113355,
+    "shear": 0.00580244590643,
+    "energy": 0.00276163437997,
+    "drift": 0.026234258272,
+    "penetration": 0.0124432059681,
+    "rest": 0.000381634064639,
+    "state_words": 1.0,
+    "parameters": 52.0,
+    "transcendentals": 17.0,
+    "loss": 0.0217875573706,
+    "selection": 0.0217875573706,
+    "accepted": 1.0,
+    "best_id": 74.0
+  },
+  "sha256": "db31c828a154e9554c133e2090fb69fefe9ae7c8b49dfab65e9d8a5cadb58fe6",
+  "shader": "3beeac738c63c8db8b39d83852d59e8fe3e79218029d2bb360bf94a119829a6c",
+  "train": "485f3430061db7de7cfaa81abd279c930f5706d812d51383cad6db64cb2a6d34",
+  "validation": "18dca7def3334cbd8896fe5a57c590e98d6fa9fd7725d89917ec6820b86d26ed",
+  "data_manifest": "f76f34142b92fa77cc2abd51600b5a63eac70d5bc54b00fea8f8b2f7a19b493f"
+}
