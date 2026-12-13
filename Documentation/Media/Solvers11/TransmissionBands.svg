@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1150" height="864" viewBox="0 0 1150 864" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Which grains follow the scoop in both directions?</title>
+<desc id="desc">Signed mean and median displacement in micrometres after 100 milliseconds, with the share following each pulse by more than 50 micrometres relative to a hold. One matched set of grain IDs is used for both slat counts and all five solvers.</desc>
+<rect x="0.00" y="0" width="1150.00" height="864" rx="0" fill="#F6F9FA"/>
+<rect x="0.00" y="0" width="1150.00" height="8" rx="0" fill="#00716A"/>
+<text x="32" y="53" font-size="32" font-weight="700" text-anchor="start" fill="#152E3C">Which grains follow the scoop in both directions?</text>
+<text x="32" y="88" font-size="20" font-weight="400" text-anchor="start" fill="#466371">Same 7,064 interior grains in both baskets and all five solvers    /    100 ms after pulse onset</text>
+<rect x="32.00" y="113" width="1086.00" height="2" rx="0" fill="#CBD9DD"/>
+<text x="32" y="150" font-size="19" font-weight="700" text-anchor="start" fill="#466371">Solver</text>
+<text x="246" y="150" font-size="19" font-weight="700" text-anchor="start" fill="#466371">Signed motion</text>
+<text x="629" y="150" font-size="19" font-weight="700" text-anchor="end" fill="#466371">Mean (µm)</text>
+<text x="766" y="150" font-size="19" font-weight="700" text-anchor="end" fill="#466371">Median (µm)</text>
+<text x="821" y="150" font-size="19" font-weight="700" text-anchor="start" fill="#466371">Followed both pulses</text>
+<text x="32" y="188" font-size="22" font-weight="700" text-anchor="start" fill="#152E3C">12 slats</text>
+<text x="148" y="188" font-size="18" font-weight="400" text-anchor="start" fill="#466371">5.38 mm opening</text>
+<rect x="18.00" y="201" width="1114.00" height="43" rx="4" fill="#ECF1F4"/>
+<text x="32" y="229" font-size="20" font-weight="700" text-anchor="start" fill="#265E9E">Grain GPU</text>
+<rect x="246.00" y="218" width="262.00" height="8" rx="4" fill="#D5E1E5"/>
+<rect x="246.00" y="216" width="54.32" height="12" rx="3" fill="#265E9E"/>
+<circle cx="266.63" cy="222" r="5.6" fill="#FFFFFF" stroke="#152E3C" stroke-width="2.5"/>
+<text x="629" y="229" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">19.12</text>
+<text x="766" y="229" font-size="20" font-weight="400" text-anchor="end" fill="#152E3C">7.26</text>
+<rect x="821.00" y="217" width="178.00" height="10" rx="4" fill="#D5E1E5"/>
+<rect x="821.00" y="217" width="178.00" height="10" rx="4" fill="#265E9E"/>
+<text x="1118" y="229" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">12.47%</text>
+<rect x="18.00" y="247" width="1114.00" height="43" rx="4" fill="#F6F9FA"/>
+<text x="32" y="275" font-size="20" font-weight="700" text-anchor="start" fill="#B74E13">Compact TRACE</text>
+<rect x="246.00" y="264" width="262.00" height="8" rx="4" fill="#D5E1E5"/>
+<rect x="246.00" y="262" width="141.19" height="12" rx="3" fill="#B74E13"/>
+<circle cx="246.00" cy="268" r="5.6" fill="#FFFFFF" stroke="#152E3C" stroke-width="2.5"/>
+<text x="629" y="275" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">49.70</text>
+<text x="766" y="275" font-size="20" font-weight="400" text-anchor="end" fill="#152E3C">0</text>
+<rect x="821.00" y="263" width="178.00" height="10" rx="4" fill="#D5E1E5"/>
+<rect x="821.00" y="263" width="1.82" height="10" rx="4" fill="#B74E13"/>
+<text x="1118" y="275" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">0.13%</text>
+<rect x="18.00" y="293" width="1114.00" height="43" rx="4" fill="#ECF1F4"/>
+<text x="32" y="321" font-size="20" font-weight="700" text-anchor="start" fill="#00716A">EXAMM - 9</text>
+<rect x="246.00" y="310" width="262.00" height="8" rx="4" fill="#D5E1E5"/>
+<rect x="246.00" y="308" width="19.12" height="12" rx="3" fill="#00716A"/>
+<circle cx="246.00" cy="314" r="5.6" fill="#FFFFFF" stroke="#152E3C" stroke-width="2.5"/>
+<text x="629" y="321" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">6.73</text>
+<text x="766" y="321" font-size="20" font-weight="400" text-anchor="end" fill="#152E3C">0</text>
+<rect x="821.00" y="309" width="178.00" height="10" rx="4" fill="#D5E1E5"/>
+<rect x="821.00" y="309" width="0.00" height="10" rx="4" fill="#00716A"/>
+<text x="1118" y="321" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">0.00%</text>
+<rect x="18.00" y="339" width="1114.00" height="43" rx="4" fill="#F6F9FA"/>
+<text x="32" y="367" font-size="20" font-weight="700" text-anchor="start" fill="#77349A">EXAMM - 10</text>
+<rect x="246.00" y="356" width="262.00" height="8" rx="4" fill="#D5E1E5"/>
+<rect x="246.00" y="354" width="97.70" height="12" rx="3" fill="#77349A"/>
+<circle cx="246.00" cy="360" r="5.6" fill="#FFFFFF" stroke="#152E3C" stroke-width="2.5"/>
+<text x="629" y="367" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">34.39</text>
+<text x="766" y="367" font-size="20" font-weight="400" text-anchor="end" fill="#152E3C">0</text>
+<rect x="821.00" y="355" width="178.00" height="10" rx="4" fill="#D5E1E5"/>
+<rect x="821.00" y="355" width="0.00" height="10" rx="4" fill="#77349A"/>
+<text x="1118" y="367" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">0.00%</text>
+<rect x="18.00" y="385" width="1114.00" height="43" rx="4" fill="#E4EFF0"/>
+<text x="32" y="413" font-size="20" font-weight="700" text-anchor="start" fill="#A12C43">EXAMM - 11</text>
+<rect x="246.00" y="402" width="262.00" height="8" rx="4" fill="#D5E1E5"/>
+<rect x="246.00" y="400" width="120.48" height="12" rx="3" fill="#A12C43"/>
+<circle cx="246.00" cy="406" r="5.6" fill="#FFFFFF" stroke="#152E3C" stroke-width="2.5"/>
+<text x="629" y="413" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">42.41</text>
+<text x="766" y="413" font-size="20" font-weight="400" text-anchor="end" fill="#152E3C">0</text>
+<rect x="821.00" y="401" width="178.00" height="10" rx="4" fill="#D5E1E5"/>
+<rect x="821.00" y="401" width="1.21" height="10" rx="4" fill="#A12C43"/>
+<text x="1118" y="413" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">0.08%</text>
+<text x="32" y="479" font-size="22" font-weight="700" text-anchor="start" fill="#152E3C">21 slats</text>
+<text x="148" y="479" font-size="18" font-weight="400" text-anchor="start" fill="#466371">1.95 mm opening</text>
+<rect x="18.00" y="492" width="1114.00" height="43" rx="4" fill="#ECF1F4"/>
+<text x="32" y="520" font-size="20" font-weight="700" text-anchor="start" fill="#265E9E">Grain GPU</text>
+<rect x="246.00" y="509" width="262.00" height="8" rx="4" fill="#D5E1E5"/>
+<rect x="246.00" y="507" width="43.53" height="12" rx="3" fill="#265E9E"/>
+<circle cx="260.07" cy="513" r="5.6" fill="#FFFFFF" stroke="#152E3C" stroke-width="2.5"/>
+<text x="629" y="520" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">15.32</text>
+<text x="766" y="520" font-size="20" font-weight="400" text-anchor="end" fill="#152E3C">4.95</text>
+<rect x="821.00" y="508" width="178.00" height="10" rx="4" fill="#D5E1E5"/>
+<rect x="821.00" y="508" width="34.95" height="10" rx="4" fill="#265E9E"/>
+<text x="1118" y="520" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">2.45%</text>
+<rect x="18.00" y="538" width="1114.00" height="43" rx="4" fill="#F6F9FA"/>
+<text x="32" y="566" font-size="20" font-weight="700" text-anchor="start" fill="#B74E13">Compact TRACE</text>
+<rect x="246.00" y="555" width="262.00" height="8" rx="4" fill="#D5E1E5"/>
+<rect x="246.00" y="553" width="262.00" height="12" rx="3" fill="#B74E13"/>
+<circle cx="246.00" cy="559" r="5.6" fill="#FFFFFF" stroke="#152E3C" stroke-width="2.5"/>
+<text x="629" y="566" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">92.23</text>
+<text x="766" y="566" font-size="20" font-weight="400" text-anchor="end" fill="#152E3C">0</text>
+<rect x="821.00" y="554" width="178.00" height="10" rx="4" fill="#D5E1E5"/>
+<rect x="821.00" y="554" width="11.52" height="10" rx="4" fill="#B74E13"/>
+<text x="1118" y="566" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">0.81%</text>
+<rect x="18.00" y="584" width="1114.00" height="43" rx="4" fill="#ECF1F4"/>
+<text x="32" y="612" font-size="20" font-weight="700" text-anchor="start" fill="#00716A">EXAMM - 9</text>
+<rect x="246.00" y="601" width="262.00" height="8" rx="4" fill="#D5E1E5"/>
+<rect x="246.00" y="599" width="32.07" height="12" rx="3" fill="#00716A"/>
+<circle cx="246.00" cy="605" r="5.6" fill="#FFFFFF" stroke="#152E3C" stroke-width="2.5"/>
+<text x="629" y="612" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">11.29</text>
+<text x="766" y="612" font-size="20" font-weight="400" text-anchor="end" fill="#152E3C">0</text>
+<rect x="821.00" y="600" width="178.00" height="10" rx="4" fill="#D5E1E5"/>
+<rect x="821.00" y="600" width="1.01" height="10" rx="4" fill="#00716A"/>
+<text x="1118" y="612" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">0.07%</text>
+<rect x="18.00" y="630" width="1114.00" height="43" rx="4" fill="#F6F9FA"/>
+<text x="32" y="658" font-size="20" font-weight="700" text-anchor="start" fill="#77349A">EXAMM - 10</text>
+<rect x="246.00" y="647" width="262.00" height="8" rx="4" fill="#D5E1E5"/>
+<rect x="246.00" y="645" width="253.79" height="12" rx="3" fill="#77349A"/>
+<circle cx="246.00" cy="651" r="5.6" fill="#FFFFFF" stroke="#152E3C" stroke-width="2.5"/>
+<text x="629" y="658" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">89.34</text>
+<text x="766" y="658" font-size="20" font-weight="400" text-anchor="end" fill="#152E3C">0</text>
+<rect x="821.00" y="646" width="178.00" height="10" rx="4" fill="#D5E1E5"/>
+<rect x="821.00" y="646" width="0.61" height="10" rx="4" fill="#77349A"/>
+<text x="1118" y="658" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">0.04%</text>
+<rect x="18.00" y="676" width="1114.00" height="43" rx="4" fill="#E4EFF0"/>
+<text x="32" y="704" font-size="20" font-weight="700" text-anchor="start" fill="#A12C43">EXAMM - 11</text>
+<rect x="246.00" y="693" width="262.00" height="8" rx="4" fill="#D5E1E5"/>
+<rect x="246.00" y="691" width="237.73" height="12" rx="3" fill="#A12C43"/>
+<circle cx="246.00" cy="697" r="5.6" fill="#FFFFFF" stroke="#152E3C" stroke-width="2.5"/>
+<text x="629" y="704" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">83.69</text>
+<text x="766" y="704" font-size="20" font-weight="400" text-anchor="end" fill="#152E3C">0</text>
+<rect x="821.00" y="692" width="178.00" height="10" rx="4" fill="#D5E1E5"/>
+<rect x="821.00" y="692" width="0.81" height="10" rx="4" fill="#A12C43"/>
+<text x="1118" y="704" font-size="20" font-weight="700" text-anchor="end" fill="#152E3C">0.06%</text>
+<rect x="32.00" y="743" width="1086.00" height="2" rx="0" fill="#CBD9DD"/>
+<text x="32" y="782" font-size="19" font-weight="400" text-anchor="start" fill="#466371">Bar length shows mean signed motion. White dots mark medians. Both baskets use the same scales.</text>
+<text x="32" y="814" font-size="19" font-weight="400" text-anchor="start" fill="#466371">The right bar counts a grain only if it follows each opposing pulse by more than 50 µm relative to a hold.</text>
+<text x="32" y="845" font-size="19" font-weight="400" text-anchor="start" fill="#466371">The percentage scale runs from 0 to 12.47%. A positive displacement follows the pulse.</text>
+</svg>

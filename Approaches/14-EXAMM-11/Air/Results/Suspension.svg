@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="724" viewBox="0 0 1140 724" font-family="Arial,Helvetica,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">What happens when grains start in midair?</title>
+<desc id="desc">Counts of stationary suspended grains at four times. Lower panel compares vertical travel to drag-free fall before possible impact with the bed.</desc>
+<rect x="0.00" y="0" width="1140.00" height="724" fill="#F7FAFA" rx="0"/>
+<rect x="0.00" y="0" width="1140.00" height="8" fill="#00716A" rx="0"/>
+<text x="32" y="53" font-size="33" font-weight="700" text-anchor="start" fill="#172F40">What happens when grains start in midair?</text>
+<text x="32" y="88" font-size="20" font-weight="400" text-anchor="start" fill="#45606F">352 grains   /   32 individual grains, 32 horizontal rafts and 32 vertical stacks   /   Four release heights</text>
+<rect x="32.00" y="110" width="1076.00" height="2" fill="#C6D8DB" rx="0"/>
+<text x="32" y="151" font-size="21" font-weight="700" text-anchor="start" fill="#172F40">Still suspended</text>
+<text x="344" y="151" font-size="20" font-weight="700" text-anchor="middle" fill="#45606F">50 ms</text>
+<text x="563" y="151" font-size="20" font-weight="700" text-anchor="middle" fill="#45606F">100 ms</text>
+<text x="782" y="151" font-size="20" font-weight="700" text-anchor="middle" fill="#45606F">300 ms</text>
+<text x="1001" y="151" font-size="20" font-weight="700" text-anchor="middle" fill="#45606F">1,000 ms</text>
+<rect x="20.00" y="167" width="1100.00" height="49" fill="#E7EFF1" rx="5"/>
+<text x="32" y="198" font-size="19" font-weight="700" text-anchor="start" fill="#215C95">EXAMM - 9</text>
+<rect x="251.00" y="184" width="134.00" height="13" fill="#D2DEE2" rx="4"/>
+<rect x="251.00" y="184" width="134.00" height="13" fill="#215C95" rx="4"/>
+<text x="438" y="198" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">352</text>
+<rect x="470.00" y="184" width="134.00" height="13" fill="#D2DEE2" rx="4"/>
+<rect x="470.00" y="184" width="134.00" height="13" fill="#215C95" rx="4"/>
+<text x="657" y="198" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">352</text>
+<rect x="689.00" y="184" width="134.00" height="13" fill="#D2DEE2" rx="4"/>
+<rect x="689.00" y="184" width="134.00" height="13" fill="#215C95" rx="4"/>
+<text x="876" y="198" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">352</text>
+<rect x="908.00" y="184" width="134.00" height="13" fill="#D2DEE2" rx="4"/>
+<rect x="908.00" y="184" width="134.00" height="13" fill="#215C95" rx="4"/>
+<text x="1095" y="198" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">352</text>
+<rect x="20.00" y="220" width="1100.00" height="49" fill="#F7FAFA" rx="5"/>
+<text x="32" y="251" font-size="19" font-weight="700" text-anchor="start" fill="#813DA0">EXAMM - 10 DEM</text>
+<rect x="251.00" y="237" width="134.00" height="13" fill="#D2DEE2" rx="4"/>
+<rect x="251.00" y="237" width="134.00" height="13" fill="#813DA0" rx="4"/>
+<text x="438" y="251" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">352</text>
+<rect x="470.00" y="237" width="134.00" height="13" fill="#D2DEE2" rx="4"/>
+<rect x="470.00" y="237" width="134.00" height="13" fill="#813DA0" rx="4"/>
+<text x="657" y="251" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">352</text>
+<rect x="689.00" y="237" width="134.00" height="13" fill="#D2DEE2" rx="4"/>
+<rect x="689.00" y="237" width="134.00" height="13" fill="#813DA0" rx="4"/>
+<text x="876" y="251" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">352</text>
+<rect x="908.00" y="237" width="134.00" height="13" fill="#D2DEE2" rx="4"/>
+<rect x="908.00" y="237" width="134.00" height="13" fill="#813DA0" rx="4"/>
+<text x="1095" y="251" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">352</text>
+<rect x="20.00" y="273" width="1100.00" height="49" fill="#E7EFF1" rx="5"/>
+<text x="32" y="304" font-size="19" font-weight="700" text-anchor="start" fill="#007069">EXAMM - 11</text>
+<rect x="251.00" y="290" width="134.00" height="13" fill="#D2DEE2" rx="4"/>
+<rect x="251.00" y="290" width="0.00" height="13" fill="#007069" rx="4"/>
+<text x="438" y="304" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">0</text>
+<rect x="470.00" y="290" width="134.00" height="13" fill="#D2DEE2" rx="4"/>
+<rect x="470.00" y="290" width="0.00" height="13" fill="#007069" rx="4"/>
+<text x="657" y="304" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">0</text>
+<rect x="689.00" y="290" width="134.00" height="13" fill="#D2DEE2" rx="4"/>
+<rect x="689.00" y="290" width="0.00" height="13" fill="#007069" rx="4"/>
+<text x="876" y="304" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">0</text>
+<rect x="908.00" y="290" width="134.00" height="13" fill="#D2DEE2" rx="4"/>
+<rect x="908.00" y="290" width="0.00" height="13" fill="#007069" rx="4"/>
+<text x="1095" y="304" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">0</text>
+<text x="32" y="353" font-size="19" font-weight="400" text-anchor="start" fill="#45606F">Suspended grains stayed within 50 µm of release and more than 5 mm above the initial bed.</text>
+<rect x="32.00" y="376" width="1076.00" height="2" fill="#C6D8DB" rx="0"/>
+<text x="32" y="414" font-size="23" font-weight="700" text-anchor="start" fill="#172F40">Mean drop before possible bed contact</text>
+<text x="32" y="448" font-size="19" font-weight="400" text-anchor="start" fill="#45606F">Black ticks show the drag-free reference. Values are in millimetres.</text>
+<text x="251" y="489" font-size="18" font-weight="700" text-anchor="start" fill="#45606F">50 ms    /    352 grains    /    12.26 mm expected</text>
+<text x="32" y="532" font-size="19" font-weight="700" text-anchor="start" fill="#215C95">EXAMM - 9</text>
+<rect x="251.00" y="519" width="310.00" height="12" fill="#D2DEE2" rx="4"/>
+<rect x="251.00" y="518" width="0.00" height="14" fill="#215C95" rx="4"/>
+<rect x="319.09" y="514" width="2.00" height="22" fill="#172F40" rx="0"/>
+<text x="654" y="532" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">0.00</text>
+<text x="32" y="578" font-size="19" font-weight="700" text-anchor="start" fill="#813DA0">EXAMM - 10 DEM</text>
+<rect x="251.00" y="565" width="310.00" height="12" fill="#D2DEE2" rx="4"/>
+<rect x="251.00" y="564" width="0.00" height="14" fill="#813DA0" rx="4"/>
+<rect x="319.09" y="560" width="2.00" height="22" fill="#172F40" rx="0"/>
+<text x="654" y="578" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">0.00</text>
+<text x="32" y="624" font-size="19" font-weight="700" text-anchor="start" fill="#007069">EXAMM - 11</text>
+<rect x="251.00" y="611" width="310.00" height="12" fill="#D2DEE2" rx="4"/>
+<rect x="251.00" y="610" width="66.39" height="14" fill="#007069" rx="4"/>
+<rect x="319.09" y="606" width="2.00" height="22" fill="#172F40" rx="0"/>
+<text x="654" y="624" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">11.78</text>
+<text x="695" y="489" font-size="18" font-weight="700" text-anchor="start" fill="#45606F">100 ms    /    264 grains    /    49.03 mm expected</text>
+<rect x="695.00" y="519" width="310.00" height="12" fill="#D2DEE2" rx="4"/>
+<rect x="695.00" y="518" width="0.00" height="14" fill="#215C95" rx="4"/>
+<rect x="970.37" y="514" width="2.00" height="22" fill="#172F40" rx="0"/>
+<text x="1098" y="532" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">0.00</text>
+<rect x="695.00" y="565" width="310.00" height="12" fill="#D2DEE2" rx="4"/>
+<rect x="695.00" y="564" width="0.00" height="14" fill="#813DA0" rx="4"/>
+<rect x="970.37" y="560" width="2.00" height="22" fill="#172F40" rx="0"/>
+<text x="1098" y="578" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">0.00</text>
+<rect x="695.00" y="611" width="310.00" height="12" fill="#D2DEE2" rx="4"/>
+<rect x="695.00" y="610" width="270.92" height="14" fill="#007069" rx="4"/>
+<rect x="970.37" y="606" width="2.00" height="22" fill="#172F40" rx="0"/>
+<text x="1098" y="624" font-size="20" font-weight="700" text-anchor="end" fill="#172F40">48.07</text>
+<text x="32" y="670" font-size="18" font-weight="400" text-anchor="start" fill="#45606F">The 100 ms comparison excludes the lowest release. By 300 ms all groups could have reached the bed.</text>
+<text x="32" y="700" font-size="18" font-weight="400" text-anchor="start" fill="#45606F">Grains start at rest. The scoop is parked outside the tray for the entire test.</text>
+</svg>

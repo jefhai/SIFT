@@ -1,0 +1,23 @@
+{
+  "parameters": {
+    "volume": 3.125,
+    "tilt": 0.007090451383403983,
+    "width": 0.17680718213929925,
+    "alert": 0.18715013019428228,
+    "edges": 11262
+  },
+  "train": {
+    "free": 8064,
+    "settled": 11520,
+    "free_recall": 1.0,
+    "packed_as_free": 0.36223958333333334,
+    "local_links": 0.9997395833333333
+  },
+  "valid": {
+    "free": 1728,
+    "settled": 1440,
+    "free_recall": 1.0,
+    "packed_as_free": 0.32083333333333336,
+    "local_links": 0.9993055555555556
+  }
+}

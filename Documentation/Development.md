@@ -1,6 +1,6 @@
 # Developing Sift
 
-The packaged simulator needs no editor or compiler. Development used Unity 6000.5.6f1, the built-in render pipeline, Mono x64 and LLVM-MinGW clang++ 23 with the MinGW-w64 Windows headers. Unity presents the tray, UI and camera. Each of the thirteen C++ DLLs owns its litter algorithm. The Unity host passes a kinematic pose and a rendering buffer. The grain contacts, integration, boundary constraints and sleep decisions all run in the native solvers.
+The packaged simulator needs no editor or compiler. Development used Unity 6000.5.6f1, the built-in render pipeline, Mono x64 and LLVM-MinGW clang++ 23 with the MinGW-w64 Windows headers. Unity presents the tray, UI and camera. Each of the fourteen C++ DLLs owns its litter algorithm. The Unity host passes a kinematic pose and a rendering buffer. The grain contacts, integration, boundary constraints and sleep decisions all run in the native solvers.
 
 ## Build
 
@@ -17,6 +17,8 @@ Use -Repack to regenerate the initial 29,606,368-byte particle file. Without it,
 Build the twelfth scene with `./Tools/Build-EXAMM9.ps1 -Compiler clang++.exe`. Its five compute shaders evaluate a recurrent motion network and three tied neural message layers. The build uses the frozen weights. See [training and model selection](../Approaches/12-EXAMM-9/Train/README.md), [software shader checks](../Approaches/12-EXAMM-9/Check/Parity.md) and the [eleven-solver benchmark](Media/AllSolvers/README.md).
 
 Build the thirteenth scene with `./Tools/Build-EXAMM10.ps1 -Compiler clang++.exe`. The build packages the three trained models and a common 400 Hz solver. Use F3 from the main menu and Tab to change the Motion model. A switch recreates the bed. See the [training procedure](../Approaches/13-EXAMM-10/Train/README.md) and [full-bed test protocol](../Approaches/13-EXAMM-10/Check/Methods.md).
+
+Build EXAMM - 11 with `./Tools/Build-EXAMM11.ps1 -Compiler clang++.exe`. Keep the version 10 source directory in place because the version 11 shader includes its evolved DEM core and observation map. Press F4 in the menu. See the [regression tests](../Approaches/14-EXAMM-11/Air/README.md), [timing procedure](../Approaches/14-EXAMM-11/Bench/README.md) and [independent TRACE replays](../Approaches/14-EXAMM-11/Authors/README.md).
 
 Build the eleventh scene with `./Tools/Build-EXAMM8.ps1 -Compiler clang++.exe`. Its two GPU kernels run a learned 120 Hz displacement model with no subsequent contact correction. See [training, validation and shader checks](../Approaches/11-EXAMM-8/README.md) and the [ten-solver timing protocol](Media/Solvers/README.md).
 
@@ -46,7 +48,7 @@ To build only the two graph solvers use `./Tools/Build-Graph.ps1 -Compiler clang
 
 To build only EXAMM - 2, use `./Tools/Build-EXAMM2.ps1 -Compiler clang++.exe -Check`. Its tests check the frozen network on D3D11 and run both older EXAMM DLLs in one process. Run `./Approaches/04-EXAMM-2/Smoke.ps1 -Stroke -AlsoLegacy` for the scripted lift and hold. Rebuild SIFT in Unity after changing any DLL or compute shader.
 
-The following mode captures the 3D camera directly, drives the basket, reads back positions and checks the grain mass. It visits all thirteen scenes via the main menu, resets each and reloads the eleven recurrent scenes. It checks controller activity, substeps or extra passes, retained contacts where available, sample loss and fresh state on reload. It exits automatically after a successful cycle. The on-screen telemetry is separate from these camera captures. The test runs eight nominal 480 Hz ticks per frame. EXAMM - 8 and EXAMM - 9 each consume those ticks in two learned intervals. EXAMM - 10 carries the fractional interval forward, completing 6, 7 and 7 learned updates every three frames.
+The following mode captures the 3D camera directly, drives the basket, reads back positions and checks the grain mass. It visits all fourteen scenes via the main menu, resets each and reloads the twelve recurrent scenes. It checks controller activity, substeps or extra passes, retained contacts where available, sample loss and fresh state on reload. It exits automatically after a successful cycle. The on-screen telemetry is separate from these camera captures. The test runs eight nominal 480 Hz ticks per frame. EXAMM - 8 and EXAMM - 9 each consume those ticks in two learned intervals. EXAMM - 10 and EXAMM - 11 carry the fractional interval forward, completing 6, 7 and 7 learned updates every three frames.
 
 ```powershell
 $project = (Get-Location).Path

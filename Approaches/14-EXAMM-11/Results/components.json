@@ -1,0 +1,47 @@
+{
+  "split": "test",
+  "inputs": [
+    "0103-Drop-test",
+    "0104-Arc-test",
+    "0105-Raft-test",
+    "0106-Column-test",
+    "0107-Clearance-test",
+    "0108-Remove-test",
+    "0109-Drop-test",
+    "0110-Arc-test",
+    "0111-Raft-test",
+    "0112-Column-test",
+    "0113-Clearance-test",
+    "0114-Remove-test",
+    "0115-Drop-test",
+    "0116-Arc-test",
+    "0117-Raft-test",
+    "0118-Column-test",
+    "0119-Clearance-test",
+    "0120-Remove-test"
+  ],
+  "travel": {
+    "steps": 46127,
+    "position_mm": 0.0001439148107097416,
+    "velocity_m_s": 2.418469438576051e-06
+  },
+  "support_classifier_before_packing_calibration": {
+    "rows": 2160,
+    "positive": 530,
+    "false_support": 5,
+    "false_release": 51
+  },
+  "delayed_observations": {
+    "clips": 1296,
+    "zero_weight_mm": 1.4908356570149734,
+    "fitted_mm": 0.15933033142187766
+  },
+  "hashes": {
+    "fit.json": "dc4092d5ac8b2529ca6bc9078495b53269b43aca0e640f34de1888817b527fae",
+    "arrival.json": "b076d6a11f80c14c6760f421da70b0966add2b6aa3531559b38220207dd7edfe",
+    "packing.json": "518fb3da044edd800ed25ce31d5cf468c49d2fab552709f0a346710c66000554",
+    "Learned.hlsl": "a3a4c74e56a85764ec7888fa0b7b63f460e1ffd95ccb51d33b9b7448a8c3bba6",
+    "Arrival.hlsl": "f6f93075d04ac313552098df83a2cbd17cf4a207ce65e5b41998a54a0857700d",
+    "Packing.hlsl": "a181f4db3ddfb0cc09f78e3d585a2b3d73f8dd8dcefc97868ae5bd14c2ee1440"
+  }
+}

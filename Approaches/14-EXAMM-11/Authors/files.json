@@ -1,0 +1,10 @@
+{
+  "checkpoints/sand2d/trace_2d_final.pt": "d1f8879b7dd2ac8a8c13a5a9a013f2a45120a3b5acc0b981571e2e665ec65b5e",
+  "checkpoints/sand3d/trace_3d_final.pt": "c73675dd43e1627f64c589c0d0b1c61ac85cc89cfeb77c95b43cda2a5e672a57",
+  "trace/tracegnn/__init__.py": "668b16d4a02c2d8a17957b26ee4f2cddc814a54e8325d71334275e797b77fd71",
+  "trace/tracegnn/data.py": "51c22c0b625c9b3acb2e8619115a38df757b7a5c9e4dad1f8dc932d4c7077641",
+  "trace/tracegnn/distributed.py": "0e050e8d0a16552de21c6956934fd31e104d97846d8b72811354d78d56d8ee97",
+  "trace/tracegnn/layers.py": "72eb736950d077936da2dcf455ef52dd76d7eebf7dcda5a6c82c9a066e80e5c2",
+  "trace/tracegnn/model2d.py": "e7ca269f4762c36bde5aeda1f1da5b0ce38777c0b170f46b5384673d41d0beab",
+  "trace/tracegnn/model3d.py": "681e83f27686e1f88b5a12b34a80163bc6d8f682250204ef3d9a5c50e660b035"
+}
