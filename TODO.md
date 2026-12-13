@@ -1,5 +1,14 @@
 # Sift research and development
 
+## 09 · EXAMM - 6
+
+- [x] Train from [96 numbered generic plate experiments](Approaches/09-EXAMM-6/Data/README.md). Reserve unseen holes, slot arrangements and motion. Compare three paired searches with and without geometry features.
+- [x] Build a ninth native scene. Test its moving surface model on the full bed with learned response on and off. [GPU comparison](Approaches/09-EXAMM-6/Results/GPU/Report.html).
+- [x] Check the original Sand test objects, score every 2D and 3D scene with matched controls, and keep both particle and material-point experiments. [Sand results](Approaches/09-EXAMM-6/Results/Sand/Report.html).
+- [ ] Measure how much EXAMM can replace in the expensive interior calculation. Train a reduced-step recurrent stress update on training scenes. Freeze the candidate on validation. Compare to the same reduced-step solver with a fixed cell, no cell and the 25-step teacher.
+- [ ] Repeat against full TRACE with the same GPU, timing boundaries, warmup and controlled seeds. Require at least 30% lower average position RMSE on each split, then 30% less time with no regression in final shape, energy decay or stability. Check the authors’ 3D deposit projection first.
+- [ ] In the game, improve scoop retention and p99 compression on all three strokes. Track tool work and compare against a measured material before making realism claims.
+
 ## 08 · EXAMM - 5
 
 - [x] [Train a step-level contact resolver](Approaches/08-EXAMM-5/Evolution/README.md) on 132 numbered 3D fixtures. Compare full, half and quarter intervals, fixed GRUs, analytical impulses and three paired EXAMM seeds with and without a teacher.

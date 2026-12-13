@@ -1,0 +1,17 @@
+Compiled four EXAMM - 6 compute kernels.
+sparse dispatch empty=0 active=15 woken=1
+PASS surface history, separation and analytical toggle
+freefall grains=96 ax=0 ay=-9.80370903 az=0
+unsupported columns min_drop_mm=0.4255101085 max_drop_mm=0.4255101085
+pair impacts=144 excess_energy=0 peak_ratio=0.3390729758 approaching=2 changed_spin=143
+rail pitch=-0.1099999994 dy_mm=0 dz_mm=0
+rail pitch=0.2099999934 dy_mm=-58.08934569 dz_mm=59.29711834
+load_weights=1 settled_of_14=14 peak_tail_fraction=2.910382907e-07 worst_rms_m_s=0.00126821665
+load_weights=2 settled_of_14=14 peak_tail_fraction=2.910382907e-07 worst_rms_m_s=0.001902306648
+load_weights=3 settled_of_14=14 peak_tail_fraction=2.910382907e-07 worst_rms_m_s=0.0006862748656
+load_weights=4 settled_of_14=14 peak_tail_fraction=2.910382907e-07 worst_rms_m_s=0.000857845995
+patch learned=1 auto=1 extra=32 evaluated=5556 retained=4758 lost=0
+patch learned=0 auto=1 extra=32 evaluated=5562 retained=4780 lost=0
+patch learned=1 auto=0 extra=0 evaluated=3928 retained=3280 lost=0
+PASS software D3D11, no hardware timing
+Built EXAMM - 6, Aware seed 8597, genome 83, 63 parameters.

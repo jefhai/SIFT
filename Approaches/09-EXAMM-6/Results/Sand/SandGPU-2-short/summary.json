@@ -1,0 +1,82 @@
+{
+  "dataset": "Sand",
+  "test_sha256": "592d2c74d22a693815123c3793d6b7c3fea4ac58710d969a8408443cadc54c62",
+  "exe": "SandGPU.exe",
+  "exe_sha256": "e6b85d8d22f687c454eeb36b248989caa755abd19de4f7f1cd67ef4b5d82c6ab",
+  "shaders_sha256": {
+    "Grid2.cso": "d362fb318a6fdb7f84162bb09e71caea123321633fe62522c8927e5bea2f8035",
+    "Grid3.cso": "20b1a1a7789059fe5395b6bd6274c353d353b06bf5875a68af02b5b9610f3549",
+    "Points2.cso": "8bec99993f2ec858409721b915604a5b158c068935e09f86b68fe3a9a1ce4702",
+    "Points3.cso": "bf113d5a2666163f080dc91a320b7970336dbc4034fdf2d9c8d41568f1d662f3"
+  },
+  "gpu_name": "NVIDIA GeForce RTX 5070 Ti",
+  "gpu_timing": {
+    "total_ms": 7070.724032,
+    "total_steps": 9000,
+    "mean_ms_per_step": 0.7856360035555555,
+    "p95_scene_ms_per_step": 1.1944667786666667,
+    "particle_steps_per_second": 1616694.4075692643,
+    "scaling": {
+      "sample_count": 30,
+      "min_particles": 212,
+      "max_particles": 1971,
+      "slope_ms_per_step_per_1000_particles": 0.053793353350612014,
+      "intercept_ms_per_step": 0.7173112723531649,
+      "r_squared": 0.015502113580543875
+    }
+  },
+  "dimension": 2,
+  "split": "test",
+  "trajectories": 30,
+  "full_split": true,
+  "particle_total": 38104,
+  "protocol": "15 x 20 reset",
+  "dt_seconds": 0.0025,
+  "workers": 1,
+  "batch_wall_s": 95.08755899997777,
+  "timing_scope": "D3D timestamp spans from the host summed over 300 predicted steps per scene. One pass. Percentiles describe scene averages. Scaling uses a linear fit with an intercept over the observed particle counts. Process time separately includes startup and file I/O. Published TRACE timings are not paired.",
+  "stats": {
+    "particles": {
+      "mean": 1270.1333333333334,
+      "std_population": 503.03145914434504,
+      "median": 1317.5,
+      "q25": 949.75,
+      "q75": 1720.0
+    },
+    "short_avg": {
+      "mean": 0.002068065386265516,
+      "std_population": 0.0008317015561432678,
+      "median": 0.0020176703110337257,
+      "q25": 0.0015182105998974293,
+      "q75": 0.002306610520463437
+    },
+    "short_with_seed": {
+      "mean": 0.0019695860799402,
+      "std_population": 0.0007920967107631413,
+      "median": 0.0019215906504541636,
+      "q25": 0.0014459148223977536,
+      "q75": 0.002196771965827793
+    },
+    "process_wall_s": {
+      "mean": 3.139841533342648,
+      "std_population": 0.24952142256484813,
+      "median": 3.0319558999472065,
+      "q25": 2.9762630999612156,
+      "q75": 3.236396725056693
+    },
+    "gpu_total_ms": {
+      "mean": 235.69080106666667,
+      "std_population": 65.20029515842779,
+      "median": 224.215216,
+      "q25": 193.004112,
+      "q75": 259.429664
+    },
+    "gpu_ms_per_step": {
+      "mean": 0.7856360035555556,
+      "std_population": 0.21733431719475932,
+      "median": 0.7473840533333334,
+      "q25": 0.6433470400000001,
+      "q75": 0.8647655466666666
+    }
+  }
+}

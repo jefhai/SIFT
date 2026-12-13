@@ -1,0 +1,74 @@
+{
+  "dataset": "Sand",
+  "test_sha256": "592d2c74d22a693815123c3793d6b7c3fea4ac58710d969a8408443cadc54c62",
+  "exe": "Continuum.exe",
+  "exe_sha256": "4d9dad273b8dd5bbd75a13750959eea893d0456988540a67685f8ebb3f80acf7",
+  "dimension": 2,
+  "split": "test",
+  "trajectories": 30,
+  "full_split": true,
+  "particle_total": 38104,
+  "protocol": "300 autoregressive",
+  "dt_seconds": 0.0025,
+  "workers": 6,
+  "batch_wall_s": 4.297455699997954,
+  "timing_scope": "Local process wall time includes process startup and file I/O. Concurrent workers may overlap. No GPU throughput comparison.",
+  "stats": {
+    "particles": {
+      "mean": 1270.1333333333334,
+      "std_population": 503.03145914434504,
+      "median": 1317.5,
+      "q25": 949.75,
+      "q75": 1720.0
+    },
+    "roll_avg": {
+      "mean": 0.036799903004430236,
+      "std_population": 0.03451790966258427,
+      "median": 0.027217525988817215,
+      "q25": 0.01333982520736754,
+      "q75": 0.03948718681931496
+    },
+    "roll_future": {
+      "mean": 0.036922569122786325,
+      "std_population": 0.03463296962669204,
+      "median": 0.027308251708745956,
+      "q25": 0.013384290970861912,
+      "q75": 0.039618806913495064
+    },
+    "final": {
+      "mean": 0.04490679797405998,
+      "std_population": 0.03395796716752507,
+      "median": 0.03439134731888771,
+      "q25": 0.020664803218096495,
+      "q75": 0.05807920265942812
+    },
+    "deposit": {
+      "mean": 0.030370426923036577,
+      "std_population": 0.05004421551376003,
+      "median": 0.01412913203239441,
+      "q25": 0.00675249844789505,
+      "q75": 0.026929429732263088
+    },
+    "ke_peak_ratio": {
+      "mean": 1.0030121196318607,
+      "std_population": 0.008445158190004416,
+      "median": 1.0000162343421672,
+      "q25": 0.999979590031048,
+      "q75": 1.0001866559842247
+    },
+    "ke_mae": {
+      "mean": 0.009365882746510524,
+      "std_population": 0.008808933890420806,
+      "median": 0.007082909629624985,
+      "q25": 0.0034524877585847573,
+      "q75": 0.010897614396827201
+    },
+    "process_wall_s": {
+      "mean": 0.7371467866653499,
+      "std_population": 0.23686122361695242,
+      "median": 0.7751036499830661,
+      "q25": 0.560751725002774,
+      "q75": 0.9543492750090081
+    }
+  }
+}

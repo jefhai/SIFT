@@ -1,0 +1,89 @@
+{
+  "source": "https://arxiv.org/html/2609.02991v2",
+  "scope": "Rounded published TRACE values. Negative reduction means larger error. The 30 percent target applies to mean rollout RMSE in each dimension. Timing is excluded.",
+  "comparisons": [
+    {
+      "dataset": "Sand",
+      "protocol": "300 autoregressive",
+      "trajectories": 30,
+      "exe": "Continuum.exe",
+      "exe_sha256": "4d9dad273b8dd5bbd75a13750959eea893d0456988540a67685f8ebb3f80acf7",
+      "test_sha256": "592d2c74d22a693815123c3793d6b7c3fea4ac58710d969a8408443cadc54c62",
+      "published_table": "A.3",
+      "metrics": {
+        "roll_avg": {
+          "statistic": "mean",
+          "measured": 0.036799903004430236,
+          "published": 0.0933,
+          "error_reduction_pct": 60.55744586877788,
+          "goal_30pct_lower_rollout_rmse": {
+            "threshold_from_printed_mean": 0.06531,
+            "status": "met"
+          }
+        },
+        "final": {
+          "statistic": "mean",
+          "measured": 0.04490679797405998,
+          "published": 0.1175,
+          "error_reduction_pct": 61.78144853271491
+        },
+        "deposit": {
+          "statistic": "mean",
+          "measured": 0.030370426923036577,
+          "published": 0.0785,
+          "error_reduction_pct": 61.31155805982602
+        }
+      }
+    },
+    {
+      "dataset": "Sand",
+      "protocol": "15 x 20 reset",
+      "trajectories": 30,
+      "exe": "Continuum.exe",
+      "exe_sha256": "4d9dad273b8dd5bbd75a13750959eea893d0456988540a67685f8ebb3f80acf7",
+      "test_sha256": "592d2c74d22a693815123c3793d6b7c3fea4ac58710d969a8408443cadc54c62",
+      "published_table": "A.3",
+      "metrics": {
+        "short_avg": {
+          "statistic": "mean",
+          "measured": 0.0020680663040063036,
+          "published": 0.0042,
+          "error_reduction_pct": 50.760326095088004
+        }
+      }
+    },
+    {
+      "dataset": "Sand-3D",
+      "protocol": "300 autoregressive",
+      "trajectories": 100,
+      "exe": "Continuum.exe",
+      "exe_sha256": "4d9dad273b8dd5bbd75a13750959eea893d0456988540a67685f8ebb3f80acf7",
+      "test_sha256": "8aeffcb30685ca94c356ea347fafde965766247e08e2c80990b551a8df1a078f",
+      "published_table": "A.4",
+      "metrics": {
+        "roll_avg": {
+          "statistic": "mean",
+          "measured": 0.023786441194824873,
+          "published": 0.0989,
+          "error_reduction_pct": 75.94899778076353,
+          "goal_30pct_lower_rollout_rmse": {
+            "threshold_from_printed_mean": 0.06923,
+            "status": "met"
+          }
+        },
+        "final": {
+          "statistic": "mean",
+          "measured": 0.029610881083644926,
+          "published": 0.1113,
+          "error_reduction_pct": 73.39543478558409
+        },
+        "ke_peak_ratio": {
+          "statistic": "median",
+          "measured": 1.0000037836863596,
+          "published": 0.992,
+          "ideal": 1.0
+        }
+      }
+    }
+  ]
+}

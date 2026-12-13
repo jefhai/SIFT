@@ -1,0 +1,67 @@
+{
+  "dataset": "Sand-3D",
+  "test_sha256": "8aeffcb30685ca94c356ea347fafde965766247e08e2c80990b551a8df1a078f",
+  "exe": "Control.exe",
+  "exe_sha256": "0a0a576aaba3fcd18a0328782fdb7f35656f5d51384a0c1612eb68adb1b4e3ac",
+  "dimension": 3,
+  "split": "test",
+  "trajectories": 100,
+  "full_split": true,
+  "particle_total": 996690,
+  "protocol": "300 autoregressive",
+  "dt_seconds": 0.0025,
+  "workers": 5,
+  "batch_wall_s": 24.60709129998577,
+  "timing_scope": "Local process wall time includes process startup and file I/O. Concurrent workers may overlap. No GPU throughput comparison.",
+  "stats": {
+    "particles": {
+      "mean": 9966.9,
+      "std_population": 2988.3313755338445,
+      "median": 9395.5,
+      "q25": 7979.0,
+      "q75": 11293.25
+    },
+    "roll_avg": {
+      "mean": 0.13312916159629823,
+      "std_population": 0.040512946473114736,
+      "median": 0.13209538906812668,
+      "q25": 0.09747104346752167,
+      "q75": 0.16106034070253372
+    },
+    "roll_future": {
+      "mean": 0.1335729258134961,
+      "std_population": 0.040647989521159784,
+      "median": 0.13253570348024368,
+      "q25": 0.09779594466090202,
+      "q75": 0.16159720718860626
+    },
+    "final": {
+      "mean": 0.16563905656337738,
+      "std_population": 0.04333305518078638,
+      "median": 0.16292983293533325,
+      "q25": 0.13768676668405533,
+      "q75": 0.1975485011935234
+    },
+    "ke_peak_ratio": {
+      "mean": 1.034342664694964,
+      "std_population": 0.0790855961797437,
+      "median": 1.0010410204135352,
+      "q25": 1.0001415717316053,
+      "q75": 1.0565609809563896
+    },
+    "ke_mae": {
+      "mean": 0.07456018984044839,
+      "std_population": 0.03980385794969625,
+      "median": 0.06725785607854576,
+      "q25": 0.052146469701762926,
+      "q75": 0.08429731841663202
+    },
+    "process_wall_s": {
+      "mean": 1.1235523670003749,
+      "std_population": 0.3881462269372524,
+      "median": 1.079058849994908,
+      "q25": 0.8446580750169232,
+      "q75": 1.2652212499888265
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "source": "https://arxiv.org/html/2609.02991v2",
+  "scope": "Rounded published TRACE values. Negative reduction means larger error. The 30 percent target applies to mean rollout RMSE in each dimension. Timing is excluded.",
+  "comparisons": [
+    {
+      "dataset": "Sand",
+      "protocol": "300 autoregressive",
+      "trajectories": 30,
+      "exe": "Paper.exe",
+      "exe_sha256": "d58db6e3b202d03dce2e8284f33a9df0adbcbe815db0d393535294a85edd773e",
+      "test_sha256": "592d2c74d22a693815123c3793d6b7c3fea4ac58710d969a8408443cadc54c62",
+      "published_table": "A.3",
+      "metrics": {
+        "roll_avg": {
+          "statistic": "mean",
+          "measured": 0.14966632102926572,
+          "published": 0.0933,
+          "error_reduction_pct": -60.41406326823766,
+          "goal_30pct_lower_rollout_rmse": {
+            "threshold_from_printed_mean": 0.06531,
+            "status": "missed"
+          }
+        },
+        "final": {
+          "statistic": "mean",
+          "measured": 0.17389516159892082,
+          "published": 0.1175,
+          "error_reduction_pct": -47.995882211847515
+        },
+        "deposit": {
+          "statistic": "mean",
+          "measured": 0.37541355279584726,
+          "published": 0.0785,
+          "error_reduction_pct": -378.23382521763983
+        }
+      }
+    },
+    {
+      "dataset": "Sand",
+      "protocol": "15 x 20 reset",
+      "trajectories": 30,
+      "exe": "Paper.exe",
+      "exe_sha256": "d58db6e3b202d03dce2e8284f33a9df0adbcbe815db0d393535294a85edd773e",
+      "test_sha256": "592d2c74d22a693815123c3793d6b7c3fea4ac58710d969a8408443cadc54c62",
+      "published_table": "A.3",
+      "metrics": {
+        "short_avg": {
+          "statistic": "mean",
+          "measured": 0.00970515285929044,
+          "published": 0.0042,
+          "error_reduction_pct": -131.07506807834386
+        }
+      }
+    },
+    {
+      "dataset": "Sand-3D",
+      "protocol": "300 autoregressive",
+      "trajectories": 100,
+      "exe": "Paper.exe",
+      "exe_sha256": "d58db6e3b202d03dce2e8284f33a9df0adbcbe815db0d393535294a85edd773e",
+      "test_sha256": "8aeffcb30685ca94c356ea347fafde965766247e08e2c80990b551a8df1a078f",
+      "published_table": "A.4",
+      "metrics": {
+        "roll_avg": {
+          "statistic": "mean",
+          "measured": 0.13284183274954559,
+          "published": 0.0989,
+          "error_reduction_pct": -34.31934555060221,
+          "goal_30pct_lower_rollout_rmse": {
+            "threshold_from_printed_mean": 0.06923,
+            "status": "missed"
+          }
+        },
+        "final": {
+          "statistic": "mean",
+          "measured": 0.16536138631403446,
+          "published": 0.1113,
+          "error_reduction_pct": -48.572674136598806
+        },
+        "ke_peak_ratio": {
+          "statistic": "median",
+          "measured": 1.0010410204135352,
+          "published": 0.992,
+          "ideal": 1.0
+        }
+      }
+    }
+  ]
+}

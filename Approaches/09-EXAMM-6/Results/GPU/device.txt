@@ -1,0 +1,4 @@
+NVIDIA GeForce RTX 5070 Ti
+vendor=4318
+device=11269
+dedicated_bytes=16771973120

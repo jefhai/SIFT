@@ -1,0 +1,299 @@
+{
+  "source": "https://arxiv.org/html/2609.02991v2#A1",
+  "article_sha256": "6a3e4bd72575699ddcd2824b44830f183b2920f06e15e03d3ff9a847164104b1",
+  "note": "20,000 paired bootstrap resamples of whole test scenes. Conditional on frozen models. Printed rows have a half-unit rounding margin in win counts. Reduction uses the mean of rounded rows, which may differ from the printed mean.",
+  "seed_by_dim": {
+    "2": 83249,
+    "3": 83250
+  },
+  "results": {
+    "Paper-2": {
+      "roll_avg": {
+        "scenes": 30,
+        "against_TRACE": {
+          "reduction_pct": -60.47713037914051,
+          "interval95_pct": [
+            -79.12557502578578,
+            -44.90104600351156
+          ],
+          "improved": 2,
+          "improved_at_least_30pct": 0,
+          "rounding_ties": 0
+        },
+        "against_control": {
+          "reduction_pct": 1.1902726739992264,
+          "interval95_pct": [
+            0.15360505183034584,
+            2.3729667868114723
+          ],
+          "improved": 20,
+          "improved_at_least_30pct": 0,
+          "rounding_ties": 0
+        }
+      },
+      "final": {
+        "scenes": 30,
+        "against_TRACE": {
+          "reduction_pct": -47.97069571044999,
+          "interval95_pct": [
+            -67.75347848279137,
+            -31.162262447572047
+          ],
+          "improved": 4,
+          "improved_at_least_30pct": 0,
+          "rounding_ties": 0
+        },
+        "against_control": {
+          "reduction_pct": 1.670011282213535,
+          "interval95_pct": [
+            -0.13853200717862446,
+            3.4515493692760786
+          ],
+          "improved": 17,
+          "improved_at_least_30pct": 0,
+          "rounding_ties": 0
+        }
+      },
+      "deposit": {
+        "scenes": 30,
+        "against_TRACE": {
+          "reduction_pct": -378.3963377739961,
+          "interval95_pct": [
+            -617.642375998498,
+            -226.14940264207303
+          ],
+          "improved": 3,
+          "improved_at_least_30pct": 2,
+          "rounding_ties": 0
+        },
+        "against_control": {
+          "reduction_pct": -17.089065712956163,
+          "interval95_pct": [
+            -42.45377621093043,
+            2.2857035886428543
+          ],
+          "improved": 9,
+          "improved_at_least_30pct": 5,
+          "rounding_ties": 0
+        }
+      }
+    },
+    "Paper-2-short": {
+      "short_avg": {
+        "scenes": 30,
+        "against_TRACE": {
+          "reduction_pct": -131.07506807834386,
+          "interval95_pct": [
+            -142.6456057560033,
+            -119.49348333896111
+          ],
+          "improved": 0,
+          "improved_at_least_30pct": 0,
+          "rounding_ties": 0
+        },
+        "against_control": {
+          "reduction_pct": 0.08557329023641813,
+          "interval95_pct": [
+            0.03343711385669301,
+            0.15028937179141602
+          ],
+          "improved": 24,
+          "improved_at_least_30pct": 0,
+          "rounding_ties": 0
+        }
+      }
+    },
+    "Continuum-2": {
+      "roll_avg": {
+        "scenes": 30,
+        "against_TRACE": {
+          "reduction_pct": 60.54193894946541,
+          "interval95_pct": [
+            53.18384072757941,
+            68.5976155645936
+          ],
+          "improved": 30,
+          "improved_at_least_30pct": 29,
+          "rounding_ties": 0
+        },
+        "against_control": {
+          "reduction_pct": 2.396433572007184,
+          "interval95_pct": [
+            1.4626005357535754,
+            3.4838544235742845
+          ],
+          "improved": 22,
+          "improved_at_least_30pct": 0,
+          "rounding_ties": 0
+        }
+      },
+      "final": {
+        "scenes": 30,
+        "against_TRACE": {
+          "reduction_pct": 61.78795271097688,
+          "interval95_pct": [
+            54.80346502062401,
+            69.05264035668834
+          ],
+          "improved": 30,
+          "improved_at_least_30pct": 30,
+          "rounding_ties": 0
+        },
+        "against_control": {
+          "reduction_pct": 1.6913722969816969,
+          "interval95_pct": [
+            0.277619539315761,
+            3.125519742811296
+          ],
+          "improved": 18,
+          "improved_at_least_30pct": 0,
+          "rounding_ties": 0
+        }
+      },
+      "deposit": {
+        "scenes": 30,
+        "against_TRACE": {
+          "reduction_pct": 61.29841102323093,
+          "interval95_pct": [
+            44.21795201799958,
+            75.83049825137462
+          ],
+          "improved": 28,
+          "improved_at_least_30pct": 25,
+          "rounding_ties": 0
+        },
+        "against_control": {
+          "reduction_pct": 1.325753106457761,
+          "interval95_pct": [
+            -4.5994444492581374,
+            8.156520604721115
+          ],
+          "improved": 15,
+          "improved_at_least_30pct": 4,
+          "rounding_ties": 0
+        }
+      }
+    },
+    "Continuum-2-short": {
+      "short_avg": {
+        "scenes": 30,
+        "against_TRACE": {
+          "reduction_pct": 50.760326095088004,
+          "interval95_pct": [
+            44.680504915450655,
+            56.62711469231299
+          ],
+          "improved": 30,
+          "improved_at_least_30pct": 27,
+          "rounding_ties": 0
+        },
+        "against_control": {
+          "reduction_pct": -0.2641077796573077,
+          "interval95_pct": [
+            -0.43298479523299127,
+            -0.10946648749485104
+          ],
+          "improved": 7,
+          "improved_at_least_30pct": 0,
+          "rounding_ties": 0
+        }
+      }
+    },
+    "Paper-3": {
+      "roll_avg": {
+        "scenes": 100,
+        "against_TRACE": {
+          "reduction_pct": -34.3111972474325,
+          "interval95_pct": [
+            -43.69414335460308,
+            -26.0810051892463
+          ],
+          "improved": 15,
+          "improved_at_least_30pct": 1,
+          "rounding_ties": 0
+        },
+        "against_control": {
+          "reduction_pct": 0.21582712856251796,
+          "interval95_pct": [
+            0.13589245043792442,
+            0.29528075749235316
+          ],
+          "improved": 72,
+          "improved_at_least_30pct": 0,
+          "rounding_ties": 0
+        }
+      },
+      "final": {
+        "scenes": 100,
+        "against_TRACE": {
+          "reduction_pct": -48.53397256243608,
+          "interval95_pct": [
+            -60.26246715325485,
+            -38.26662228841697
+          ],
+          "improved": 11,
+          "improved_at_least_30pct": 1,
+          "rounding_ties": 0
+        },
+        "against_control": {
+          "reduction_pct": 0.16763573465335968,
+          "interval95_pct": [
+            0.034902664967313424,
+            0.3015293908522105
+          ],
+          "improved": 61,
+          "improved_at_least_30pct": 0,
+          "rounding_ties": 0
+        }
+      }
+    },
+    "Continuum-3": {
+      "roll_avg": {
+        "scenes": 100,
+        "against_TRACE": {
+          "reduction_pct": 75.95045680259553,
+          "interval95_pct": [
+            73.388318560759,
+            78.52758341171803
+          ],
+          "improved": 100,
+          "improved_at_least_30pct": 100,
+          "rounding_ties": 0
+        },
+        "against_control": {
+          "reduction_pct": 1.8348847394660028,
+          "interval95_pct": [
+            1.3852870479596888,
+            2.285939854772755
+          ],
+          "improved": 76,
+          "improved_at_least_30pct": 0,
+          "rounding_ties": 0
+        }
+      },
+      "final": {
+        "scenes": 100,
+        "against_TRACE": {
+          "reduction_pct": 73.40236498698009,
+          "interval95_pct": [
+            70.55778830825099,
+            76.18815503860368
+          ],
+          "improved": 100,
+          "improved_at_least_30pct": 99,
+          "rounding_ties": 0
+        },
+        "against_control": {
+          "reduction_pct": 1.4596173029317483,
+          "interval95_pct": [
+            0.897280710190149,
+            2.003569516838756
+          ],
+          "improved": 65,
+          "improved_at_least_30pct": 0,
+          "rounding_ties": 0
+        }
+      }
+    }
+  }
+}

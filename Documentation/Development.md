@@ -1,6 +1,6 @@
 # Developing Sift
 
-The packaged player needs no editor or compiler. Development used Unity 6000.5.6f1, the built-in render pipeline, Mono x64 and LLVM-MinGW clang++ 23 with the MinGW-w64 Windows headers. Unity presents the tray, UI and camera. Each of the eight C++ DLLs owns its litter algorithm. The Unity host passes a kinematic pose and a rendering buffer. The grain contacts, integration, boundary constraints and sleep decisions all run in the native solvers.
+The packaged player needs no editor or compiler. Development used Unity 6000.5.6f1, the built-in render pipeline, Mono x64 and LLVM-MinGW clang++ 23 with the MinGW-w64 Windows headers. Unity presents the tray, UI and camera. Each of the nine C++ DLLs owns its litter algorithm. The Unity host passes a kinematic pose and a rendering buffer. The grain contacts, integration, boundary constraints and sleep decisions all run in the native solvers.
 
 ## Build
 
@@ -13,6 +13,8 @@ clang++.exe -std=c++17 -O3 -static Approaches/01-Talus/tests/test.cpp -o Temp/Ta
 ```
 
 Use -Repack to regenerate the initial 29,606,368-byte particle file. Without it, the tool reuses the existing bed. The native build writes the scene payloads to Assets/StreamingAssets/Approaches. Close any running editor Play session or player that has loaded the files you plan to replace. A loaded Windows module can remain locked until its host process exits.
+
+Use `./Tools/Build-EXAMM6.ps1 -Compiler clang++.exe -Check` for the ninth scene. The [Sand comparison](../Approaches/09-EXAMM-6/Paper/README.md) uses separate research executables. It leaves the packaged player and the archived TRACE solver intact.
 
 Run `./Tools/Build-EXAMM5.ps1 -Compiler clang++.exe -Check` for EXAMM - 5 alone. This uses D3D11 WARP on the CPU for the small tests. [Full-size offline checks](../Approaches/08-EXAMM-5/README.md) and [dedicated GPU runs](../Approaches/08-EXAMM-5/Check/README.md) are separate. The native solver and frozen contact model are in the 08 folder.
 
@@ -36,7 +38,7 @@ To build only the two graph solvers use `./Tools/Build-Graph.ps1 -Compiler clang
 
 To build only EXAMM - 2, use `./Tools/Build-EXAMM2.ps1 -Compiler clang++.exe -Check`. Its tests check the frozen network on D3D11 and run both older EXAMM DLLs in one process. Run `./Approaches/04-EXAMM-2/Smoke.ps1 -Stroke -AlsoLegacy` for the scripted lift and hold. Rebuild the Unity player after changing any DLL or compute shader.
 
-The following mode captures the 3D camera directly, drives the basket, reads back positions and checks the grain mass. It visits all eight scenes via the main menu, resets each and reloads the six recurrent scenes. It checks controller activity, substeps or extra passes, retained contacts where available, sample loss and fresh state on reload. It exits automatically after a successful cycle. The in-game HUD is separate from these camera captures. The test runs eight nominal solver steps per frame.
+The following mode captures the 3D camera directly, drives the basket, reads back positions and checks the grain mass. It visits all nine scenes via the main menu, resets each and reloads the seven recurrent scenes. It checks controller activity, substeps or extra passes, retained contacts where available, sample loss and fresh state on reload. It exits automatically after a successful cycle. The in-game HUD is separate from these camera captures. The test runs eight nominal solver steps per frame.
 
 ```powershell
 $project = (Get-Location).Path

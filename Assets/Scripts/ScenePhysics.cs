@@ -19,7 +19,7 @@ public struct Pose {
 public sealed class ScenePhysics : IDisposable {
     // The graph controllers subdivide physical steps. The adaptive controllers
     // schedule extra position projections using the same telemetry layout.
-    public static bool UsesSubsteps(string name)=>name=="TRACE" || name=="EXAMM3" || name=="EXAMM5";
+    public static bool UsesSubsteps(string name)=>name=="TRACE" || name=="EXAMM3" || name=="EXAMM5" || name=="EXAMM6";
     public static bool HasContacts(string name)=>name=="EXAMM2" || name=="EXAMM4" || UsesSubsteps(name);
     public static bool HasForecast(string name)=>name=="EXAMM" || HasContacts(name);
     [StructLayout(LayoutKind.Sequential)]
@@ -111,6 +111,7 @@ public sealed class ScenePhysics : IDisposable {
                 "EXAMM3"=>"06-EXAMM-3",
                 "EXAMM4"=>"07-EXAMM-4",
                 "EXAMM5"=>"08-EXAMM-5",
+                "EXAMM6"=>"09-EXAMM-6",
                 _=>throw new InvalidOperationException("Unknown approach "+name)
             };
             string dir=Path.Combine(root,folder);
@@ -126,7 +127,7 @@ public sealed class ScenePhysics : IDisposable {
                 if(HasForecast(name))status=Bind<GetStatus>("Status");
                 if(HasContacts(name))contacts=Bind<GetContacts>("Contacts");
                 if(UsesSubsteps(name))setSubsteps=Bind<SetSubsteps>("Substeps");
-                if(name=="EXAMM5")setLearned=Bind<SetSubsteps>("Learned");
+                if(name=="EXAMM5" || name=="EXAMM6")setLearned=Bind<SetSubsteps>("Learned");
                 Count=FullCount;
                 grains=new ComputeBuffer(Count,16);
                 queue=Bind<Enqueue>("Queue");

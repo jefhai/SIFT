@@ -1,10 +1,12 @@
 # Sift
 
-Open **Play/Sift.exe** on Windows. Choose **8** for [**EXAMM - 5**](Approaches/08-EXAMM-5/README.md), **7** for [**EXAMM - 4**](Approaches/07-EXAMM-4/README.md), **5** for **TRACE**, **6** for **EXAMM - 3**, or **Enter / 4** for **EXAMM - 2**. Press **Esc** to compare another scene in the same player. Every entry starts a fresh bed and clears model history. The slat preference carries over.
+Open **Play/Sift.exe** on Windows. Choose **9** for [**EXAMM - 6**](Approaches/09-EXAMM-6/README.md), **8** for [**EXAMM - 5**](Approaches/08-EXAMM-5/README.md), **7** for [**EXAMM - 4**](Approaches/07-EXAMM-4/README.md), **5** for **TRACE**, **6** for **EXAMM - 3**, or **Enter / 4** for **EXAMM - 2**. Press **Esc** to compare another scene in the same player. Every entry starts a fresh bed and clears model history. The slat preference carries over.
+
+[EXAMM - 6 on the TRACE paper tests](Approaches/09-EXAMM-6/Results/Sand/Report.html) · [Full-bed GPU trials](Approaches/09-EXAMM-6/Results/GPU/Report.html)
 
 [Explore EXAMM - 5 vs compact TRACE](Approaches/08-EXAMM-5/Results/GPU/Report.html) · [Research findings and limits](Approaches/08-EXAMM-5/Results/README.md)
 
-EXAMM - 5 and the two experimental graph scenes start with **Scoop substeps** on **Auto**. Press **Tab** and switch that setting to **Off** to try a single physics step instead. EXAMM - 5 also has a **Learned impulses** switch for an analytical control. Use R after switching to start with the same bed. The [original interactive comparison](Approaches/05-TRACE/Benchmark/results/Report.html) shows the same three scoop strokes for both settings and the archived solver.
+EXAMM - 6, EXAMM - 5 and the two experimental graph scenes start with **Scoop substeps** on **Auto**. Press **Tab** and switch that setting to **Off** to try a single physics step instead. EXAMM - 5 and EXAMM - 6 also have a **Learned impulses** switch for an analytical control. Use R after switching to start with the same bed. The [original interactive comparison](Approaches/05-TRACE/Benchmark/results/Report.html) shows the same three scoop strokes for both settings and the archived solver.
 
 See the [scoop and gravity regression](Research/ScoopWalls/Regression.md) for the current physics results. Grain and all EXAMM scenes use the revised rail and support constraints. EXAMM - 3 also uses analytic gravity. The archived comparison predates these updates. TRACE remains unchanged.
 
@@ -31,11 +33,13 @@ See the [scoop and gravity regression](Research/ScoopWalls/Regression.md) for th
 | Esc | Close Settings, return to scenes, or quit from the main menu |
 | 1 / 2 / 3 / 4 | Choose Talus / Grain / EXAMM / EXAMM - 2 from the menu |
 | 5 / 6 / 7 / 8 | Choose TRACE / EXAMM - 3 / EXAMM - 4 / EXAMM - 5 from the menu |
+| 9 | Choose EXAMM - 6 from the menu |
 
 ## Scene archive
 
 | Scene | Native code and research | What runs |
 |---|---|---|
+| **09 · EXAMM - 6** | [Surface learning and Sand tests](Approaches/09-EXAMM-6/README.md) | EXAMM6.dll shares an evolved network across moving tool contacts. Separate Sand research programs test the same weights on the paper datasets. |
 | **08 · EXAMM - 5** | [Impulse training, checks and results](Approaches/08-EXAMM-5/README.md) | EXAMM5.dll uses a recurrent impulse correction, rolling and shear history and adaptive half or quarter steps around the scoop. |
 | **07 · EXAMM - 4** | [Training data, evolution and full-bed results](Approaches/07-EXAMM-4/README.md) | EXAMM4.dll pairs a shared recurrent contact model with analytical gravity, rotating grains, a friction limit, rolling resistance and scoop boundaries. |
 | **06 · EXAMM - 3** | [Graph and evolved cell](Approaches/06-EXAMM-3/README.md) | EXAMM3.dll combines attention over neighbouring contacts with the evolved recurrent core of genome 947. |

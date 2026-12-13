@@ -1,0 +1,89 @@
+{
+  "source": "https://arxiv.org/html/2609.02991v2",
+  "scope": "Rounded published TRACE values. Negative reduction means larger error. The 30 percent target applies to mean rollout RMSE in each dimension. Timing is excluded.",
+  "comparisons": [
+    {
+      "dataset": "Sand",
+      "protocol": "300 autoregressive",
+      "trajectories": 30,
+      "exe": "SandGPU.exe",
+      "exe_sha256": "e6b85d8d22f687c454eeb36b248989caa755abd19de4f7f1cd67ef4b5d82c6ab",
+      "test_sha256": "592d2c74d22a693815123c3793d6b7c3fea4ac58710d969a8408443cadc54c62",
+      "published_table": "A.3",
+      "metrics": {
+        "roll_avg": {
+          "statistic": "mean",
+          "measured": 0.03679963001826157,
+          "published": 0.0933,
+          "error_reduction_pct": 60.5577384584549,
+          "goal_30pct_lower_rollout_rmse": {
+            "threshold_from_printed_mean": 0.06531,
+            "status": "met"
+          }
+        },
+        "final": {
+          "statistic": "mean",
+          "measured": 0.04491266819338004,
+          "published": 0.1175,
+          "error_reduction_pct": 61.77645260137869
+        },
+        "deposit": {
+          "statistic": "mean",
+          "measured": 0.030397761551042398,
+          "published": 0.0785,
+          "error_reduction_pct": 61.27673687765301
+        }
+      }
+    },
+    {
+      "dataset": "Sand",
+      "protocol": "15 x 20 reset",
+      "trajectories": 30,
+      "exe": "SandGPU.exe",
+      "exe_sha256": "e6b85d8d22f687c454eeb36b248989caa755abd19de4f7f1cd67ef4b5d82c6ab",
+      "test_sha256": "592d2c74d22a693815123c3793d6b7c3fea4ac58710d969a8408443cadc54c62",
+      "published_table": "A.3",
+      "metrics": {
+        "short_avg": {
+          "statistic": "mean",
+          "measured": 0.002068065386265516,
+          "published": 0.0042,
+          "error_reduction_pct": 50.760347946059134
+        }
+      }
+    },
+    {
+      "dataset": "Sand-3D",
+      "protocol": "300 autoregressive",
+      "trajectories": 100,
+      "exe": "SandGPU.exe",
+      "exe_sha256": "e6b85d8d22f687c454eeb36b248989caa755abd19de4f7f1cd67ef4b5d82c6ab",
+      "test_sha256": "8aeffcb30685ca94c356ea347fafde965766247e08e2c80990b551a8df1a078f",
+      "published_table": "A.4",
+      "metrics": {
+        "roll_avg": {
+          "statistic": "mean",
+          "measured": 0.02378637360408902,
+          "published": 0.0989,
+          "error_reduction_pct": 75.94906612326692,
+          "goal_30pct_lower_rollout_rmse": {
+            "threshold_from_printed_mean": 0.06923,
+            "status": "met"
+          }
+        },
+        "final": {
+          "statistic": "mean",
+          "measured": 0.029610819281078875,
+          "published": 0.1113,
+          "error_reduction_pct": 73.39549031349607
+        },
+        "ke_peak_ratio": {
+          "statistic": "median",
+          "measured": 1.000003805313522,
+          "published": 0.992,
+          "ideal": 1.0
+        }
+      }
+    }
+  ]
+}

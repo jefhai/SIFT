@@ -1,0 +1,33 @@
+{
+  "arm": "Aware",
+  "seed": 8597,
+  "budget": 96,
+  "iterations": 8,
+  "measured_gpu": true,
+  "winner": {
+    "order": 83.0,
+    "id": 83.0,
+    "mse": 0.734938093229,
+    "normal": 0.0336513904447,
+    "shear": 0.00609511050349,
+    "energy": 0.00416525933945,
+    "drift": 0.530286470556,
+    "penetration": 0.348681040771,
+    "rest": 0.0332231056898,
+    "state_words": 2.0,
+    "parameters": 63.0,
+    "transcendentals": 20.0,
+    "gpu_us": 5.071,
+    "copy_GBs": 881.063753807,
+    "traffic_us": 10.1160625,
+    "loss": 0.134398105519,
+    "selection": 0.134398105519,
+    "accepted": 1.0,
+    "best_id": 83.0
+  },
+  "sha256": "5308369fa43274945d20f658b08ffda3bf651ff7983bd87420d7fccb257642a0",
+  "shader": "d53b9e64a27d3912ee2c0b356bdf20c64d27953979a1a59fb57601ebf0a46bca",
+  "train": "ae8d7ca3cccb48095ca83a0badc9348223051773d500a171044e4f3ce6fbd836",
+  "validation": "22e5b46bbd48a62e4fc4f0d95a66eea9b891048861e690285914342cf80abb21",
+  "data_manifest": "c97b58fbaad2fca3378ca63af06928ea6b8339ed2b55d0cfe1c0f1b1598c247b"
+}

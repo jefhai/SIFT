@@ -1,0 +1,18 @@
+{
+  "source": "https://arxiv.org/html/2609.02991v2",
+  "version": "2609.02991v2",
+  "Sand": {
+    "appendix": "A.3",
+    "mean": {"short_avg": 0.0042, "roll_avg": 0.0933, "final": 0.1175, "deposit": 0.0785},
+    "median": {"short_avg": 0.0041, "roll_avg": 0.0783, "final": 0.1030, "deposit": 0.0706},
+    "table_4_multiseed_mean": {"roll_avg": 0.110, "final": 0.135, "deposit": 0.094},
+    "table_5_rtx4090_ms_per_frame": 12.01
+  },
+  "Sand-3D": {
+    "appendix": "A.4",
+    "mean": {"roll_avg": 0.0989, "final": 0.1113, "ke_peak_ratio": 0.992},
+    "median": {"roll_avg": 0.0875, "final": 0.0965, "ke_peak_ratio": 0.992},
+    "table_4_multiseed_mean": {"roll_avg": 0.097, "final": 0.109, "deposit": 0.154},
+    "table_5_rtx4090_ms_per_frame": 107.63
+  }
+}
