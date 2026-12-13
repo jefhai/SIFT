@@ -5,7 +5,7 @@ using UnityEngine;
 public partial class Studio {
     // Fit the complete selector in a smaller window without shrinking the
     // scene shortcuts to accommodate the wider in-game telemetry strip.
-    float Scale=>menu ? Mathf.Min(Screen.height/860f,Screen.width/970f)
+    float Scale=>menu ? Mathf.Min(Screen.height/918f,Screen.width/970f)
                       : Mathf.Min(Screen.height/900f,Screen.width/1160f);
     float Width=>Screen.width/Scale;
     float Height=>Screen.height/Scale;
@@ -69,6 +69,7 @@ public partial class Studio {
         "EXAMM2"=>"EXAMM - 2",
         "EXAMM3"=>"EXAMM - 3",
         "EXAMM4"=>"EXAMM - 4",
+        "EXAMM5"=>"EXAMM - 5",
         _=>name
     };
     void Entry(float x,float y,int key,string name,string caption){
@@ -87,7 +88,8 @@ public partial class Studio {
         if(Press(r))Switch(name);
     }
     void MainMenu(){
-        float x=CardX,y=(Height-788)*.5f;
+        float footer=176+75*menuScenes.Length+5;
+        float x=CardX,y=(Height-footer-82)*.5f;
         Logo(x+2,y,1);
         Say(x+51,y-1,300,30,"G R A N U L A R   P H Y S I C S",15,Muted,bold);
         Say(x-5,y+19,360,117,"Sift",92,Ink,heavy);
@@ -96,9 +98,9 @@ public partial class Studio {
             var item=menuScenes[i];
             Entry(x,y+176+i*75,item.key,item.name,item.caption);
         }
-        Say(x+2,y+706,CardWidth,26,"Dry bentonite    /    8.36 kg    /    50 mm fill",16,Muted);
-        if(Button(x,y+746,92,42,"Quit"))Application.Quit();
-        Say(x+104,y+746,CardWidth-104,42,"GPU scenes   ·   1,850,398 grains",15,Muted,mono,TextAnchor.MiddleRight);
+        Say(x+2,y+footer,CardWidth,26,"Dry bentonite    /    8.36 kg    /    50 mm fill",16,Muted);
+        if(Button(x,y+footer+40,92,42,"Quit"))Application.Quit();
+        Say(x+104,y+footer+40,CardWidth-104,42,"GPU scenes   ·   1,850,398 grains",15,Muted,mono,TextAnchor.MiddleRight);
     }
     bool OverUI(){
         var m=new Vector2(Input.mousePosition.x,Screen.height-Input.mousePosition.y)/Scale;
@@ -111,7 +113,7 @@ public partial class Studio {
         float countX=contactStats?309:mode=="EXAMM"?285:263;
         Box(154,27,titleWidth,49,Paper,12);
         Box(174,47,10,10,(paused||settings)?Orange:Hex(0x388C76),5);
-        Say(196,26,countX-196,49,SceneLabel(mode),19,Ink,bold);
+        Say(196,26,countX-196,49,mode=="EXAMM5" && !learned?"E5 · Control":SceneLabel(mode),19,Ink,bold);
         Say(countX,27,155,49,scene!=null && scene.Full?"1,850,398 grains":"Hybrid bed",16,Muted,mono);
         if(neural && scene!=null){
             var t=scene.ReadStatus();
@@ -158,7 +160,7 @@ public partial class Studio {
     }
     void Options(){
         Box(0,0,Width,Height,new Color(.015f,.052f,.054f,.32f));
-        float h=substeps?792:710;
+        float h=mode=="EXAMM5"?874:substeps?792:710;
         float w=442,x=Width-w-30,y=(Height-h)/2;
         Box(x,y,w,h,Paper,22);
         x+=30;
@@ -184,8 +186,18 @@ public partial class Studio {
         Box(x,y+310,382,1,Warm);
         if(substeps){
             Say(x,y+325,262,29,"Scoop substeps",19,Ink,bold);
-            Say(x,y+352,262,28,"Half steps near a moving scoop",16,Muted);
+            Say(x,y+352,262,28,mode=="EXAMM5"?"Half or quarter steps near scoop":"Half steps near a moving scoop",16,Muted);
             if(Button(x+271,y+332,111,42,shortSteps?"Auto":"Off",shortSteps))SetShortSteps(!shortSteps);
+            y+=82;
+            Box(x,y+310,382,1,Warm);
+        }
+        if(mode=="EXAMM5"){
+            Say(x,y+325,262,29,"Learned impulses",19,Ink,bold);
+            Say(x,y+352,262,28,learned?"EXAMM contact corrections":"Analytical contacts only",16,Muted);
+            if(Button(x+271,y+332,111,42,learned?"On":"Off",learned)){
+                learned=!learned;
+                scene?.UseLearned(learned);
+            }
             y+=82;
             Box(x,y+310,382,1,Warm);
         }

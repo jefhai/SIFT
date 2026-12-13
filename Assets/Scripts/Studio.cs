@@ -12,7 +12,7 @@ public partial class Studio : MonoBehaviour {
     bool neural=>ScenePhysics.HasForecast(mode);
     bool contactStats=>ScenePhysics.HasContacts(mode);
     bool substeps=>ScenePhysics.UsesSubsteps(mode);
-    bool shortSteps=true;
+    bool shortSteps=true,learned=true;
     const string defaultScene="EXAMM2";
     // Keep the card, number badge and keyboard shortcut together.
     static readonly (int key,string name,string caption)[] menuScenes={
@@ -20,6 +20,7 @@ public partial class Studio : MonoBehaviour {
         (5,"TRACE","Attention and a trained GRU"),
         (6,"EXAMM3","Attention and an evolved cell"),
         (7,"EXAMM4","Evolved grain contacts · rotation"),
+        (8,"EXAMM5","Learned impulses · scoop substeps"),
         (3,"EXAMM","Scoop forecast and local passes"),
         (2,"Grain","GPU particle contacts"),
         (1,"Talus","Heightfield and loose grains on CPU")
@@ -42,8 +43,8 @@ public partial class Studio : MonoBehaviour {
     // Full stroke, slat changes and reset for each solver, then short reloads.
     // Every solver switch goes through Lab in the same player process.
     static readonly string[] checkOrder={
-        "EXAMM","Grain","Talus","EXAMM2","TRACE","EXAMM3","EXAMM4",
-        "EXAMM","EXAMM2","TRACE","EXAMM3","EXAMM4"
+        "EXAMM","Grain","Talus","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5",
+        "EXAMM","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5"
     };
     static int phase;
     static string checkDir;
@@ -113,7 +114,7 @@ public partial class Studio : MonoBehaviour {
         pose=goal=Pose.Default(slats);
         if(menu){pose.x=-.049f;pose.y=.063f;pose.z=-.019f;pose.yaw=-2.30f;pose.pitch=.137f;}
         scene?.Dispose();scene=null;
-        try{scene=new ScenePhysics(mode,pose);scene.UseShortSteps(shortSteps);failure=null;}
+        try{scene=new ScenePhysics(mode,pose);scene.UseShortSteps(shortSteps);scene.UseLearned(learned);failure=null;}
         catch(Exception e){Debug.LogException(e); failure=e.Message;}
     }
     void CameraHome(){azimuth=menu?-27:36;elevation=menu?38:48;range=menu?1.02f:1.035f;gyro?.Recenter();}
@@ -341,6 +342,7 @@ public partial class Studio : MonoBehaviour {
             if(!menu && frameNo==185){ToggleSettings();SetSlats(21);}
             if(!menu && frameNo==196){
                 if(substeps)SetShortSteps(false);
+                if(mode=="EXAMM5"){learned=false;scene.UseLearned(false);}
                 ToggleSettings();SetSlats(7);
             }
             if(!menu && frameNo==202){

@@ -1,5 +1,12 @@
 # Sift research and development
 
+## 08 · EXAMM - 5
+
+- [x] [Train a step-level contact resolver](Approaches/08-EXAMM-5/Evolution/README.md) on 132 numbered 3D fixtures. Compare full, half and quarter intervals, fixed GRUs, analytical impulses and three paired EXAMM seeds with and without a teacher.
+- [x] Build the eighth scene, test rotating contacts and static load transmission and run a short [full-size software comparison](Approaches/08-EXAMM-5/README.md).
+- [ ] Run the [hardware study](Approaches/08-EXAMM-5/Check/README.md) on an idle GPU and verify all scenes in the player. Report the per-path time and geometry criteria separately. Measure physical memory traffic using vendor counters.
+- [ ] Prioritize work and energy accounting, newly forming contacts and sustained pressure in real scoop trajectories. Add a fresh blind bed, matched controls and a direct comparison with measured litter. The 30% TRACE objective remains open.
+
 ## 07 · EXAMM - 4
 
 - [x] Index small double-precision training simulations by case, material, seed and split. Train a recurrent teacher, distil through two decreasing EXAMM size budgets and measure each candidate on the GPU. [Experiment and limits](Approaches/07-EXAMM-4/README.md).

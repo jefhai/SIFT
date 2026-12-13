@@ -1,0 +1,94 @@
+{
+  "Teacher": {
+    "seed": 5039,
+    "width": 32,
+    "layers": 2,
+    "epochs": 32,
+    "lr": 0.006,
+    "selected_epoch": 28,
+    "validation": 0.7256079316139221,
+    "parameters": 10722,
+    "sha256": "f75fd0277fddf52f5fcbb68cb329260cd3df33d108da1f98a5ce78632cbdb9d6",
+    "valid": {
+      "rows": 1028,
+      "episodes": 307,
+      "normal_nNs": 568.3175057181162,
+      "shear_nNs": 94.61732127306051,
+      "vector_nNs": 586.701658614658,
+      "pair_energy_nJ": 424.44485306086125,
+      "normal_path_um": 3261.8683239189227,
+      "excess_depth_um": 3252.5264247672126,
+      "active": 854,
+      "missed": 164
+    }
+  },
+  "GRU-5021": {
+    "seed": 5021,
+    "width": 2,
+    "layers": 1,
+    "epochs": 8,
+    "lr": 0.045,
+    "selected_epoch": 8,
+    "validation": 0.8330280184745789,
+    "parameters": 96,
+    "sha256": "f59365370995db3a4bfb73743818ffc500c1b40ff58cd10423217493d3a4c06e",
+    "valid": {
+      "rows": 1028,
+      "episodes": 307,
+      "normal_nNs": 569.1457595415111,
+      "shear_nNs": 97.86544016904342,
+      "vector_nNs": 589.0240595242348,
+      "pair_energy_nJ": 424.4532584384189,
+      "normal_path_um": 3262.349163397847,
+      "excess_depth_um": 3252.500607448907,
+      "active": 854,
+      "missed": 164
+    }
+  },
+  "GRU-6451": {
+    "seed": 6451,
+    "width": 2,
+    "layers": 1,
+    "epochs": 8,
+    "lr": 0.045,
+    "selected_epoch": 7,
+    "validation": 0.7930638194084167,
+    "parameters": 96,
+    "sha256": "7ad597531f7a7b0e46c06e67c347192783c2543d607d8f2da6188ab001e6b411",
+    "valid": {
+      "rows": 1028,
+      "episodes": 307,
+      "normal_nNs": 568.1248296483657,
+      "shear_nNs": 96.22142659556651,
+      "vector_nNs": 587.2582649327977,
+      "pair_energy_nJ": 424.0592885126086,
+      "normal_path_um": 3261.616824907614,
+      "excess_depth_um": 3251.53923388692,
+      "active": 854,
+      "missed": 164
+    }
+  },
+  "GRU-8933": {
+    "seed": 8933,
+    "width": 2,
+    "layers": 1,
+    "epochs": 8,
+    "lr": 0.045,
+    "selected_epoch": 8,
+    "validation": 0.8299343585968018,
+    "parameters": 96,
+    "sha256": "f80e13b9434491aac12953bd049cb2d3f59adb3a155af07a771dd1da4d864aec",
+    "valid": {
+      "rows": 1028,
+      "episodes": 307,
+      "normal_nNs": 569.6028757606095,
+      "shear_nNs": 96.19390174078846,
+      "vector_nNs": 588.6124252770207,
+      "pair_energy_nJ": 424.53667368727116,
+      "normal_path_um": 3262.122174474085,
+      "excess_depth_um": 3252.912405901823,
+      "active": 854,
+      "missed": 164
+    }
+  }
+}

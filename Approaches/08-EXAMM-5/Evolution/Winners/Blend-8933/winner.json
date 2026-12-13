@@ -1,0 +1,31 @@
+{
+  "arm": "Blend",
+  "seed": 8933,
+  "budget": 96,
+  "iterations": 8,
+  "measured_gpu": false,
+  "winner": {
+    "order": 91.0,
+    "id": 91.0,
+    "mse": 1.08777983867,
+    "normal": 0.246332359118,
+    "shear": 0.0340460355064,
+    "energy": 0.223803401092,
+    "drift": 2.80738039984,
+    "penetration": 2.78901049769,
+    "rest": 0.277534558889,
+    "state_words": 1.0,
+    "parameters": 43.0,
+    "transcendentals": 14.0,
+    "gpu_us": null,
+    "loss": 0.937818518483,
+    "selection": 0.937818518483,
+    "accepted": 1.0,
+    "best_id": 91.0
+  },
+  "sha256": "a652f7d46ca13478cb8d757062d14ab45747e8def46df6af33ad1863230a461f",
+  "shader": "437f0065a6e3b0ca7e322f63ea8d957ff40373a088b82cbc9bbd9df3e4877839",
+  "train": "defa5bd5e348e65e4a5c2c6281bc97d12c9dab7a65ae9277bfcf9d9dd5afa7d7",
+  "validation": "feae1f68a089f8b581cc5997fcebec9ebae241e948761e5d3b1b84946669e325",
+  "data_manifest": "f76f34142b92fa77cc2abd51600b5a63eac70d5bc54b00fea8f8b2f7a19b493f"
+}

@@ -24,7 +24,7 @@ public static class Assemble
         PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
         var mat="Assets/Resources/Resin.mat";
         if(!AssetDatabase.LoadAssetAtPath<Material>(mat)) AssetDatabase.CreateAsset(new Material(Shader.Find("Standard")), mat);
-        string[] scenes = {"Lab", "Talus", "Grain", "EXAMM", "EXAMM2", "TRACE", "EXAMM3", "EXAMM4"};
+        string[] scenes = {"Lab", "Talus", "Grain", "EXAMM", "EXAMM2", "TRACE", "EXAMM3", "EXAMM4", "EXAMM5"};
         foreach(string name in scenes){
             string path="Assets/Scenes/"+name+".unity";
             var scene=System.IO.File.Exists(path) ? EditorSceneManager.OpenScene(path) : EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);

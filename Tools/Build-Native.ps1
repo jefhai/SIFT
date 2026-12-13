@@ -33,3 +33,4 @@ try {
 & "$PSScriptRoot/Build-EXAMM2.ps1" -Compiler $Compiler -Check:$Check
 & "$PSScriptRoot/Build-Graph.ps1" -Compiler $Compiler -Check:$Check
 & "$PSScriptRoot/Build-EXAMM4.ps1" -Compiler $Compiler -Check:$Check
+& "$PSScriptRoot/Build-EXAMM5.ps1" -Compiler $Compiler -Check:$Check

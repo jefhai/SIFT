@@ -1,4 +1,6 @@
-# EXAMM - 5 research proposal
+# EXAMM - 5 research plan
+
+The [implemented scene and test results](../Approaches/08-EXAMM-5/README.md) are available under approach 08. The original comparison and targets below establish the starting point. [Hardware evaluation](../Approaches/08-EXAMM-5/Check/README.md) is pending.
 
 **Beat TRACE by 30%.** We interpret this as using at most 70% of TRACE's GPU time per equal interval of simulated time on each scoop path while matching or improving physics accuracy. That corresponds to 1.43× throughput. This is a proposed definition of “better” for the project.
 

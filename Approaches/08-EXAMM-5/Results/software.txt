@@ -1,0 +1,15 @@
+Compiled four EXAMM - 5 compute kernels.
+freefall grains=96 ax=0 ay=-9.80370903 az=0
+unsupported columns min_drop_mm=0.4255101085 max_drop_mm=0.4255101085
+pair impacts=144 excess_energy=0 peak_ratio=0.5606657414 approaching=0 changed_spin=143
+rail pitch=-0.1099999994 dy_mm=0 dz_mm=0
+rail pitch=0.2099999934 dy_mm=-58.08934569 dz_mm=59.29711834
+load_weights=1 settled_of_14=14 peak_tail_fraction=2.910382907e-07 worst_rms_m_s=0.006540369382
+load_weights=2 settled_of_14=14 peak_tail_fraction=0.03195296821 worst_rms_m_s=0.0040635056
+load_weights=3 settled_of_14=14 peak_tail_fraction=0.03737286055 worst_rms_m_s=0.004865866263
+load_weights=4 settled_of_14=14 peak_tail_fraction=0.04276339599 worst_rms_m_s=0.005833471777
+patch learned=1 auto=1 extra=32 evaluated=5606 retained=4936 lost=0
+patch learned=0 auto=1 extra=32 evaluated=5758 retained=5066 lost=0
+patch learned=1 auto=0 extra=0 evaluated=3164 retained=2588 lost=0
+PASS software D3D11, no hardware timing
+Built EXAMM - 5, Blend seed 5021, genome 51, 54 parameters.

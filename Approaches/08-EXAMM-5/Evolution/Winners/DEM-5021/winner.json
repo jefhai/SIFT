@@ -1,0 +1,31 @@
+{
+  "arm": "DEM",
+  "seed": 5021,
+  "budget": 96,
+  "iterations": 8,
+  "measured_gpu": false,
+  "winner": {
+    "order": 78.0,
+    "id": 78.0,
+    "mse": 1.31728957415,
+    "normal": 0.246209664644,
+    "shear": 0.0346578512891,
+    "energy": 0.223613103236,
+    "drift": 2.80757666125,
+    "penetration": 2.79020371242,
+    "rest": 0.277566828102,
+    "state_words": 2.0,
+    "parameters": 39.0,
+    "transcendentals": 13.0,
+    "gpu_us": null,
+    "loss": 0.938439853324,
+    "selection": 0.938439853324,
+    "accepted": 1.0,
+    "best_id": 78.0
+  },
+  "sha256": "601c05429386df36764cb2dab35856a42c601899a946368b46555c7e0d83617b",
+  "shader": "bbc7561a22026fba3e19142221df42cca52529cb8bcc6fc7d8d0c7afbfb373f0",
+  "train": "2ae4a8c6a72f0d237c5921e492f5e34866c2f65a6afdf45b679afce9685b799e",
+  "validation": "feae1f68a089f8b581cc5997fcebec9ebae241e948761e5d3b1b84946669e325",
+  "data_manifest": "f76f34142b92fa77cc2abd51600b5a63eac70d5bc54b00fea8f8b2f7a19b493f"
+}
