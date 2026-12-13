@@ -10,9 +10,15 @@
 // per directed owner, and two disjoint banks of four-contact blocks.
 RWStructuredBuffer<uint4> cache : register(u7);
 static const uint Pools=SIFT_PARTITIONS,Blocks=SIFT_BLOCKS_PER_PARTITION;
+#ifdef SIFT_DENSE3D
+#include "Dense3D/Spin.hlsl"
+#endif
 [numthreads(256,1,1)]
 void Predict(uint id:SV_DispatchThreadID){
     if(id<Pools)cache[1+id]=0;
+#ifdef SIFT_TRACE
+    if(!id)cache[TRACE_BASE(count)].x+=1;
+#endif
     if(id>=count)return;
     float4 p=pos[id];
     float4 v=vel[id];
@@ -65,7 +71,19 @@ uint findState(uint2 previous,uint key){
 void Solve(uint id:SV_DispatchThreadID){
     if(id>=count)return;
     float4 s=speed[id];
+#ifdef SIFT_TRACE
+    uint sampleId=cache[1+Pools+id].z;
+    uint traceRow=sampleId?traceIndex(sampleId):0;
+    if(sampleId)cache[traceRow]=0;
+#endif
+#ifdef SIFT_DENSE3D
+    // Frozen neighbour data must not retain a stale spin across bank flips.
+    if(s.w>=Rest){writeOmega(id,0);return;}
+    float3 omega=angularVelocity(id),domega=0;
+    uint4 normalWords=0;
+#else
     if(s.w>=Rest)return;
+#endif
     float4 a=pred[id];
     float3 p=a.xyz; float r=a.w;
     float3 dp=0,dv=0;
@@ -112,15 +130,48 @@ void Solve(uint id:SV_DispatchThreadID){
                 float3 rel=v-other.xyz;
                 float vn=dot(rel,n);
                 float3 tangent=rel-vn*n;
+#ifdef SIFT_DENSE3D
+                // The two lever arms meet at a common point even at finite
+                // overlap. For solid spheres I = 0.4 m r^2. A single shear
+                // impulse changes both translation and rotation at the point.
+                float3 omegaB=angularVelocity(j);
+                float armScale=min(1.,d/rr);
+                float arm=armScale*r;
+                float gain=1.+2.5*armScale*armScale;
+                tangent-=cross(armScale*(r*omega+b.w*omegaB),n);
+#endif
                 uint address=findState(previous,j+1);
                 bool retained=address!=0;
                 float3 hidden=0;
                 float3 xi=0;
-                if(retained){
+#ifdef SIFT_RESET_MEMORY
+                // Match the same list search and writes, erase only the inputs.
+                bool reuse=false;
+#else
+                bool reuse=retained;
+#endif
+#if defined(SIFT_DENSE3D) && !defined(SIFT_PROJECT_ONLY) && !defined(SIFT_RESET_MEMORY)
+                // A near-reversal in one coarse step is ambiguous. Drop the
+                // entire state instead of arbitrarily rotating stored strain.
+                if(reuse && dot(unpackNormal(readNormal(address)),n)<=-.9999)reuse=false;
+#endif
+                if(reuse){
                     hidden=asfloat(cache[address].yzw);
                     xi=asfloat(cache[address+4].xyz);
+#if defined(SIFT_DENSE3D) && !defined(SIFT_PROJECT_ONLY)
+                    float3 oldN=unpackNormal(readNormal(address));
+                    xi=transport(xi,oldN,n,.5*DT*dot(omega+omegaB,n));
+#else
                     xi-=n*dot(n,xi);
+#endif
                 }
+#ifdef SIFT_TRACE
+                uint record=traceRow+1+4*stats.x;
+                if(sampleId && stats.x<TRACE_NEIGHBOURS){
+                    cache[record]=uint4((j+1)|(retained?0x80000000u:0)|(reuse?0x40000000u:0),asuint(hidden));
+                    cache[record+1]=reuse?uint4(readNormal(address),cache[address+4].xyz):0;
+                }
+#endif
                 // Evaluate in a canonical order on either side of the contact.
                 float mred=6702.0643*(m*mb)/(m+mb);
                 float slip=length(tangent);
@@ -133,7 +184,7 @@ void Solve(uint id:SV_DispatchThreadID){
                 features[5]=min(slip,1.);
                 features[6]=220./300.;features[7]=121./300.;
                 features[8]=.15/.25;features[9]=.065/.25;features[10]=friction;
-                float2 raw=evaluate947(features,retained,hidden);
+                float2 raw=evaluate947(features,reuse,hidden);
                 float k=205.+180.*raw.x;
                 float cn=.30*sqrt(k*mred);
                 // Backward Euler at the game step. The free predicted overlap
@@ -158,13 +209,32 @@ void Solve(uint id:SV_DispatchThreadID){
                 float requested=raw.y*.032+kt*(projected+.000002*slip);
                 float damping=slip>1e-7?clamp(-requested/slip,.5*ct,1.5*ct):ct;
                 float drag=damping+kt*DT;
+#ifdef SIFT_DENSE3D
+                // shear is a change in *surface* relative speed here.
+                float mt=mred/gain;
+                float3 trial=-DT*(kt*xi+drag*tangent)/(mt+DT*drag);
+                float limit=friction*push*gain;
+#else
                 float3 trial=-DT*(kt*xi+drag*tangent)/(mred+DT*drag);
                 float limit=friction*push;
+#endif
                 bool sliding=dot(trial,trial)>limit*limit;
                 float3 shear=limitLength(trial,limit);
                 float3 after=tangent+shear;
+#ifdef SIFT_DENSE3D
+                xi=sliding?-(mt*shear/DT+damping*after)/kt:xi+DT*after;
+                shear/=gain;
+                domega-=2.5*arm*w*cross(n,shear)/(r*r);
+#else
                 xi=sliding?-(mred*shear/DT+damping*after)/kt:xi+DT*after;
+#endif
                 if(push<=0)xi=0;
+#ifdef SIFT_TRACE
+                if(sampleId && stats.x<TRACE_NEIGHBOURS){
+                    cache[record+2]=uint4(asuint(depth),asuint(hidden));
+                    cache[record+3]=uint4(packNormal(n),asuint(xi));
+                }
+#endif
                 // First spring row of each page links to the preceding page.
                 uint lane=used&3,prior=head;
                 uint dest=head;
@@ -173,6 +243,14 @@ void Solve(uint id:SV_DispatchThreadID){
                     head=dest;
                     cache[head+lane]=uint4(j+1,asuint(hidden));
                     cache[head+4+lane]=uint4(asuint(xi),lane==0?prior:0);
+#ifdef SIFT_DENSE3D
+                    uint encoded=packNormal(n);
+                    if(lane==0)normalWords.x=encoded;
+                    if(lane==1)normalWords.y=encoded;
+                    if(lane==2)normalWords.z=encoded;
+                    if(lane==3)normalWords.w=encoded;
+                    if(lane==3)cache[normalAddress(head)]=normalWords;
+#endif
                     used++;
                 }
                 stats+=uint4(1,retained?1:0,sliding?1:0,dest?0:1);
@@ -182,7 +260,16 @@ void Solve(uint id:SV_DispatchThreadID){
             }
         }
     }
+#ifdef SIFT_DENSE3D
+    if((used&3)!=0)cache[normalAddress(head)]=normalWords;
+    omega+=domega*min(.80,2.45/max(1.,contacts));
+#endif
+#ifdef SIFT_TRACE
+    cache[header]=uint4(head,used,sampleId,0);
+    if(sampleId)cache[traceRow]=uint4(stats.xy,vel[id].w>=Rest?1:0,stats.w);
+#else
     cache[header]=uint4(head,used,0,0);
+#endif
     if(stats.x){
         InterlockedAdd(cache[0].x,stats.x);
         InterlockedAdd(cache[0].y,stats.y);
@@ -204,7 +291,15 @@ void Solve(uint id:SV_DispatchThreadID){
     }
     if(p.y<r){
         p.y=r;
+#ifdef SIFT_DENSE3D
+        float3 floorN=float3(0,1,0);
+        float3 drift=float3(v.x,0,v.z)-r*cross(omega,floorN);
+        float3 impulse=-limitLength(drift/3.5,.53*abs(v.y));
+        v+=impulse;
+        omega-=2.5*cross(floorN,impulse)/r;
+#else
         v.xz*=max(0,1-.53*abs(v.y)/max(.0001,length(v.xz)));
+#endif
         v.y=max(0,-v.y*.025);
     }
     if(settling==1) v=0;
@@ -214,7 +309,14 @@ void Solve(uint id:SV_DispatchThreadID){
         v*=contacts>0?.968:.9997;
         v=limitLength(v,contacts>0 ? .71 : 1.24);
     }
+#ifdef SIFT_DENSE3D
+    omega*=contacts>0?.968:.9997;
+    float movement=dot(v,v)+.4*r*r*dot(omega,omega);
+    float still=(p.y<.068 && movement<.0011 && (support>.45 || p.y<=r)) ? s.w+1 : 0;
+    writeOmega(id,still>=Rest?float3(0,0,0):omega);
+#else
     float still=(p.y<.068 && dot(v,v)<.0011 && (support>.45 || p.y<=r)) ? s.w+1 : 0;
+#endif
     if(still>=Rest) v=0;
     pos[id]=float4(p,r);
     vel[id]=float4(v,still);

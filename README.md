@@ -42,6 +42,8 @@ Open **Play/Sift.exe** on Windows and press **Enter** or **4** for **EXAMM - 2**
 
 [Individual contact memory study](Approaches/03-EXAMM/ContactLab/README.md) · [Interactive force and collision comparison](Approaches/03-EXAMM/ContactLab/Comparison.html)
 
+The [dense 3D study](Approaches/04-EXAMM-2/Dense3D/README.md) tests rotating grains and changing neighbours in EXAMM - 2. Open the [offline comparison](Approaches/04-EXAMM-2/Dense3D/results/Comparison.html) to inspect the 3D bed in cross-section, compare scoop paths and review contact memory. Rotation is experimental and the playable build is unchanged.
+
 The contact study compares two evolved EXAMM networks, a fixed GRU and a spring with friction. It includes GPU replay and 1,024 free-impact simulations. The force networks remain experimental. The playable EXAMM scene uses the occupancy model described below.
 
 [Machine learning todo list](TODO.md) · [EXAMM research](Research/EXAMM-pilot/README.md) · [Interactive EXAMM comparison](Research/EXAMM-pilot/v2/Comparison.html)

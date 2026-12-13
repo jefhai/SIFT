@@ -37,6 +37,10 @@ The [native DLL host](Smoke.cpp) loads both versions in one process. In the [rec
 
 The new solver reported no cache overflow in this run. Both models still had moving particles. These are single-run diagnostics on the development GPU, including CPU work and readbacks. Neighbour traversal order and wall time can vary. The extra cost is substantial. No real-litter accuracy or real-time guarantee follows from this test. Current limits include sleeping contacts losing history, approximate rotation of the shear vector, no individual angular velocities, and residual compression during deep digging.
 
+## Dense 3D follow-up
+
+The [rotating grain study](Dense3D/README.md) replays this solver with angular velocities, changing contact normals and persistent shear. Across 48 full-bed trials, the experimental solver showed more net displacement during the hold and higher GPU cost. The [offline report](Dense3D/results/Comparison.html) includes a separate memory audit and cross-sections from the actual GPU data. All experimental shader paths require a test define. The playable scene retains the original kernels.
+
 ## Reproduce from the Sift project root
 
 ```powershell

@@ -4,7 +4,9 @@
 
 - [x] Ship contact genome 947 and a bounded shear response in a separate [playable GPU solver](Approaches/04-EXAMM-2/README.md). Preserve the original EXAMM, Grain and Talus.
 - [x] Compare CPU and GPU outputs and exercise the same scoop, hold, slat changes, reset and scene reload path with both EXAMM DLLs.
-- [ ] Train at gameplay intervals and test rotating 3D contact histories, per-grain angular momentum, full-bed energy drift, and response under a measured external load. Measure cache and dispatch costs independently.
+- [x] Test rotating 3D grains with changing neighbours in the full bed. Compare persistent, projected and cleared histories. Audit contact identity, spin, GPU time and residual overlap. [Measurements](Approaches/04-EXAMM-2/Dense3D/README.md) · [Interactive comparison](Approaches/04-EXAMM-2/Dense3D/results/Comparison.html).
+- [ ] Reduce extreme compression near the back wall of the scoop. Test smaller local steps with interpolated tool motion and alternating grain and tool corrections. Repeat all three strokes. Measure severe overlap, one-second displacement, lifted mass and GPU cost on fresh packings too.
+- [ ] Train at gameplay intervals after fixing compression. Account for tool and wall torque, per-grain angular momentum, stored elastic energy, fixture work and response under a measured external load. Measure cache and dispatch costs independently.
 
 ## 03 · Machine learning with the full GPU simulation
 

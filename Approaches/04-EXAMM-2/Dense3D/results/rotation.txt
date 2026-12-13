@@ -1,0 +1,6 @@
+D3D11 hardware: NVIDIA GeForce RTX 5070 Ti
+cache owners=32 ticks=96 visits=37056 retained=29397 relocated=27379 reborn=7115 deep=18321 max_slope=3.74923213e-07 max_shear=5.16686569e-07
+turns=8594 curves=32 x 512 max_single=2.75800027e-06 max_curve=4.20629421e-05 roundtrip=1.84967865e-05 tangency=1.12657924e-07 length=9.16732111e-06
+oct16 max_normal_chord=6.23191059e-05 unit_error=1.39109081e-07 packed_spring=0.00155951275
+folds=262 max_single=0.0018006354 roundtrip=2 packed_spring=1.99995581 outside_guard=128 packed_edge=0.00656990805
+PASS transport, packing, paged search and recurrent replay

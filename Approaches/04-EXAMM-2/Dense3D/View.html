@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sift · EXAMM - 2 · Dense contacts</title>
+<style>
+:root{color-scheme:light;--ink:#142e33;--muted:#4b6466;--line:#cddad6;--blue:#176663;--soft:#e1efea}
+*{box-sizing:border-box}
+body{background:#f2f5f0;margin:0;color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1180px,95%);margin:auto}
+header{background:#102d31;color:#d9efeb}
+header>div,.row,.tabs,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header>div,.row{justify-content:space-between}
+header>div{padding:14px 0}
+header b,.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.14em;font-weight:700}
+header b{color:#9cd6c7}
+.eyebrow{color:var(--blue);margin:0 0 4px}
+h1,h2,p{margin:0}h1{letter-spacing:-.045em;font-size:clamp(27px,4vw,42px);line-height:1.15}
+h2{font-size:22px;letter-spacing:-.025em;line-height:1.3}
+p{color:var(--muted);margin-top:.55em;max-width:97ch}
+.intro{padding:24px 0 20px}
+section{background:white;border:1px solid var(--line);padding:20px 22px;margin-bottom:18px;border-radius:14px}
+section .row+.row{margin-top:15px}a{color:var(--blue)}
+button,select{background:white;border:1px solid #a9bfba;font:inherit;font-size:14px;font-weight:600;color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover,select:hover{background:var(--soft)}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
+.tabs{gap:6px}label{font-size:14px;color:var(--muted)}select{margin-left:6px}
+#plot{width:100%;display:block;background:#10262e;border-radius:9px;margin:14px 0 10px;aspect-ratio:3.85}
+#plot.wide{aspect-ratio:2.1}
+.legend{color:var(--muted);font-size:13px;gap:15px}
+.legend i{display:inline-block;margin-right:6px;width:10px;height:10px;border-radius:50%}
+#count{margin-left:auto}
+.metrics{margin-top:15px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line)}
+.metrics>div{padding:10px 6px;color:var(--muted);font-size:13px}
+.metrics b{font-size:clamp(20px,2vw,27px);color:var(--ink);display:block;letter-spacing:-.03em}
+#severe{color:#a24420}
+.scroll{overflow:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}
+th,td{text-align:right;border-bottom:1px solid #dbe3e0;padding:8px 12px}
+th{color:var(--muted);font-weight:600;font-size:13px}
+tr.selected{background:#e6f3ec}
+td:first-child,th:first-child{text-align:left}
+.bar{background:linear-gradient(90deg,#bbe1d2 var(--pct),transparent var(--pct)) no-repeat left bottom / 100% 4px}
+.note{font-size:14px}
+footer{margin:24px 0 36px;color:var(--muted)}
+@media(max-width:760px){
+section{padding:14px 12px}.metrics{grid-template-columns:1fr 1fr}
+#plot{aspect-ratio:2.6}#plot.wide{aspect-ratio:1.68}
+#count{margin-left:0}.legend{gap:5px 12px}
+button,select{font-size:13px;padding:6px 8px}th,td{padding:7px}
+}
+</style>
+<header><div><b>Sift &nbsp; / &nbsp; Physics lab</b><span>04 &nbsp;·&nbsp; EXAMM - 2 &nbsp; / &nbsp; Research build</span></div></header>
+<main>
+<div class="intro">
+<h1>Do contacts survive a scoop stroke?</h1>
+<p id="lead"></p>
+</div>
+<section>
+<div class="row"><div><div class="eyebrow">01 &nbsp; Straight stroke · Run 1</div><h2>Inside the bed</h2></div>
+<label>Contact model<select id="mode"><option value="spin">Spin + transport</option><option value="baseline">Playable EXAMM - 2</option><option value="project">Spin + projection</option><option value="reset">Spin + reset</option></select></label></div>
+<div class="row"><div class="tabs" id="times" role="group" aria-label="Snapshot">
+<button data-t="0">Initial bed</button><button data-t="74">Dig</button><button data-t="101">Lift</button><button data-t="184">Release</button><button data-t="244">After 1 s</button></div>
+<div class="tabs" role="group" aria-label="Scale"><button id="detail">Close-up</button><button id="full">Full width</button></div></div>
+<canvas id="plot" aria-label="Cross-section through the scoop stroke at x equals 66 millimetres"></canvas>
+<div class="legend"><b>Peak overlap per grain</b><span><i style="background:#7fc8c1"></i>0–9%</span><span><i style="background:#f3be62"></i>9–50%</span><span><i style="background:#fc7059"></i>Over 50%</span><span id="count"></span></div>
+<div class="metrics" aria-live="polite">
+<div>Overlapping pairs<b id="pairs"></b></div><div>95th percentile depth<b id="depth"></b></div><div>Pairs over 9%<b id="deep"></b></div><div>Pairs over 50%<b id="severe"></b></div>
+</div>
+<p id="location"></p>
+<p class="note">These statistics cover the entire 3D bed. Each disc shows where the plane cuts a sphere. Colour marks its deepest overlap with any neighbour, divided by their combined radii. The scoop is omitted. All positions follow the solver’s correction step.</p>
+<p id="explain" class="note"></p>
+</section>
+<section>
+<div class="row"><div><div class="eyebrow">02 &nbsp; All 1,850,398 grains</div><h2>Movement after release</h2></div>
+<label>Scoop path<select id="path"><option value="all">All paths</option></select></label></div>
+<div class="scroll"><table><thead><tr><th>Model</th><th>1 s RMS · mm</th><th>Last frame · µm</th><th>Rotating grains</th><th>Final KE · mJ</th><th>GPU · s</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p id="comparison"></p>
+<p class="note">RMS measures the net displacement of grain centres over one second and over its last 16.7 ms. Kinetic energy includes spin where enabled. GPU time covers a 4.067 s simulated trial without rendering. Each path starts in the same bed.</p>
+</section>
+<section>
+<div class="eyebrow">03 &nbsp; Separate GPU replay · 96 tracked grains per stroke</div>
+<h2>Which neighbour owns the memory?</h2>
+<div class="scroll"><table><thead><tr><th>Path</th><th>Contact visits</th><th>Prior IDs</th><th>Reordered</th><th>Recontacts</th><th>Longest · ms</th><th>Errors</th></tr></thead><tbody id="audit"></tbody></table></div>
+<p id="auditnote"></p>
+<p class="note">A CPU check joins each grain and neighbour by their IDs across consecutive solver steps. It compares all three recurrent values, the stored spring and the packed normal. A returning pair starts fresh. These counts cover the sampled active contacts only.</p>
+</section>
+<section>
+<div class="eyebrow">04 &nbsp; Small reference · 80 grains · 2 µs steps</div>
+<h2>Residual motion after floor shear</h2>
+<div class="scroll"><table><thead><tr><th>Contact law</th><th>End · ms</th><th>Speed · mm/s</th><th>Spin · rad/s</th><th>Floor work · µJ</th><th>Quiet trials</th></tr></thead><tbody id="ref"></tbody></table></div>
+<p class="note">Averages across three CPU packings. The rest test requires RMS speed under 1 mm/s and RMS spin under 1 rad/s over the last 10 ms. The moving floor supplies different work in each run. This reference has no sleep or global drag.</p>
+</section>
+<footer>Offline results &nbsp;·&nbsp; <a href="frames.csv">Full trials</a> &nbsp;·&nbsp; <a href="geometry.csv">Geometry</a> &nbsp;·&nbsp; <a href="dig.csv">Dig location</a> &nbsp;·&nbsp; <a href="trace.csv">Contact audit</a> &nbsp;·&nbsp; <a href="rotation.txt">Rotation tests</a> &nbsp;·&nbsp; <a href="ref300/summary.csv">CPU reference</a></footer>
+</main>
+<script>
+'use strict';
+const data=/*DATA*/null;
+const el=id=>document.getElementById(id);
+const int=x=>Math.round(x).toLocaleString('en-US');
+const avg=(a,f)=>a.reduce((s,r)=>s+f(r),0)/a.length;
+const sum=k=>data.audits.reduce((s,r)=>s+r[k],0);
+const mode=el('mode'),path=el('path'),canvas=el('plot');
+const labels={baseline:'Playable EXAMM - 2',spin:'Spin + transport',project:'Spin + projection',reset:'Spin + reset'};
+const names={straight:'Straight',tilt:'Turning',reverse:'Reverse'};
+const description={
+baseline:'The playable solver projects the old spring into the current contact plane. It has no per-grain spin.',
+spin:'Transport turns the stored spring with the contact plane and the two grains. The solver keeps recurrent state while the contact persists.',
+project:'Projection keeps recurrent state and removes the spring component outside the new contact plane. This can shorten the spring.',
+reset:'Reset clears the spring and recurrent state before every contact update. The grains can still spin.'
+};
+const totals=data.end.reduce((s,r)=>s+r.overflow,0);
+el('lead').textContent=data.end.length+' full-bed trials and '+int(sum('visits'))+' sampled contact visits. The memory check found '+int(sum('mismatches'))+' errors. At the end of the straight dig, '+int(data.geometry.find(r=>r.snapshot==='spin-74').over_50pct)+' pairs still overlapped by more than half their combined radii with rotation and transport enabled.';
+let frame=74,whole=false;
+function render(){
+    const key=frame?mode.value+'-'+frame:'Bed',g=data.geometry.find(r=>r.snapshot===key);
+    document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.t)===frame));
+    el('detail').setAttribute('aria-pressed',!whole);
+    el('full').setAttribute('aria-pressed',whole);
+    el('pairs').textContent=int(g.overlapping_pairs);
+    el('depth').textContent=g.p95_overlap_um.toFixed(1)+' µm';
+    el('deep').textContent=int(g.over_9pct);
+    el('severe').textContent=int(g.over_50pct);
+    const dig=data.digs.find(r=>r.snapshot===key);
+    el('location').textContent=dig&&dig.over_50pct?
+        (100*(dig.severe_rear_3mm+dig.severe_rear_3to10mm)/dig.over_50pct).toFixed(1)+'% of pairs over 50% had their midpoint within 10 mm of the scoop’s back wall. The severe overlaps involved '+int(dig.severe_grains)+' distinct grains across the bed.':'';
+    el('explain').textContent=description[mode.value];
+    canvas.classList.toggle('wide',whole);
+    const bytes=Uint8Array.from(atob(data.slices[key]),c=>c.charCodeAt(0)),dv=new DataView(bytes.buffer);
+    el('count').textContent='x = 66 mm · '+int(bytes.length/8)+' cut grains · '+(frame/60).toFixed(2)+' s';
+    const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.max(2,window.devicePixelRatio||1);
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    const ctx=canvas.getContext('2d');
+    ctx.scale(dpr,dpr);
+    const scale=whole?Math.min((w-24)/350,(h-36)/174):(h-36)/58;
+    const X=z=>w/2+scale*(z-(whole?0:12)),Y=y=>h-24-y*scale;
+    ctx.font='11px Segoe UI, sans-serif';
+    ctx.textAlign='center';
+    ctx.fillStyle='#b8d7d8';ctx.strokeStyle='#29505a';
+    for(let z=-150;z<=150;z+=whole?50:25){
+        if(X(z)<18||X(z)>w-40)continue;
+        ctx.beginPath();ctx.moveTo(X(z),10);ctx.lineTo(X(z),Y(0));ctx.stroke();
+        ctx.fillText(z,X(z),h-7);
+    }
+    ctx.fillText('z / mm',w-23,h-7);
+    for(let y=0;y<=(whole?160:60);y+=whole?40:20){
+        ctx.beginPath();ctx.moveTo(6,Y(y));ctx.lineTo(w-6,Y(y));ctx.stroke();
+    }
+    // Draw high-overlap grains last so they remain visible during a dig.
+    for(let band=0;band<3;++band){
+        ctx.fillStyle=['#7fc8c1','#f3be62','#fc7059'][band];
+        for(let i=0;i<bytes.length;i+=8){
+            const peak=dv.getUint16(i+6,true);
+            if((peak>5000?2:peak>900?1:0)!==band)continue;
+            const x=X(dv.getUint16(i,true)/100-175),y=Y(dv.getUint16(i+2,true)/100),r=scale*dv.getUint16(i+4,true)/1000;
+            if(x+r<0||x-r>w||y+r<0)continue;
+            ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();
+        }
+    }
+}
+const row=(cells,cls='')=>'<tr class="'+cls+'">'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+function scores(){
+    const subset=data.end.filter(r=>path.value==='all'||r.path===path.value);
+    const rows=Object.keys(labels).map(m=>{
+        const a=subset.filter(r=>r.mode===m);
+        return {m,n:a.length,hold:avg(a,r=>r.hold_rms_mm),step:1000*avg(a,r=>r.step_rms_mm),
+            rotating:avg(a,r=>r.spinning),energy:avg(a,r=>r.trans_mJ+r.rot_mJ),gpu:avg(a,r=>r.gpu)};
+    });
+    const bar=(r,k,n)=>'<span class="bar" style="display:block;--pct:'+100*r[k]/Math.max(...rows.map(a=>a[k]))+'%">'+r[k].toFixed(n)+'</span>';
+    el('scores').innerHTML=rows.map(r=>row([labels[r.m],bar(r,'hold',4),bar(r,'step',1),
+        r.m==='baseline'?'—':int(r.rotating),r.energy.toFixed(5),bar(r,'gpu',2)],r.m===mode.value?'selected':'')).join('');
+    const [base,spin]=rows;
+    const change=k=>{const v=(spin[k]/base[k]-1)*100;return Math.abs(v).toFixed(1)+'% '+(v>=0?'higher':'lower')};
+    el('comparison').textContent='Across '+base.n+' trials per model, spin with transport had '+change('step')+' last-frame movement, '+change('hold')+' one-second displacement and '+change('gpu')+' GPU time than the playable model.';
+}
+for(const p of data.paths)path.add(new Option(names[p],p));
+path.onchange=scores;
+mode.onchange=()=>{render();scores()};
+for(const b of document.querySelectorAll('[data-t]'))b.onclick=()=>{frame=+b.dataset.t;render()};
+el('detail').onclick=()=>{whole=false;render()};
+el('full').onclick=()=>{whole=true;render()};
+el('audit').innerHTML=data.audits.map(r=>row([names[r.path],int(r.visits),int(r.matches),int(r.changed_order),int(r.reentered),(r.max_age/0.48).toFixed(1),int(r.mismatches)])).join('');
+el('auditnote').textContent=int(sum('nonzero_springs'))+' reuses carried nonzero elastic memory. '+int(sum('fold_resets'))+' extreme turns triggered a reset. The timed trials recorded '+int(totals)+' cache overflows.';
+for(const t of [100,300])for(const m of ['analytical','genome947']){
+    const a=data.refs.filter(r=>r.t===t&&r.model===m);
+    el('ref').innerHTML+=row([m==='analytical'?'Analytical':'Genome 947',t,avg(a,r=>r.tail_rms_mm_s).toFixed(3),avg(a,r=>r.tail_spin_rad_s).toFixed(2),avg(a,r=>r.floor_work_uJ).toFixed(3),a.filter(r=>r.quiet).length+' / '+a.length]);
+}
+window.addEventListener('resize',render);render();scores();
+</script>
+</html>
