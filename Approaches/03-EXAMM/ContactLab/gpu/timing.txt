@@ -1,0 +1,5 @@
+Pairs=131072 Steps=64 DistinctHistories=8
+Law state_bytes=4 median_us=3.5195 low_us=3.4910 high_us=3.5800 batches=7
+Manual state_bytes=48 median_us=11.0335 low_us=10.9905 high_us=11.1360 batches=7
+Evolved state_bytes=144 median_us=7.5285 low_us=7.4605 high_us=7.5650 batches=7
+Short state_bytes=28 median_us=6.7785 low_us=6.7615 high_us=6.8105 batches=7

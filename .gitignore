@@ -1,0 +1,16 @@
+/Library/
+/Temp/
+/Obj/
+/Logs/
+/UserSettings/
+/Checks/
+/Play/
+*.csproj
+*.sln
+*.log
+.vs/
+/Research/exact/
+/Research/EXAMM-pilot/build/
+/Research/EXAMM-pilot/bin/
+/Research/EXAMM-pilot/replay.csv
+/Research/EXAMM-pilot/runs/

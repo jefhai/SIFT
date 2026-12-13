@@ -1,0 +1,86 @@
+{
+  "force": {
+    "trial_seconds": 131.36599999999999,
+    "sustained": {
+      "settled": 48,
+      "total": 144,
+      "failed": 0
+    },
+    "fresh": {
+      "cases": 384,
+      "failures": 0,
+      "gains": 32,
+      "mean_energy": 0.19705284770766665,
+      "mean_penetration": 0.11811361966853334,
+      "mean_stability": 0.32107857785266664,
+      "mean_velocity_error": 0.029607827119466665,
+      "mean_spin_error": 69.6456802478,
+      "mean_force_mae_mN": 0.364997904367,
+      "mean_shear_mae_mN": 0.6659869643376667,
+      "mean_gpu_us": 4.807666666666666,
+      "mean_state_bytes": 17.333333333333332,
+      "mean_parameters": 65,
+      "max_exit_ratio": 2.96216208936,
+      "max_peak_um": 46.2425284193
+    },
+    "original": {
+      "cases": 384,
+      "failures": 0,
+      "gains": 19,
+      "mean_energy": 0.13085696058873333,
+      "mean_penetration": 0.136727183551,
+      "mean_stability": 0.28933151346533337,
+      "mean_velocity_error": 0.0287935948412,
+      "mean_spin_error": 65.84766952613334,
+      "mean_force_mae_mN": 0.364997904367,
+      "mean_shear_mae_mN": 0.6659869643376667,
+      "mean_gpu_us": 4.807666666666666,
+      "mean_state_bytes": 17.333333333333332,
+      "mean_parameters": 65,
+      "max_exit_ratio": 1.98463039617,
+      "max_peak_um": 43.7277670091
+    }
+  },
+  "physics": {
+    "trial_seconds": 121.05700000000002,
+    "sustained": {
+      "settled": 46,
+      "total": 144,
+      "failed": 0
+    },
+    "fresh": {
+      "cases": 384,
+      "failures": 0,
+      "gains": 11,
+      "mean_energy": 0.11317030607086669,
+      "mean_penetration": 0.128994427184,
+      "mean_stability": 0.28206738194199993,
+      "mean_velocity_error": 0.027318543302566667,
+      "mean_spin_error": 63.839255946833326,
+      "mean_force_mae_mN": 0.48310232552666665,
+      "mean_shear_mae_mN": 0.7055042932556667,
+      "mean_gpu_us": 5.930499999999999,
+      "mean_state_bytes": 25.333333333333332,
+      "mean_parameters": 102.33333333333333,
+      "max_exit_ratio": 1.50381127285,
+      "max_peak_um": 48.2554488501
+    },
+    "original": {
+      "cases": 384,
+      "failures": 0,
+      "gains": 5,
+      "mean_energy": 0.0897433258937,
+      "mean_penetration": 0.1404591528936667,
+      "mean_stability": 0.264954970256,
+      "mean_velocity_error": 0.027324092425299998,
+      "mean_spin_error": 61.2604193827,
+      "mean_force_mae_mN": 0.48310232552666665,
+      "mean_shear_mae_mN": 0.7055042932556667,
+      "mean_gpu_us": 5.930499999999999,
+      "mean_state_bytes": 25.333333333333332,
+      "mean_parameters": 102.33333333333333,
+      "max_exit_ratio": 1.22623380894,
+      "max_peak_um": 42.6238820654
+    }
+  }
+}

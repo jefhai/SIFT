@@ -1,0 +1,8 @@
+Testing 23 slats, clear opening 1.542 mm
+Rest 12 frames of 8 steps, 3.46 ms/frame, 8.357807 kg, mean 25.32 mm, top 52.63 mm, lifted 0 moved vertically >2mm 0
+Dig 24 frames of 8 steps, 5.77 ms/frame, 8.357807 kg, mean 24.58 mm, top 54.37 mm, lifted 0 moved vertically >2mm 103372
+Push 32 frames of 8 steps, 16.31 ms/frame, 8.357807 kg, mean 24.44 mm, top 56.95 mm, lifted 0 moved vertically >2mm 144996
+Lift 26 frames of 8 steps, 20.30 ms/frame, 8.357807 kg, mean 27.44 mm, top 156.52 mm, lifted 58345 moved vertically >2mm 206865
+Drain 42 frames of 8 steps, 13.34 ms/frame, 8.357807 kg, mean 27.18 mm, top 156.85 mm, lifted 50339 moved vertically >2mm 207461
+Tip 40 frames of 8 steps, 12.43 ms/frame, 8.357807 kg, mean 26.03 mm, top 178.00 mm, lifted 29760 moved vertically >2mm 205351
+Empty 50 frames of 8 steps, 11.19 ms/frame, 8.357807 kg, mean 25.51 mm, top 174.50 mm, lifted 17360 moved vertically >2mm 203508

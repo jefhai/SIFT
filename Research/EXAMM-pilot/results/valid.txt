@@ -1,0 +1,12 @@
+nodes=14, edges=37, delayed=10, saved_validation_MSE=0.00168255765
+valid09 persistence, pairs=204, MAE_g=23.5406694, RMSE_g=56.9154846, negative=0
+valid09 complete, pairs=204, MAE_g=14.9812961, RMSE_g=32.4246057, negative=23
+valid09 rolling32, pairs=204, MAE_g=21.4429671, RMSE_g=42.6868262, negative=15
+valid15 persistence, pairs=204, MAE_g=28.8818639, RMSE_g=64.3416556, negative=0
+valid15 complete, pairs=204, MAE_g=16.6173583, RMSE_g=33.2011858, negative=29
+valid15 rolling32, pairs=204, MAE_g=24.7818684, RMSE_g=45.7516309, negative=21
+pooled persistence, pairs=408, MAE_g=26.2112667, RMSE_g=60.7421642, negative=0
+pooled complete, pairs=408, MAE_g=15.7993272, RMSE_g=32.8151931, negative=52
+pooled rolling32, pairs=408, MAE_g=23.1124177, RMSE_g=44.245773, negative=36
+max_causal_difference_g=0
+score_MSE=0.00168255765

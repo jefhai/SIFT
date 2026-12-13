@@ -1,0 +1,4 @@
+"trial","seconds","inserted","model","validation_mse"
+"search1","4.5990369","1004","global_best_genome_894.bin","0.00177980401"
+"search2","4.7721897","1004","global_best_genome_917.bin","0.00199642252"
+"search3","4.8550782","1004","global_best_genome_950.bin","0.00168255765"

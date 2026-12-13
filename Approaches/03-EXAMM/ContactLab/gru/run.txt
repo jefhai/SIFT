@@ -1,0 +1,8 @@
+gradient_max_abs_error=5.25835772277e-10 parameters=890 hidden=12
+fit_seconds=0.8340421 epochs=605 best_epoch=405 validation_mse=0.000247688910333
+history,fn,512,0.0101978501149,0.0124891265537
+history,ft,512,0.0116174938402,0.0156518967009
+reset,fn,512,0.0409381219263,0.0471325922988
+reset,ft,512,0.0230869030075,0.030436745958
+negative_normal=0 friction_excess=30 frame32_correct_signs=8 frame32_mean_abs_pair_gap_mN=1.49885160159
+ns_per_step median=287.316131592 min=280.110168457 max=310.893249512 checksum=104414.792548

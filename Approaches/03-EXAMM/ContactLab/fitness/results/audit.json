@@ -1,0 +1,576 @@
+{
+  "verified": true,
+  "budget_per_run": 1000,
+  "total_candidates": 6000,
+  "input_manifest_sha256": "1685522d83392a604bd2cd22c6e0e005bdc72676790a73381bacbba413b5bd24",
+  "settings_sha256": "68e710fe1520fb87806022808fdc093e9449f66444c53495eebffea5a9ae0854",
+  "summary_sha256": "ef6b874da2ce1ed9f75a98818fd65b31eac99a7ecdaa5304520e79fd76c00bc3",
+  "parity_limit_exclusive": 0.001,
+  "impacts_per_candidate": 12,
+  "definitions": {
+    "ranking_reversals": "Eligible pairs strictly ordered in opposite directions by MSE and combined score. Ties excluded.",
+    "champion_changes_with_worse_mse": "New eligible selection leader whose MSE exceeds that of the preceding eligible leader.",
+    "lower_mse_than_winner": "Eligible candidates with strictly smaller validation MSE than the selected genome.",
+    "matching_prefix": "Consecutive identical candidate IDs, MSEs, physical losses, impact counts, memory and parameter sizes from order 1.",
+    "by_mode": "Means across independent seeds within an arm. Rankings compare the candidates observed in each run only.",
+    "scope": "Checks recorded components, objectives, rankings and saved genomes. No holdout data, retraining or timing replay."
+  },
+  "mean_first_batch_matches": 4,
+  "mean_matching_prefix": 18.666666666666668,
+  "by_mode": {
+    "force": {
+      "runs": 3,
+      "lowest_selection_run": "force-5167",
+      "winner_file": "force-5167/winner.bin",
+      "sha256": "1e3cfa34a0be6d756e0aaacfe32b3ec51185303cf988e2f6a4f5c41ec8a89908",
+      "mean_ranking_reversals": 23964,
+      "mean_champion_changes_with_worse_mse": 0,
+      "mean_lower_mse_than_winner": 0,
+      "mean_winner_mse": 0.0013990477510809494,
+      "mean_winner_combined": 3.420729774536286
+    },
+    "physics": {
+      "runs": 3,
+      "lowest_selection_run": "physics-5167",
+      "winner_file": "physics-5167/winner.bin",
+      "sha256": "b055e2cce0659e05bf797804c0888cd42a263c59ee5efbbf6d108298b1127de7",
+      "mean_ranking_reversals": 20489.333333333332,
+      "mean_champion_changes_with_worse_mse": 4,
+      "mean_lower_mse_than_winner": 4,
+      "mean_winner_mse": 0.0014000960798517062,
+      "mean_winner_combined": 2.6816906060277077
+    }
+  },
+  "pairs": [
+    {
+      "seed": 3037,
+      "first_batch_size": 4,
+      "first_batch_matches": 4,
+      "matching_prefix": 36,
+      "first_different_candidate": 37,
+      "first_different_best_id_at_order": 51,
+      "all_aligned_matches": 36
+    },
+    {
+      "seed": 5167,
+      "first_batch_size": 4,
+      "first_batch_matches": 4,
+      "matching_prefix": 12,
+      "first_different_candidate": 13,
+      "first_different_best_id_at_order": 9,
+      "all_aligned_matches": 18
+    },
+    {
+      "seed": 7919,
+      "first_batch_size": 4,
+      "first_batch_matches": 4,
+      "matching_prefix": 8,
+      "first_different_candidate": 9,
+      "first_different_best_id_at_order": 5,
+      "all_aligned_matches": 8
+    }
+  ],
+  "runs": [
+    {
+      "run": "physics-3037",
+      "seed": 3037,
+      "mode": "physics",
+      "seconds": 39.829,
+      "candidates": 1000,
+      "accepted": 273,
+      "candidate_log_sha256": "c71d671cf22a49af63972685106595dccb82595254ff88be81d9fd8a340dd9ba",
+      "parity_rejected": 1,
+      "maximum_gpu_error": 0.0014232592657208443,
+      "maximum_formula_difference": 0,
+      "winner": {
+        "order": 639,
+        "id": 639,
+        "validation_mse": 0.001682816407997116,
+        "energy": 0.10841934225212908,
+        "penetration": 0.17022571137092316,
+        "stability": 0.2870600067362987,
+        "failures": 0,
+        "gains": 0,
+        "gpu_us": 8.0095,
+        "bytes": 32,
+        "live_params": 128,
+        "stored_params": 128,
+        "gpu_error": 4.852190613746643e-7,
+        "combined": 3.1888161998418827,
+        "selection": 3.1888161998418827,
+        "accepted": 1,
+        "best_id": 639,
+        "file": "physics-3037/winner.bin",
+        "sha256": "537e513bf1c618d25cf6ec1e240ae9d777f9c105d4e6e23b1eb6a2d97d1ce2a8"
+      },
+      "ranking_reversals": 23417,
+      "comparable_pairs": 498496,
+      "reversal_fraction": 0.04697530170753627,
+      "champion_changes_with_worse_mse": 5,
+      "changes": [
+        {
+          "previous_id": 144,
+          "id": 147,
+          "old_mse": 0.002600752505494751,
+          "new_mse": 0.0026853313672119397,
+          "old_score": 6.908214942472694,
+          "new_score": 6.47509049724959
+        },
+        {
+          "previous_id": 246,
+          "id": 261,
+          "old_mse": 0.0018892423059388057,
+          "new_mse": 0.002089167869419274,
+          "old_score": 5.737292474016202,
+          "new_score": 4.820075928454482
+        },
+        {
+          "previous_id": 309,
+          "id": 333,
+          "old_mse": 0.0018584263576367618,
+          "new_mse": 0.002254927893187401,
+          "old_score": 4.677581161214416,
+          "new_score": 4.435411683873942
+        },
+        {
+          "previous_id": 438,
+          "id": 465,
+          "old_mse": 0.0016971046403678417,
+          "new_mse": 0.001775266874265302,
+          "old_score": 3.399170646637216,
+          "new_score": 3.3473426397349892
+        },
+        {
+          "previous_id": 465,
+          "id": 471,
+          "old_mse": 0.001775266874265302,
+          "new_mse": 0.0017851248136044975,
+          "old_score": 3.3473426397349892,
+          "new_score": 3.3195705533347666
+        }
+      ],
+      "lower_mse_lost_to_incumbent": 31,
+      "lower_mse_than_winner": 4,
+      "lower_combined_than_winner": 0,
+      "eligible_statistics": {
+        "validation_mse": {
+          "min": 0.0016460004290937006,
+          "mean": 0.10156547073967154,
+          "median": 0.007645766239086021,
+          "max": 1.4459936838024996
+        },
+        "combined": {
+          "min": 3.1888161998418827,
+          "mean": 111.2242464138298,
+          "median": 15.719964932757817,
+          "max": 1461.1544496682843
+        },
+        "selection": {
+          "min": 3.1888161998418827,
+          "mean": 111.2242464138298,
+          "median": 15.719964932757817,
+          "max": 1461.1544496682843
+        },
+        "gpu_us": {
+          "min": 3.4675,
+          "mean": 6.266795795795801,
+          "median": 5.9615,
+          "max": 10.72
+        }
+      }
+    },
+    {
+      "run": "force-3037",
+      "seed": 3037,
+      "mode": "force",
+      "seconds": 35.049,
+      "candidates": 1000,
+      "accepted": 302,
+      "candidate_log_sha256": "f9ed7dfb34dbd461887e6f9e6cda7fde537e8df44aecf55bb7c8ffeb6a27c21e",
+      "parity_rejected": 0,
+      "maximum_gpu_error": 0.00027823448181152344,
+      "maximum_formula_difference": 0,
+      "winner": {
+        "order": 867,
+        "id": 867,
+        "validation_mse": 0.0017644199105524062,
+        "energy": 0.6828068357092647,
+        "penetration": 0.16969842450125674,
+        "stability": 0.4689560664343093,
+        "failures": 0,
+        "gains": 2,
+        "gpu_us": 5.425,
+        "bytes": 12,
+        "live_params": 50,
+        "stored_params": 52,
+        "gpu_error": 2.4959444999694824e-7,
+        "combined": 5.299079315030033,
+        "selection": 0.0017644199105524062,
+        "accepted": 1,
+        "best_id": 867,
+        "file": "force-3037/winner.bin",
+        "sha256": "18729b35139fa682bb4044b226f7c5c3da238c1134233d5067015aa499ea59fa"
+      },
+      "ranking_reversals": 24195,
+      "comparable_pairs": 499483,
+      "reversal_fraction": 0.04844008705000971,
+      "champion_changes_with_worse_mse": 0,
+      "changes": [],
+      "lower_mse_lost_to_incumbent": 0,
+      "lower_mse_than_winner": 0,
+      "lower_combined_than_winner": 24,
+      "eligible_statistics": {
+        "validation_mse": {
+          "min": 0.0017644199105524062,
+          "mean": 0.0852850495184693,
+          "median": 0.007233768725761553,
+          "max": 1.9856839891887685
+        },
+        "combined": {
+          "min": 4.291853559586329,
+          "mean": 95.50762986948422,
+          "median": 16.12397657372588,
+          "max": 2018.4795291887685
+        },
+        "selection": {
+          "min": 0.0017644199105524062,
+          "mean": 0.0852850495184693,
+          "median": 0.007233768725761553,
+          "max": 1.9856839891887685
+        },
+        "gpu_us": {
+          "min": 3.4775,
+          "mean": 5.800642500000007,
+          "median": 5.67525,
+          "max": 49.3355
+        }
+      }
+    },
+    {
+      "run": "force-5167",
+      "seed": 5167,
+      "mode": "force",
+      "seconds": 33.539,
+      "candidates": 1000,
+      "accepted": 291,
+      "candidate_log_sha256": "ac46f79cbdac4ac3cbb166a19b7429b679b2df7b458449685ce896c09894f9fe",
+      "parity_rejected": 0,
+      "maximum_gpu_error": 0.000035703182220458984,
+      "maximum_formula_difference": 0,
+      "winner": {
+        "order": 957,
+        "id": 957,
+        "validation_mse": 0.0009418220358425253,
+        "energy": 0.06754613715884224,
+        "penetration": 0.1239112276439362,
+        "stability": 0.20253229400162087,
+        "failures": 0,
+        "gains": 0,
+        "gpu_us": 6.2005,
+        "bytes": 20,
+        "live_params": 80,
+        "stored_params": 80,
+        "gpu_error": 3.213062882423401e-7,
+        "combined": 2.011594422030745,
+        "selection": 0.0009418220358425253,
+        "accepted": 1,
+        "best_id": 957,
+        "file": "force-5167/winner.bin",
+        "sha256": "1e3cfa34a0be6d756e0aaacfe32b3ec51185303cf988e2f6a4f5c41ec8a89908"
+      },
+      "ranking_reversals": 26652,
+      "comparable_pairs": 499494,
+      "reversal_fraction": 0.053357998294273803,
+      "champion_changes_with_worse_mse": 0,
+      "changes": [],
+      "lower_mse_lost_to_incumbent": 0,
+      "lower_mse_than_winner": 0,
+      "lower_combined_than_winner": 1,
+      "eligible_statistics": {
+        "validation_mse": {
+          "min": 0.0009418220358425253,
+          "mean": 0.06237917543587778,
+          "median": 0.00585971605648288,
+          "max": 1.254751463394841
+        },
+        "combined": {
+          "min": 2.0021031148981594,
+          "mean": 71.30607897824746,
+          "median": 14.029591820552461,
+          "max": 1287.4277033948408
+        },
+        "selection": {
+          "min": 0.0009418220358425253,
+          "mean": 0.06237917543587778,
+          "median": 0.00585971605648288,
+          "max": 1.254751463394841
+        },
+        "gpu_us": {
+          "min": 3.3735,
+          "mean": 6.344170000000004,
+          "median": 6.47275,
+          "max": 57.6225
+        }
+      }
+    },
+    {
+      "run": "physics-5167",
+      "seed": 5167,
+      "mode": "physics",
+      "seconds": 38.137,
+      "candidates": 1000,
+      "accepted": 331,
+      "candidate_log_sha256": "b40ba7d21711a8985a3406892d90d27362b73ea21db3354badcd60db5ecebccb",
+      "parity_rejected": 0,
+      "maximum_gpu_error": 0.000015303492546081543,
+      "maximum_formula_difference": 0,
+      "winner": {
+        "order": 882,
+        "id": 882,
+        "validation_mse": 0.0009904722794648307,
+        "energy": 0.07084320530688008,
+        "penetration": 0.0920143636831275,
+        "stability": 0.18290865341266194,
+        "failures": 0,
+        "gains": 0,
+        "gpu_us": 4.9995,
+        "bytes": 16,
+        "live_params": 92,
+        "stored_params": 95,
+        "gpu_error": 3.7997961044311523e-7,
+        "combined": 1.91740632692361,
+        "selection": 1.91740632692361,
+        "accepted": 1,
+        "best_id": 882,
+        "file": "physics-5167/winner.bin",
+        "sha256": "b055e2cce0659e05bf797804c0888cd42a263c59ee5efbbf6d108298b1127de7"
+      },
+      "ranking_reversals": 24698,
+      "comparable_pairs": 499495,
+      "reversal_fraction": 0.0494459403998038,
+      "champion_changes_with_worse_mse": 5,
+      "changes": [
+        {
+          "previous_id": 1,
+          "id": 9,
+          "old_mse": 0.007375635931634338,
+          "new_mse": 0.008823623858594245,
+          "old_score": 22.95568716511627,
+          "new_score": 18.005995964053646
+        },
+        {
+          "previous_id": 30,
+          "id": 42,
+          "old_mse": 0.0028437323132557537,
+          "new_mse": 0.0031241626637018337,
+          "old_score": 7.878689081518224,
+          "new_score": 7.414833620710459
+        },
+        {
+          "previous_id": 138,
+          "id": 255,
+          "old_mse": 0.0017714378420244257,
+          "new_mse": 0.0018021057366414833,
+          "old_score": 3.8439532226679294,
+          "new_score": 3.6037351768439057
+        },
+        {
+          "previous_id": 351,
+          "id": 453,
+          "old_mse": 0.0014239788833614875,
+          "new_mse": 0.0014458785512085552,
+          "old_score": 3.0038217008798065,
+          "new_score": 3.003787559094778
+        },
+        {
+          "previous_id": 504,
+          "id": 552,
+          "old_mse": 0.0012358471288499895,
+          "new_mse": 0.0015264313555162499,
+          "old_score": 2.5863248441004996,
+          "new_score": 2.5664093426827392
+        }
+      ],
+      "lower_mse_lost_to_incumbent": 25,
+      "lower_mse_than_winner": 5,
+      "lower_combined_than_winner": 0,
+      "eligible_statistics": {
+        "validation_mse": {
+          "min": 0.000979547037040257,
+          "mean": 0.07488592733677284,
+          "median": 0.006590897282501261,
+          "max": 1.7694520263778688
+        },
+        "combined": {
+          "min": 1.91740632692361,
+          "mean": 84.05800145086015,
+          "median": 15.969535670295656,
+          "max": 1785.4945898833275
+        },
+        "selection": {
+          "min": 1.91740632692361,
+          "mean": 84.05800145086015,
+          "median": 15.969535670295656,
+          "max": 1785.4945898833275
+        },
+        "gpu_us": {
+          "min": 3.371,
+          "mean": 6.348655999999993,
+          "median": 6.26525,
+          "max": 37.856
+        }
+      }
+    },
+    {
+      "run": "physics-7919",
+      "seed": 7919,
+      "mode": "physics",
+      "seconds": 43.091,
+      "candidates": 1000,
+      "accepted": 255,
+      "candidate_log_sha256": "871717b26b50621dcc5ae4c4154451955b5fdbb01319e1c2ea9bb8324eba3542",
+      "parity_rejected": 1,
+      "maximum_gpu_error": 0.00350034236907959,
+      "maximum_formula_difference": 0,
+      "winner": {
+        "order": 750,
+        "id": 750,
+        "validation_mse": 0.0015269995520931718,
+        "energy": 0.1008593591263885,
+        "penetration": 0.10786158287198083,
+        "stability": 0.3334590878322625,
+        "failures": 0,
+        "gains": 0,
+        "gpu_us": 6.9265,
+        "bytes": 28,
+        "live_params": 84,
+        "stored_params": 84,
+        "gpu_error": 3.688037395477295e-7,
+        "combined": 2.93884929131763,
+        "selection": 2.93884929131763,
+        "accepted": 1,
+        "best_id": 750,
+        "file": "physics-7919/winner.bin",
+        "sha256": "79597a50a092487f5b591ad390b2ae1b4e669a0ce76002495a621394e1683c85"
+      },
+      "ranking_reversals": 13353,
+      "comparable_pairs": 498494,
+      "reversal_fraction": 0.02678668148463171,
+      "champion_changes_with_worse_mse": 2,
+      "changes": [
+        {
+          "previous_id": 156,
+          "id": 315,
+          "old_mse": 0.0018140939802933885,
+          "new_mse": 0.00190723306926798,
+          "old_score": 3.8542275351328263,
+          "new_score": 3.800357947038452
+        },
+        {
+          "previous_id": 459,
+          "id": 501,
+          "old_mse": 0.001655431043440118,
+          "new_mse": 0.0017046060712818947,
+          "old_score": 3.1835586762400827,
+          "new_score": 3.139347262570447
+        }
+      ],
+      "lower_mse_lost_to_incumbent": 34,
+      "lower_mse_than_winner": 3,
+      "lower_combined_than_winner": 0,
+      "eligible_statistics": {
+        "validation_mse": {
+          "min": 0.001518897300211024,
+          "mean": 0.175201463270014,
+          "median": 0.016494770458941026,
+          "max": 1.6922739192408276
+        },
+        "combined": {
+          "min": 2.93884929131763,
+          "mean": 184.9362592666283,
+          "median": 26.928061359340504,
+          "max": 1723.765630484217
+        },
+        "selection": {
+          "min": 2.93884929131763,
+          "mean": 184.9362592666283,
+          "median": 26.928061359340504,
+          "max": 1723.765630484217
+        },
+        "gpu_us": {
+          "min": 3.3675,
+          "mean": 6.2690190190190105,
+          "median": 6.126,
+          "max": 85.009
+        }
+      }
+    },
+    {
+      "run": "force-7919",
+      "seed": 7919,
+      "mode": "force",
+      "seconds": 62.778,
+      "candidates": 1000,
+      "accepted": 311,
+      "candidate_log_sha256": "1265c48bfd7c2b07a220db5544833b5ce8c2d059f13f6bd1938c3d687adf79a9",
+      "parity_rejected": 0,
+      "maximum_gpu_error": 0.00004976987838745117,
+      "maximum_formula_difference": 0,
+      "winner": {
+        "order": 924,
+        "id": 924,
+        "validation_mse": 0.0014909013068479164,
+        "energy": 0.11915142057451296,
+        "penetration": 0.10967021818519308,
+        "stability": 0.3714376459467476,
+        "failures": 0,
+        "gains": 0,
+        "gpu_us": 5.013,
+        "bytes": 20,
+        "live_params": 63,
+        "stored_params": 63,
+        "gpu_error": 2.551823854446411e-7,
+        "combined": 2.9515155865480804,
+        "selection": 0.0014909013068479164,
+        "accepted": 1,
+        "best_id": 924,
+        "file": "force-7919/winner.bin",
+        "sha256": "eee3730d7d4c5cc20eaeacab11b94ac3933c1c0a4d46ce8a37af079c6257b946"
+      },
+      "ranking_reversals": 21045,
+      "comparable_pairs": 499487,
+      "reversal_fraction": 0.04213322869263865,
+      "champion_changes_with_worse_mse": 0,
+      "changes": [],
+      "lower_mse_lost_to_incumbent": 0,
+      "lower_mse_than_winner": 0,
+      "lower_combined_than_winner": 14,
+      "eligible_statistics": {
+        "validation_mse": {
+          "min": 0.0014909013068479164,
+          "mean": 0.11450177855133799,
+          "median": 0.009651460864928943,
+          "max": 1.934087309698968
+        },
+        "combined": {
+          "min": 2.8266987221313844,
+          "mean": 124.6311874470824,
+          "median": 18.38195534997864,
+          "max": 1966.8571896989679
+        },
+        "selection": {
+          "min": 0.0014909013068479164,
+          "mean": 0.11450177855133799,
+          "median": 0.009651460864928943,
+          "max": 1.934087309698968
+        },
+        "gpu_us": {
+          "min": 3.5285,
+          "mean": 5.867256499999999,
+          "median": 5.4125,
+          "max": 11.1785
+        }
+      }
+    }
+  ]
+}

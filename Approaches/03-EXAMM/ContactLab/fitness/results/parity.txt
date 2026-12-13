@@ -1,0 +1,3 @@
+candidate=955 live_nodes=15 direct=36 delayed=11 parameters=72 stored=72 GPU_words=36 tanh=15 sigmoid=2 multiply=61 add=72 max_error=0 median_ns=152.393341064 checksum=90946.382774
+candidate=965 live_nodes=19 direct=66 delayed=18 parameters=136 stored=137 GPU_words=7 tanh=21 sigmoid=7 multiply=128 add=135 max_error=0 median_ns=264.197540283 checksum=77226.0022622
+genomes=8 with_unused_parameters=3 steps_per_genome=1088 max_error=0 kinds=0,3,4,5,6,

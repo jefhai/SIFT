@@ -1,0 +1,26 @@
+SIFT | entering Lab
+SIFT | entering EXAMM
+SIFT | checked 1850398 grains, 8.357808 kg, 0 above 75 mm, mean 25.32 mm, top 52.63 mm
+SIFT | checked 1850398 grains, 8.357808 kg, 11009 above 75 mm, mean 25.35 mm, top 158.01 mm
+SIFT | checked 1850398 grains, 8.357808 kg, 355 above 75 mm, mean 24.65 mm, top 83.61 mm
+SIFT | EXAMM observations 181, dropped 0, bounded reads 175, local passes 289, zone 0.00 g, forecast 0.00 g
+SIFT | checked 1850398 grains, 8.357808 kg, 351 above 75 mm, mean 24.64 mm, top 83.61 mm
+SIFT | cycle EXAMM in 2.90 s
+SIFT | entering Lab
+SIFT | entering Grain
+SIFT | checked 1850398 grains, 8.357808 kg, 0 above 75 mm, mean 25.32 mm, top 52.63 mm
+SIFT | checked 1850398 grains, 8.357808 kg, 29265 above 75 mm, mean 26.19 mm, top 158.57 mm
+SIFT | checked 1850398 grains, 8.357808 kg, 2340 above 75 mm, mean 25.05 mm, top 131.67 mm
+SIFT | checked 1850398 grains, 8.357808 kg, 2100 above 75 mm, mean 25.04 mm, top 127.59 mm
+SIFT | cycle Grain in 3.04 s
+SIFT | entering Lab
+SIFT | entering Talus
+SIFT | checked 320935 grains, 8.357808 kg, 0 above 75 mm, mean 48.28 mm, top 50.83 mm
+SIFT | checked 348663 grains, 8.357808 kg, 22144 above 75 mm, mean 51.89 mm, top 138.86 mm
+SIFT | checked 320935 grains, 8.357808 kg, 1007 above 75 mm, mean 48.28 mm, top 79.24 mm
+SIFT | checked 320935 grains, 8.357808 kg, 1007 above 75 mm, mean 48.28 mm, top 79.24 mm
+SIFT | cycle Talus in 1.91 s
+SIFT | entering Lab
+SIFT | entering EXAMM
+SIFT | checked 1850398 grains, 8.357808 kg, 0 above 75 mm, mean 25.32 mm, top 52.63 mm
+SIFT | PASS repeated scene load

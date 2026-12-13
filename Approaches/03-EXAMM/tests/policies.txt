@@ -1,0 +1,42 @@
+Compiled five EXAMM compute kernels.
+Scoop benchmark N=1850398 mass_g=8357.8068768 slats=16 frames=160 warmup=8 snapshots=7 steps=8
+policy=off
+ frame=26 occupancy_g=300.49022 cpu_gap_g=0.0000138 forecast_g=419.16342 passes=0 core=207449 overlap_pairs=743979 mean_pct=13.88613 p95_pct=50.28 p99_pct=66.72 max_pct=97.7075 deep_pairs_per_1000=1520.118
+ frame=54 occupancy_g=569.38069 cpu_gap_g=0.0000166 forecast_g=499.62891 passes=0 core=238486 overlap_pairs=1056938 mean_pct=13.85276 p95_pct=45.48 p99_pct=63.10 max_pct=100.0000 deep_pairs_per_1000=2049.085
+ frame=69 occupancy_g=121.17956 cpu_gap_g=0.0000012 forecast_g=75.80938 passes=0 core=42001 overlap_pairs=126616 mean_pct=15.65156 p95_pct=48.29 p99_pct=64.19 max_pct=100.0000 deep_pairs_per_1000=1644.747
+ frame=82 occupancy_g=45.22359 cpu_gap_g=0.0000003 forecast_g=35.04816 passes=0 core=10366 overlap_pairs=14085 mean_pct=10.62739 p95_pct=33.90 p99_pct=53.67 max_pct=99.6320 deep_pairs_per_1000=515.242
+ frame=102 occupancy_g=35.85349 cpu_gap_g=0.0000019 forecast_g=32.93454 passes=0 core=7324 overlap_pairs=13652 mean_pct=3.92163 p95_pct=16.24 p99_pct=28.89 max_pct=58.9410 deep_pairs_per_1000=203.987
+ frame=126 occupancy_g=20.99767 cpu_gap_g=0.0000009 forecast_g=9.04758 passes=0 core=5084 overlap_pairs=7567 mean_pct=8.01381 p95_pct=23.70 p99_pct=35.51 max_pct=56.2187 deep_pairs_per_1000=455.153
+ frame=159 occupancy_g=0.00000 cpu_gap_g=0.0000000 forecast_g=0.00000 passes=0 core=712 overlap_pairs=1329 mean_pct=2.05213 p95_pct=6.01 p99_pct=9.24 max_pct=29.7891 deep_pairs_per_1000=14.045
+ forecast_mae_g=20.9879 forecast_rmse_g=39.8968 persistence_mae_g=44.1132 persistence_rmse_g=81.4971
+SUMMARY policy=off mean_ms=12.8225 p95_ms=20.3843 observations=160 skipped=0 active_frames=0 passes=0 peak_g=583.7615 max_cpu_gap_g=0.0000166 core=511422 overlap_pairs=1964166 mean_pct=13.85872 p95_pct=47.40 p99_pct=64.64 max_pct=100.0000 deep_pairs_per_1000=1725.121
+policy=adaptive
+ frame=26 occupancy_g=301.80489 cpu_gap_g=0.0000141 forecast_g=420.39996 passes=71 core=207487 overlap_pairs=732042 mean_pct=12.73164 p95_pct=47.84 p99_pct=64.06 max_pct=93.9776 deep_pairs_per_1000=1387.966
+ frame=54 occupancy_g=575.53544 cpu_gap_g=0.0000165 forecast_g=505.43869 passes=150 core=239041 overlap_pairs=1072549 mean_pct=13.74403 p95_pct=45.63 p99_pct=62.35 max_pct=100.0000 deep_pairs_per_1000=2058.781
+ frame=69 occupancy_g=118.66219 cpu_gap_g=0.0000029 forecast_g=74.52971 passes=210 core=42907 overlap_pairs=124129 mean_pct=14.33203 p95_pct=45.53 p99_pct=61.85 max_pct=100.0000 deep_pairs_per_1000=1447.619
+ frame=82 occupancy_g=44.17649 cpu_gap_g=0.0000001 forecast_g=34.58799 passes=237 core=10044 overlap_pairs=13497 mean_pct=9.70556 p95_pct=32.02 p99_pct=51.51 max_pct=85.1581 deep_pairs_per_1000=463.063
+ frame=102 occupancy_g=35.03108 cpu_gap_g=0.0000005 forecast_g=32.57129 passes=259 core=7084 overlap_pairs=13038 mean_pct=3.33217 p95_pct=13.48 p99_pct=25.76 max_pct=56.9871 deep_pairs_per_1000=159.514
+ frame=126 occupancy_g=21.20018 cpu_gap_g=0.0000005 forecast_g=9.13406 passes=299 core=5099 overlap_pairs=7540 mean_pct=7.42890 p95_pct=22.36 p99_pct=33.51 max_pct=53.6100 deep_pairs_per_1000=404.197
+ frame=159 occupancy_g=0.00000 cpu_gap_g=0.0000000 forecast_g=0.00000 passes=336 core=889 overlap_pairs=1656 mean_pct=1.98614 p95_pct=5.75 p99_pct=8.47 max_pct=12.5253 deep_pairs_per_1000=6.749
+ forecast_mae_g=21.4855 forecast_rmse_g=40.6203 persistence_mae_g=44.5609 persistence_rmse_g=82.5065
+SUMMARY policy=adaptive mean_ms=13.8899 p95_ms=24.7689 observations=160 skipped=0 active_frames=147 passes=336 peak_g=589.4098 max_cpu_gap_g=0.0000165 core=512551 overlap_pairs=1964451 mean_pct=13.27292 p95_pct=46.26 p99_pct=62.89 max_pct=100.0000 deep_pairs_per_1000=1658.526
+policy=fixed4
+ frame=26 occupancy_g=301.59615 cpu_gap_g=0.0000151 forecast_g=420.20346 passes=108 core=207517 overlap_pairs=732656 mean_pct=12.74600 p95_pct=47.90 p99_pct=64.07 max_pct=95.0994 deep_pairs_per_1000=1390.016
+ frame=54 occupancy_g=577.23974 cpu_gap_g=0.0000014 forecast_g=507.04889 passes=220 core=239007 overlap_pairs=1067172 mean_pct=13.78525 p95_pct=45.68 p99_pct=62.57 max_pct=100.0000 deep_pairs_per_1000=2056.973
+ frame=69 occupancy_g=119.86174 cpu_gap_g=0.0000004 forecast_g=75.14248 passes=280 core=43282 overlap_pairs=126385 mean_pct=14.38515 p95_pct=45.85 p99_pct=62.28 max_pct=100.0000 deep_pairs_per_1000=1467.608
+ frame=82 occupancy_g=43.78656 cpu_gap_g=0.0000004 forecast_g=34.41667 passes=332 core=10020 overlap_pairs=13818 mean_pct=9.40812 p95_pct=32.13 p99_pct=51.06 max_pct=85.1581 deep_pairs_per_1000=453.293
+ frame=102 occupancy_g=35.00611 cpu_gap_g=0.0000017 forecast_g=32.56065 passes=412 core=7123 overlap_pairs=12656 mean_pct=2.98376 p95_pct=12.39 p99_pct=24.47 max_pct=50.7469 deep_pairs_per_1000=133.230
+ frame=126 occupancy_g=21.27928 cpu_gap_g=0.0000005 forecast_g=9.16764 passes=508 core=5087 overlap_pairs=7260 mean_pct=6.95102 p95_pct=21.30 p99_pct=32.01 max_pct=55.0621 deep_pairs_per_1000=360.723
+ frame=159 occupancy_g=0.00000 cpu_gap_g=0.0000000 forecast_g=0.00000 passes=640 core=812 overlap_pairs=1432 mean_pct=1.80586 p95_pct=5.30 p99_pct=8.08 max_pct=23.4402 deep_pairs_per_1000=3.695
+ forecast_mae_g=21.5519 forecast_rmse_g=40.5690 persistence_mae_g=44.6919 persistence_rmse_g=82.6269
+SUMMARY policy=fixed4 mean_ms=14.1505 p95_ms=24.2080 observations=160 skipped=0 active_frames=160 passes=640 peak_g=591.1385 max_cpu_gap_g=0.0000151 core=512848 overlap_pairs=1961379 mean_pct=13.30112 p95_pct=46.32 p99_pct=63.05 max_pct=100.0000 deep_pairs_per_1000=1659.230
+policy=fixed2
+ frame=26 occupancy_g=301.36294 cpu_gap_g=0.0000097 forecast_g=419.98389 passes=54 core=207484 overlap_pairs=739500 mean_pct=13.08421 p95_pct=48.77 p99_pct=65.07 max_pct=95.5364 deep_pairs_per_1000=1429.648
+ frame=54 occupancy_g=574.21564 cpu_gap_g=0.0000050 forecast_g=504.19269 passes=110 core=238821 overlap_pairs=1069215 mean_pct=13.74729 p95_pct=45.57 p99_pct=62.77 max_pct=100.0000 deep_pairs_per_1000=2048.208
+ frame=69 occupancy_g=120.36963 cpu_gap_g=0.0000034 forecast_g=75.40261 passes=140 core=43148 overlap_pairs=127897 mean_pct=14.90572 p95_pct=47.29 p99_pct=63.52 max_pct=100.0000 deep_pairs_per_1000=1533.211
+ frame=82 occupancy_g=44.86318 cpu_gap_g=0.0000004 forecast_g=34.88945 passes=166 core=10211 overlap_pairs=14465 mean_pct=9.95764 p95_pct=32.48 p99_pct=53.48 max_pct=98.8638 deep_pairs_per_1000=496.621
+ frame=102 occupancy_g=35.81841 cpu_gap_g=0.0000002 forecast_g=32.91990 passes=206 core=7336 overlap_pairs=13674 mean_pct=3.47651 p95_pct=14.27 p99_pct=27.23 max_pct=64.3556 deep_pairs_per_1000=172.301
+ frame=126 occupancy_g=21.04984 cpu_gap_g=0.0000002 forecast_g=9.06895 passes=254 core=5224 overlap_pairs=7664 mean_pct=7.52477 p95_pct=22.91 p99_pct=33.94 max_pct=55.3155 deep_pairs_per_1000=414.051
+ frame=159 occupancy_g=0.00000 cpu_gap_g=0.0000000 forecast_g=0.00000 passes=320 core=771 overlap_pairs=1411 mean_pct=1.90619 p95_pct=5.42 p99_pct=8.73 max_pct=16.0900 deep_pairs_per_1000=9.079
+ forecast_mae_g=21.3110 forecast_rmse_g=40.2522 persistence_mae_g=44.4641 persistence_rmse_g=82.1226
+SUMMARY policy=fixed2 mean_ms=13.6583 p95_ms=22.7847 observations=160 skipped=0 active_frames=160 passes=320 peak_g=587.9877 max_cpu_gap_g=0.0000097 core=512995 overlap_pairs=1973826 mean_pct=13.44238 p95_pct=46.73 p99_pct=63.67 max_pct=100.0000 deep_pairs_per_1000=1677.295

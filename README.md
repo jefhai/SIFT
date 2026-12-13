@@ -1,0 +1,60 @@
+# Sift
+
+Open **Play/Sift.exe** on Windows and press **Enter** for **EXAMM**. The first scene runs the full GPU bed with a learned controller for extra contact passes. Press **Esc** to return to the menu and try **Grain** or **Talus** in the same player. Every entry starts a fresh bed and clears model history. The slat preference carries over.
+
+## First scoop
+
+1. Hold the left mouse button over the litter. Drag slowly toward the open edge of the scoop and release. The scoop rises automatically.
+2. Hold Space to shake the basket. Hold T to pour the rest back.
+3. Open Settings with Tab. Try 21 slats, close Settings and repeat. The openings shrink from 5.38 mm at 12 slats to 1.95 mm at 21 slats.
+4. Right-drag to orbit, then zoom with the mouse wheel. Press Home to reset the camera.
+
+| Input | Action |
+|---|---|
+| Left mouse drag and release | Dig, sweep and lift |
+| W A S D | Move relative to the camera |
+| Q / E | Lower / raise |
+| Z / C and X / V | Turn and tilt the basket |
+| Shift | Slow keyboard motion. Shift + wheel changes tool height |
+| Space / T | Shake / tip |
+| [ / ] | Remove or add a slat |
+| Right drag or arrows | Orbit around the tray through 360° |
+| Wheel / Home | Zoom / reset view |
+| G / H | Toggle a detected gyro / recalibrate while stationary |
+| Tab / P / R | Settings / pause / refill |
+| Esc | Close Settings, return to scenes, or quit from the main menu |
+| 1 / 2 / 3 | Choose Talus / Grain / EXAMM from the menu |
+
+## Scene archive
+
+| Scene | Native code and research | What runs |
+|---|---|---|
+| **03 · EXAMM** | [Solver, measurements and research](Approaches/03-EXAMM/README.md) | EXAMM.dll runs a trained recurrent network and five D3D11 kernels. All **1,850,398** particles are individually simulated. |
+| **02 · Grain** | [Design, sources, tests](Approaches/02-Grain/README.md) | C++ and Direct3D 11 compute. All **1,850,398** grains keep their individual radii, positions and velocities. Sleeping grains retain their state. |
+| **01 · Talus** | [Design, sources, tests](Approaches/01-Talus/README.md) | C++ column heights for the settled material and discrete grains in the basket and air. This is the lower-cost baseline. |
+
+### Research
+
+[EXAMM under the weight of surrounding litter](Approaches/03-EXAMM/ContactLab/resting/README.md) · [Explore the stack, depth and friction tests](Approaches/03-EXAMM/ContactLab/resting/results/Comparison.html)
+
+[Physics-aware EXAMM selection](Approaches/03-EXAMM/ContactLab/fitness/README.md) · [Interactive search comparison](Approaches/03-EXAMM/ContactLab/fitness/results/Comparison.html) · [Literature review](Approaches/03-EXAMM/ContactLab/fitness/Literature.md)
+
+[Individual contact memory study](Approaches/03-EXAMM/ContactLab/README.md) · [Interactive force and collision comparison](Approaches/03-EXAMM/ContactLab/Comparison.html)
+
+The contact study compares two evolved EXAMM networks, a fixed GRU and a spring with friction. It includes GPU replay and 1,024 free-impact simulations. The force networks remain experimental. The playable EXAMM scene uses the occupancy model described below.
+
+[Machine learning todo list](TODO.md) · [EXAMM research](Research/EXAMM-pilot/README.md) · [Interactive EXAMM comparison](Research/EXAMM-pilot/v2/Comparison.html)
+
+In EXAMM, **Zone** measures the mass of grains whose centres are in the scoop volume. While digging it includes surrounding bed material. **+100 ms** predicts the same quantity six simulation samples ahead. **Local passes** shows the current number of extra contact iterations per eight physics steps. The [second model](Research/EXAMM-pilot/v2/README.md) runs inside EXAMM.dll. Only training runs offline. The interactive chart compares forecasts with simulated observations across 18 recorded strokes.
+
+All scenes use the same 500 × 350 mm tray with 32 mm inside corner radii and a nominal 50 mm layer of dry sodium bentonite. The reference fill is about 8.706 L and 8.358 kg. The count is specific to a coarse sieve distribution and assumed 60% packing. See [measurements and count calculation](Documentation/Measurements.md), [plastic parts and aperture geometry](Documentation/Tooling.md) and [gyro support](Documentation/Gyro.md).
+
+The scope is dry litter. No liquid, clumps, cats or waste are included. The solvers have been exercised with scripted trajectories and mass checks. Real flow rates and friction need a measured comparison with a specific bag and scoop. The tool is kinematic. Its handle can intersect the rim, and the tray contains the litter even above the visible lip. Very heavy contact loads slow simulated time.
+
+## Project layout
+
+- **Play/** is the runnable Windows x64 build. Keep Sift_Data and the supporting libraries next to Sift.exe.
+- **Approaches/** contains one numbered source and research folder per approach plus Shared.h for pose and particle layouts.
+- **Assets/StreamingAssets/Approaches/** contains each scene's compiled DLL and any companion data. Unity copies those folders to Play/Sift_Data/StreamingAssets/Approaches. DLL loading uses absolute paths inside this installation.
+- **Assets/Scenes/** holds Lab, Talus, Grain and EXAMM. **Assets/Scripts/** provides input, UI, geometry and the native host. **Assets/Resources/** contains the rendering shaders. The Unity project root is this folder.
+- **Tools/** contains the native build script. [Development notes](Documentation/Development.md) describe the rebuild, verification and procedure for preserving old approaches.

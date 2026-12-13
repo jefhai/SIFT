@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/Lab.unity
+    guid: c41fc18b172545940a743b6e889464fc
+  - enabled: 1
+    path: Assets/Scenes/Talus.unity
+    guid: bed5c247f5bd7f2489e3f8640b03feea
+  - enabled: 1
+    path: Assets/Scenes/Grain.unity
+    guid: 1fa1c2b6bc55fbc4381475074c8100a7
+  - enabled: 1
+    path: Assets/Scenes/EXAMM.unity
+    guid: 8a0e9eceb03ac384fb5a64437f60e269
+  m_configObjects: {}

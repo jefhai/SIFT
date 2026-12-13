@@ -1,0 +1,293 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using System;
+using System.IO;
+using System.Collections;
+
+// Every archived scene owns one Studio, one camera, and one fresh simulation.
+public partial class Studio : MonoBehaviour {
+    string mode;
+    bool menu=>mode=="Lab";
+    Camera cam;
+    GameObject tray,scoop,desk;
+    Mesh ground;
+    Material clay,table;
+    ScenePhysics scene;
+    GyroInput gyro;
+    Pose pose,goal;
+    int slats;
+    float azimuth,elevation,range,rollTime,accumulator,fps=60;
+    bool tilt,held,paused,settings,changing,finishStroke;
+    int suppressThrough=1;
+    string failure;
+    Vector3 lastMouse;
+    int frameNo;
+    bool checking;
+    static int phase;
+    static string checkDir;
+    static int lastSlots=-1;
+    RenderTexture captureTarget;
+    bool disturbed;
+    void Awake(){
+        mode=gameObject.scene.name;
+        Debug.Log("SIFT | entering "+mode);
+        string[] args=Environment.GetCommandLineArgs();
+        int test=Array.IndexOf(args,"-sift-check");
+        checking=test>=0 && test+1<args.Length;
+        if(checking){checkDir=args[test+1];Directory.CreateDirectory(checkDir);}
+        QualitySettings.vSyncCount=0;
+        Application.targetFrameRate=menu?60:120;
+        QualitySettings.antiAliasing=4;
+        QualitySettings.shadows=ShadowQuality.All;
+        QualitySettings.shadowDistance=1.9f;
+        QualitySettings.shadowResolution=ShadowResolution.VeryHigh;
+        QualitySettings.shadowCascades=2;
+        QualitySettings.pixelLightCount=3;
+        RenderSettings.ambientMode=AmbientMode.Flat;
+        RenderSettings.ambientLight=new Color(.77f,.79f,.81f);
+        RenderSettings.reflectionIntensity=.62f;
+        RenderSettings.skybox=null;
+        Light Key(string label,Vector3 towards,float power,Color tint,bool shadow){
+            var light=new GameObject(label).AddComponent<Light>();
+            light.type=LightType.Directional;
+            light.transform.rotation=Quaternion.LookRotation(-towards);
+            light.intensity=power;light.color=tint;
+            if(shadow){light.shadows=LightShadows.Soft;light.shadowBias=.009f;light.shadowNormalBias=.12f;light.shadowStrength=.56f;light.shadowNearPlane=.02f;}
+            return light;
+        }
+        RenderSettings.sun=Key("Window",new Vector3(-.42f,1,-.33f),1.1f,new Color(1,.96f,.89f),true);
+        Key("Bounce",new Vector3(.7f,.56f,.8f),.54f,new Color(.89f,.95f,1),false);
+        cam=new GameObject("Orbit").AddComponent<Camera>();
+        cam.tag="MainCamera";
+        cam.nearClipPlane=.007f;cam.farClipPlane=8;
+        cam.fieldOfView=36;cam.clearFlags=CameraClearFlags.SolidColor;
+        cam.backgroundColor=new Color(.89f,.89f,.855f);
+        cam.allowHDR=false;
+        if(checking){
+            captureTarget=new RenderTexture(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32);
+            captureTarget.antiAliasing=1;
+            cam.targetTexture=captureTarget;
+            cam.enabled=false;
+        }
+        tray=Plastic.Tray();
+        desk=new GameObject("Worktop");
+        ground=new Mesh();
+        ground.vertices=new[]{new Vector3(-5,-.011f,-5),new Vector3(-5,-.011f,5),new Vector3(5,-.011f,5),new Vector3(5,-.011f,-5)};
+        ground.triangles=new[]{0,1,2,0,2,3};
+        desk.AddComponent<MeshFilter>().sharedMesh=ground;
+        table=new Material(Resources.Load<Shader>("Surface"));
+        desk.AddComponent<MeshRenderer>().sharedMaterial=table;
+        clay=new Material(Resources.Load<Shader>("Bentonite"));
+        slats=checking?12:Mathf.Clamp(lastSlots<0?PlayerPrefs.GetInt("slats",12):lastSlots,5,23);
+        SetSlats(slats);
+        CameraHome();
+        if(!menu)gyro=new GyroInput();
+        ResetWorld();
+        lastMouse=Input.mousePosition;
+        if(checking)StartCoroutine(Checks());
+    }
+    void ResetWorld(){
+        held=finishStroke=disturbed=false;paused=false;settings=false;accumulator=0;
+        pose=goal=Pose.Default(slats);
+        if(menu){pose.x=-.049f;pose.y=.063f;pose.z=-.019f;pose.yaw=-2.30f;pose.pitch=.137f;}
+        scene?.Dispose();scene=null;
+        try{scene=new ScenePhysics(mode,pose);failure=null;}
+        catch(Exception e){Debug.LogException(e); failure=e.Message;}
+    }
+    void CameraHome(){azimuth=menu?-27:36;elevation=menu?38:48;range=menu?1.02f:1.035f;gyro?.Recenter();}
+    void Switch(string name){
+        if(changing)return;
+        changing=true;
+        SceneManager.LoadSceneAsync(name);
+    }
+    void SetSlats(int n){
+        if(scoop && slats==n)return;
+        slats=Mathf.Clamp(n,5,23);
+        if(!checking){lastSlots=slats;PlayerPrefs.SetInt("slats",slats);}
+        if(scoop)Plastic.Dispose(scoop);
+        scoop=Plastic.Scoop(slats);
+        pose.slats=goal.slats=slats;
+    }
+    void Look(float dt){
+        if(!menu && !settings){
+            if(Input.GetKeyDown(KeyCode.G)){tilt=!tilt;gyro.Recenter();}
+            if(Input.GetKeyDown(KeyCode.H))gyro.Recenter();
+            var motion=gyro.Delta();
+            if(tilt){azimuth+=motion.x;elevation+=motion.y;}
+            if(Input.GetMouseButton(1)){
+                Vector3 d=Input.mousePosition-lastMouse;
+                azimuth+=d.x*260/Screen.height;elevation-=d.y*160/Screen.height;
+            }
+            if(Input.GetKeyDown(KeyCode.Home))CameraHome();
+            azimuth+=Axis(KeyCode.RightArrow,KeyCode.LeftArrow)*dt*78;
+            elevation+=Axis(KeyCode.UpArrow,KeyCode.DownArrow)*dt*64;
+            if(!Input.GetKey(KeyCode.LeftShift))range*=Mathf.Exp(-.084f*Input.mouseScrollDelta.y);
+            range=Mathf.Clamp(range,.24f,1.72f);
+            elevation=Mathf.Clamp(elevation,9,89.4f);
+        }
+        lastMouse=Input.mousePosition;
+        var q=Quaternion.Euler(elevation,azimuth,0);
+        float aspect=cam.aspect;
+        float gap=menu?Mathf.Clamp((CardX+CardWidth+40)/Width,.27f,.59f):0;
+        float dist=menu?Mathf.Max(.95f,1.09f/((1-gap)*aspect)):range*Mathf.Max(1,1.28f/aspect);
+        cam.transform.SetPositionAndRotation(new Vector3(0,menu?.042f:.048f,0)-q*Vector3.forward*dist,q);
+        cam.ResetProjectionMatrix();
+        if(menu){var mat=cam.projectionMatrix;mat.m02=-gap*.92f;cam.projectionMatrix=mat;}
+    }
+    int Axis(KeyCode a,KeyCode b)=>(Input.GetKey(a)?1:0)-(Input.GetKey(b)?1:0);
+    void Control(float dt){
+        bool pressed=Input.GetMouseButtonDown(0) && frameNo>suppressThrough && !OverUI();
+        if(pressed || held){
+            var ray=cam.ScreenPointToRay(Input.mousePosition);
+            if(new Plane(Vector3.up,Vector3.up*.05f).Raycast(ray,out float t)){
+                var point=ray.GetPoint(t);
+                if(pressed && Mathf.Abs(point.x)<.27f && Mathf.Abs(point.z)<.2f){
+                    held=true;finishStroke=false;goal.y=.022f;goal.pitch=.21f;
+                }
+                if(held){goal.x=point.x;goal.z=point.z;}
+            }
+        }
+        if(held && !Input.GetMouseButton(0)){held=false;finishStroke=true;}
+        float speed=Input.GetKey(KeyCode.LeftShift)?.082f:.235f;
+        Vector3 travel=Quaternion.Euler(0,azimuth,0)*new Vector3(Axis(KeyCode.D,KeyCode.A),0,Axis(KeyCode.W,KeyCode.S));
+        goal.x+=travel.x*speed*dt;goal.z+=travel.z*speed*dt;
+        goal.y+=Axis(KeyCode.E,KeyCode.Q)*dt*speed*.69f;
+        if(Input.GetKey(KeyCode.LeftShift))goal.y+=.008f*Input.mouseScrollDelta.y;
+        goal.yaw+=Axis(KeyCode.C,KeyCode.Z)*dt*1.59f;
+        goal.pitch+=Axis(KeyCode.X,KeyCode.V)*dt*1.23f;
+        goal.pitch=Mathf.Clamp(goal.pitch,-.38f,1.22f);
+        goal.y=Mathf.Clamp(goal.y,.006f,.188f);
+        goal.x=Mathf.Clamp(goal.x,-.189f,.189f);
+        goal.z=Mathf.Clamp(goal.z,-.105f,.105f);
+        if(Input.GetKeyDown(KeyCode.LeftBracket))SetSlats(slats-1);
+        if(Input.GetKeyDown(KeyCode.RightBracket))SetSlats(slats+1);
+        Pose target=goal;
+        if(Input.GetKey(KeyCode.T))target.pitch=1.03f;
+        if(Input.GetKey(KeyCode.Space)){
+            rollTime+=dt;
+            target.x+=.009f*Mathf.Sin(rollTime*33);
+            target.z+=.004f*Mathf.Sin(rollTime*24);
+        }
+        float cy=Mathf.Abs(Mathf.Cos(target.yaw)),sy=Mathf.Abs(Mathf.Sin(target.yaw));
+        float w=.245f-.057f*cy-.076f*sy;
+        float l=.171f-.057f*sy-.076f*cy;
+        target.x=Mathf.Clamp(target.x,-w,w);target.z=Mathf.Clamp(target.z,-l,l);
+        target.y=Mathf.Max(target.y,.004f+.064f*Mathf.Abs(Mathf.Sin(target.pitch)));
+        pose.pitch=Mathf.MoveTowards(pose.pitch,target.pitch,1.78f*dt);
+        pose.yaw=Mathf.MoveTowards(pose.yaw,target.yaw,1.86f*dt);
+        // Lower independently so a quick stroke across the pan still digs.
+        Vector3 offset=target.position-pose.position;
+        offset.y=0;
+        Vector3 next=pose.position+Vector3.ClampMagnitude(offset,dt*.29f);
+        next.y=Mathf.MoveTowards(pose.y,target.y,dt*.26f);
+        pose.x=next.x;pose.z=next.z;
+        pose.y=Mathf.Max(next.y,.004f+.064f*Mathf.Abs(Mathf.Sin(pose.pitch)));
+        if(finishStroke && (offset.sqrMagnitude<.000064f && Mathf.Abs(pose.y-target.y)<.002f)){
+            finishStroke=false;goal.y=.126f;goal.pitch=-.11f;
+        }
+    }
+    void Update(){
+        if(changing)return;
+        float dt=Mathf.Min(.05f,Time.unscaledDeltaTime);
+        fps=Mathf.Lerp(fps,1/Mathf.Max(.0001f,Time.unscaledDeltaTime),.05f);
+        if(!checking){
+            if(Input.GetKeyDown(KeyCode.Escape)){
+                if(settings)ToggleSettings();
+                else if(!menu)Switch("Lab");
+                else Application.Quit();
+            }
+            if(menu){
+                if(Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Return))Switch("EXAMM");
+                if(Input.GetKeyDown(KeyCode.Alpha2))Switch("Grain");
+                if(Input.GetKeyDown(KeyCode.Alpha1))Switch("Talus");
+            }else{
+                if(Input.GetKeyDown(KeyCode.Tab))ToggleSettings();
+                if(Input.GetKeyDown(KeyCode.P))paused=!paused;
+                if(Input.GetKeyDown(KeyCode.R))ResetWorld();
+            }
+        }
+        Look(dt);
+        if(scene!=null && !menu && !paused && !settings && !changing){
+            accumulator=Mathf.Min(10f,accumulator+dt*480);
+            int steps=checking?8:(int)accumulator;
+            accumulator=checking?0:accumulator-steps;
+            if(steps>0){
+                Pose before=pose;
+                if(checking)DriveCheck();else Control(steps/480f);
+                // A newly loaded bed is at rest until the first tool movement.
+                disturbed |= checking || before.x!=pose.x || before.z!=pose.z || before.y!=pose.y
+                    || before.pitch!=pose.pitch || before.yaw!=pose.yaw;
+                if(disturbed)scene.Advance(pose,steps);
+            }
+        }
+        scoop.transform.SetPositionAndRotation(pose.position,pose.rotation);
+        if(scene!=null){
+            clay.SetMatrix("_Scoop",scoop.transform.worldToLocalMatrix);
+            clay.SetFloat("_Pitch",.109f/(slats+1));
+            clay.SetBuffer("_Grains",scene.Data);
+            var rp=new RenderParams(clay){worldBounds=new Bounds(Vector3.zero,Vector3.one*1.5f),camera=cam,shadowCastingMode=ShadowCastingMode.Off};
+            Graphics.RenderPrimitives(rp,MeshTopology.Triangles,scene.Count*6);
+        }
+        if(checking)cam.Render();
+        frameNo++;
+    }
+    void ToggleSettings(){
+        settings=!settings;
+        suppressThrough=frameNo+2;
+        held=false;
+    }
+    void OnDestroy(){
+        if(captureTarget){if(cam)cam.targetTexture=null;captureTarget.Release();Destroy(captureTarget);}
+        scene?.Dispose();gyro?.Dispose();
+        Plastic.Dispose(tray);Plastic.Dispose(scoop);
+        Destroy(clay);Destroy(table);Destroy(ground);
+        ReleaseUI();
+    }
+    // Scripted input path for reproducible in-player captures and GPU readback.
+    void DriveCheck(){
+        int f=frameNo;
+        if(f<18)return;
+        if(f<42){float t=(f-17)/24f;pose.y=Mathf.Lerp(.092f,.025f,t);pose.z=Mathf.Lerp(.012f,-.050f,t);}
+        else if(f<74){float t=(f-41)/32f;pose.x=Mathf.Lerp(.085f,.066f,t);pose.z=Mathf.Lerp(-.05f,.05f,t);pose.y=Mathf.Lerp(.025f,.018f,t);pose.pitch=Mathf.Lerp(.22f,.10f,t);}
+        else if(f<100){float t=(f-73)/26f;pose.y=Mathf.Lerp(.018f,.125f,t);pose.pitch=Mathf.Lerp(.10f,-.09f,t);}
+        else if(f>=124 && f<165)pose.pitch=Mathf.Lerp(-.09f,1.05f,(f-123)/41f);
+    }
+    IEnumerator Checks(){
+        if(failure!=null){Debug.LogError(failure); Application.Quit(3);yield break;}
+        float start=Time.realtimeSinceStartup;
+        for(;;){
+            yield return new WaitForEndOfFrame();
+            if(frameNo==12 || (!menu && (frameNo==101||frameNo==184||frameNo==194))){
+                if(!menu)scene.Validate();
+                string capture=Path.Combine(checkDir,phase+"-"+mode+"-"+frameNo+".png");
+                var saved=RenderTexture.active;
+                RenderTexture.active=captureTarget;
+                var shot=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
+                shot.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0);
+                shot.Apply();
+                RenderTexture.active=saved;
+                File.WriteAllBytes(capture,shot.EncodeToPNG());Destroy(shot);
+                Debug.Log("SIFT | captured "+capture+" / "+fps.ToString("F1")+" fps");
+            }
+            if(menu && frameNo>=15){phase++;Switch(phase==3?"Grain":phase==5?"Talus":"EXAMM");yield break;}
+            if(mode=="EXAMM" && frameNo==184){
+                var t=scene.ReadStatus();
+                Debug.Log($"SIFT | EXAMM observations {t.samples}, dropped {t.dropped}, bounded reads {t.waits}, local passes {t.passes}, zone {t.grams:F2} g, forecast {t.forecast:F2} g");
+                if(t.samples<175 || t.passes==0 || t.dropped!=0 || !(t.forecast>=0 && t.forecast<=800)){
+                    Debug.LogError("EXAMM controller inactive or invalid");Application.Quit(4);yield break;
+                }
+            }
+            if(!menu && phase==7 && frameNo==16){
+                if(scene.ReadStatus().samples>16){Debug.LogError("Reused EXAMM history");Application.Quit(5);yield break;}
+                Debug.Log("SIFT | PASS repeated scene load");Application.Quit(0);yield break;
+            }
+            if(!menu && frameNo==185){settings=true;SetSlats(21);}
+            if(!menu && frameNo==196){settings=false;SetSlats(7);}
+            if(!menu && frameNo==202){
+                Debug.Log("SIFT | cycle "+mode+" in "+(Time.realtimeSinceStartup-start).ToString("F2")+" s");
+                phase++;Switch("Lab");yield break;
+            }
+        }
+    }
+}

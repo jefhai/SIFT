@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sift · Resting contacts</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ef;color:#192f31;font:15px/1.5 "Segoe UI",sans-serif;--teal:#13685f;--line:#d8dfda;--accent:#aa4825}
+main{max-width:1210px;padding:32px 4% 48px;margin:auto}header{display:flex;justify-content:space-between;border-bottom:1px solid #c3cac5;padding-bottom:14px;align-items:baseline}
+b.brand{font-size:24px;letter-spacing:.14em}small,.meta{color:#536763;font-size:13px}.eyebrow{font:600 12px "Segoe UI",sans-serif;letter-spacing:.13em;text-transform:uppercase;color:var(--teal)}
+h1{font-size:clamp(32px,5vw,54px);line-height:1.1;margin:32px 0 12px;letter-spacing:-.045em}h2{margin:0 0 5px;font-size:21px;line-height:1.3;letter-spacing:-.02em}p{margin:5px 0 12px;max-width:82ch}a{color:#086454}
+.panel{margin-top:18px;background:white;border:1px solid var(--line);padding:21px 24px;border-radius:13px;min-width:0}
+.controls{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:end;gap:12px}
+select,button{font:inherit;color:inherit;cursor:pointer}select{display:block;background:white;border:1px solid #abbcb4;border-radius:6px;padding:7px 11px;margin-top:4px}
+button{padding:7px 12px;background:#f0f4f1;color:#304740;border:0;border-radius:6px}button[aria-pressed=true]{background:var(--teal);color:white}button:hover{box-shadow:0 0 0 1px var(--teal)}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:28px;align-items:center;margin-top:20px}#column svg{display:block;width:100%;max-height:335px}
+#evidence{background:#f2f6f3;border-radius:10px;padding:18px 20px}#evidence strong{font-size:28px;letter-spacing:-.02em}#evidence p{margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(28px,1fr));gap:4px;margin:16px 0 11px;font-variant-numeric:tabular-nums}.cell{border-radius:3px;text-align:center;padding:4px;font-size:13px}.ok{color:#145951;background:#c7e4d7}.miss{color:#933818;background:#f6d5c5}
+.tablebox{overflow:auto;margin:14px -8px 8px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:8px 9px;border-bottom:1px solid #e3e8e5;text-align:right}th:first-child,td:first-child{text-align:left}th{font-size:12px;color:#546762;font-weight:600;background:#f7f9f6}tr.active{background:#e5f5eb}td button{font-size:14px;background:transparent;padding:2px 5px;color:var(--teal);font-weight:600}td.passed{color:#0a6253;font-weight:600}td.failed{color:#a44321}
+footer{margin-top:18px;line-height:2;font-size:14px}.muted{color:#566965}.now{display:flex;gap:6px;flex-wrap:wrap}.legend{font-size:13px;color:#4c635e}.legend b{color:#086454}.legend i{color:#ab4a28;font-style:normal}
+@media(max-width:760px){main{padding:18px 3%}.panel{padding:16px}.layout{grid-template-columns:1fr;gap:18px}.controls{align-items:start}.grid{gap:2px}.cell{font-size:11px;padding:4px 1px}header .meta{max-width:55%;text-align:right}button{padding:6px 9px}}
+</style>
+<main>
+<header><div><b class="brand">SIFT</b> &nbsp; / &nbsp; ContactLab</div><span class="meta" id="study"></span></header>
+<h1>Can a grain hold the weight above it?</h1>
+<p class="muted">A resting contact must carry the load without creeping, opening or bouncing. Follow the weight through a stack, then check how the same model handles sideways slip and a moving bed.</p>
+<section class="panel">
+<div class="controls">
+<label><span class="eyebrow">Contact model</span><select id="model"></select></label>
+<label><span class="eyebrow">Stack size</span><select id="stack"><option value="2">6 grains</option><option value="1">5 grains</option><option value="0">4 grains</option></select></label>
+<div><div class="eyebrow" style="margin-bottom:6px">Load phase</div><div class="now"><button data-phase="gravity">Gravity</button><button data-phase="loaded">Double load</button><button data-phase="unloaded">Release</button></div></div>
+</div>
+<div class="layout"><div id="column"></div><aside id="evidence" aria-live="polite"></aside></div>
+<div class="legend"><b>Green</b> means settled. <i>Rust</i> marks a failed check. Grain sizes are proportional to diameter. The gaps are for readability. The force bars share a scale within each view.</div>
+</section>
+<section class="panel"><h2>Compare the frozen models</h2>
+<p class="muted">Select a row to inspect its stack and depth tests. Counts show how many checks passed. Energy gains count collisions that ended with extra kinetic energy. Lower is better for gains and time.</p>
+<div class="tablebox"><table><thead><tr><th>Model · search seed</th><th>Original / 48</th><th>Depth / 56</th><th>Layers / 45</th><th>3 supports / 12</th><th>Friction / 15</th><th>Gains / 128</th><th>GPU µs</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="meta">Shear memory uses the frozen stiffness model with a stored tangential spring and bounded learned damping. Its weights are identical to the stiffness row with the same seed. Previous runs come from the physics selection study. The fixed 205 N/m control has analytical shear.</p>
+</section>
+<div class="layout" style="align-items:stretch;margin-top:0;gap:18px">
+<section class="panel"><h2>Weight by depth</h2><p id="depthTitle" class="meta"></p>
+<div class="grid" id="depth"></div>
+<div class="legend">Columns give the depth of litter above the grain. Rows give its diameter in mm. <b>✓</b> passed &nbsp; <i>×</i> missed. Hover over a cell for the compression error.</div>
+</section>
+<section class="panel"><h2>28 freely moving grains</h2><div id="bed"></div>
+<div class="meta">The planar bed runs for 80 ms. Early and late kinetic energies include spin. A floor reaction near 100% of the weight can coexist with vibration.</div></section>
+</div>
+<section class="panel"><h2>Two seconds under load</h2>
+<p>Each exported model ran for a million steps. The positions below are means over 8 ms windows ending at 0.1 and 2 seconds. A steady position can still differ from the expected equilibrium.</p>
+<div class="tablebox"><table><thead><tr><th>Model</th><th>Fixture</th><th>Settled / 3</th><th>Largest drift, nm</th><th>Largest position error</th></tr></thead><tbody id="long"></tbody></table></div>
+<a href="creep.csv">All long holds</a></section>
+<section class="panel"><h2>How to read the evidence</h2>
+<p>Every depth case starts just touching and runs for 8,000 steps. The last quarter must stay closed, with relative compression error at most 10% and normalized speed at most 5%.</p>
+<p>A stack layer must carry its target force and match compression within 10% RMS, stay closed and move at most 0.1 mm/s RMS over the final 8 ms of the phase. The three-support count requires uninterrupted support in the tail, at most 5% RMS unbalanced force and at most 0.1 mm/s RMS motion.</p>
+<p>The friction test squeezes one grain between two plates. Both contacts must recover the required shear, normal force and drop after a disturbance, with no tail sliding and little surface motion.</p>
+<p>GPU time covers one inference step for 131,072 contact slots using repeated traces. The small test bed uses CPU integration. The full litter box uses a different time step and contact solver.</p>
+</section>
+<footer><a href="comparison.csv">Per-model data</a> &nbsp; · &nbsp; <a href="loads.csv">Load cases</a> &nbsp; · &nbsp; <a href="gpu_loads.csv">GPU cases</a> &nbsp; · &nbsp; <a href="columns.csv">Stack layers</a> &nbsp; · &nbsp; <a href="pockets.csv">Supports</a> &nbsp; · &nbsp; <a href="inclines.csv">Friction</a> &nbsp; · &nbsp; <a href="bed.csv">Moving bed</a> &nbsp; · &nbsp; <a href="heldout.csv">Impacts</a></footer>
+</main>
+<script>
+const data=/*RESULTS*/null;
+const el=id=>document.getElementById(id);
+const names={stick:'Shear memory',slope:'Stiffness',direct:'Direct force',physics:'Previous',flat205:'Fixed 205 N/m',analytic:'Analytical'};
+const label=r=>names[r.arm]+(r.run.includes('-')?' · '+r.run.split('-')[1]:'');
+const fmt=(v,d=1)=>v===null?'—':v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=v=>v===null?'—':fmt(v*100)+'%';
+const model=el('model'),stack=el('stack');
+let phase='loaded';
+for(const r of data.rows.filter(x=>x.arm==='stick'||x.arm==='analytic')){
+ for(const f of ['pocket','squeeze']){
+    const group=data.holds.filter(x=>x.run===r.run&&x.fixture===f);
+    const n=group.filter(x=>x.settled).length,complete=group.every(x=>x.status==='ok');
+    const drift=Math.max(...group.map(x=>Math.abs(x.drift_nm)));
+    el('long').innerHTML+='<tr><td>'+label(r)+'</td><td>'+(f==='pocket'?'3 supports':'Friction')+'</td><td>'+n+'</td><td>'+(complete?fmt(drift,4):'Incomplete')+'</td><td>'+(complete?fmt(100*Math.max(...group.map(x=>x.error_rel)),2)+'%':'—')+'</td></tr>';
+ }
+}
+el('study').textContent='EXAMM  /  '+fmt(data.count,0)+' candidates  /  2 µs time step';
+model.innerHTML=data.rows.map(r=>'<option value="'+r.run+'">'+label(r)+'</option>').join('');
+function draw(){
+ const r=data.rows.find(x=>x.run===model.value);
+ for(const b of document.querySelectorAll('[data-phase]'))b.setAttribute('aria-pressed',String(b.dataset.phase===phase));
+ const c=data.layers.filter(a=>a.model===r.run&&a.column===+stack.value&&a.phase===phase).reverse();
+ const scale=150/Math.max(...c.flatMap(a=>[a.target_uN,a.tail_mean_uN||0]));
+ const title='Layer support force in micronewtons';
+ let svg='<svg role="img" aria-label="'+title+'" viewBox="0 0 535 '+(c.length*47+57)+'" font-family="Segoe UI, sans-serif" font-size="13" fill="#213f40"><text x="0" y="15">Layer</text><text x="107" y="15">Mean force · µN</text><text x="319" y="15" text-anchor="end">Target</text><text x="404" y="15" text-anchor="end">Measured</text><text x="530" y="15" text-anchor="end">Compression</text>';
+ c.forEach((a,i)=>{
+    const y=i*47+45,color=a.settled?'#157165':'#ae4a26',size=a.upper_radius_mm*13.5;
+    svg+='<g transform="translate(0 '+y+')"><text x="7" y="4">'+(a.layer+1)+'</text><circle cx="63" r="'+size+'" fill="'+color+'" fill-opacity=".15" stroke="'+color+'" stroke-width="1.6"/><rect x="107" y="-5" width="'+(a.target_uN*scale)+'" height="10" fill="#d7e1dc" rx="3"/>';
+    if(!a.failed)svg+='<rect x="107" y="-3" width="'+Math.min(174,Math.max(0,a.tail_mean_uN)*scale)+'" height="6" rx="2" fill="'+color+'"/>';
+    svg+='<text x="319" y="4" text-anchor="end">'+fmt(a.target_uN)+'</text><text x="404" y="4" text-anchor="end" fill="'+color+'">'+fmt(a.tail_mean_uN)+'</text><text x="530" y="4" text-anchor="end">'+(a.failed?'Stopped':fmt(a.tail_mean_um,3)+' µm')+'</text></g>';
+ });
+ el('column').innerHTML=svg+'<path d="M39 '+(c.length*47+23)+'h48" stroke="#627771" stroke-width="3"/><text x="107" y="'+(c.length*47+30)+'">Layer 1 sits on the fixed base.</text></svg>';
+ const b=c.at(-1);
+ el('evidence').innerHTML='<div class="eyebrow">'+label(r)+'</div><strong>'+c.filter(x=>x.settled).length+' of '+c.length+' layers settled</strong><p>The base carries '+fmt(b.target_uN)+' µN at equilibrium. '+(b.top_uN?'The extra load equals the weight of the stack.':phase==='unloaded'?'The extra load has been removed.':'Only gravity acts on the stack.')+'</p><p>'+(b.failed?'This run stopped early. Tail measurements are unavailable.':'Base compression error reached <b>'+pct(b.tail_compression_rmse_rel)+'</b> RMS. The grain above the base moved at <b>'+fmt(1000*b.tail_speed_rms_m_s,4)+' mm/s</b> RMS.')+'</p><div class="meta">'+(r.gpu_agree===null?'CPU control':r.gpu_agree+' of 104 GPU settling outcomes matched the CPU.')+'</div>';
+ const score=(v,t)=>'<td class="'+(v===t?'passed':'')+'">'+v+'</td>';
+ el('rows').innerHTML=data.rows.map(x=>'<tr class="'+(x===r?'active':'')+'"><td><button data-run="'+x.run+'">'+label(x)+'</button></td>'+score(x.legacy,48)+score(x.depth,56)+score(x.columns,45)+score(x.pockets,12)+score(x.friction,15)+'<td class="'+(x.gains?'failed':'passed')+'">'+x.gains+'</td><td>'+fmt(x.gpu_us,2)+'</td></tr>').join('');
+ const cases=data.loads.filter(x=>x[0]===r.run),depths=[...new Set(cases.map(x=>x[1]))];
+ let out='<small>Ø</small>'+depths.map(d=>'<small style="text-align:center">'+d+'</small>').join('');
+ for(const d of new Set(cases.map(x=>x[2]))){
+   out+='<small>'+fmt(d,2)+'</small>';
+   for(const x of cases.filter(y=>y[2]===d)){
+     const note=fmt(d,2)+' mm grain at '+x[1]+' mm depth · '+(x[4]===null?'stopped':pct(x[4])+' compression error');
+     out+='<div title="'+note+'" class="cell '+(x[3]?'ok':'miss')+'">'+(x[3]?'✓':'×')+'</div>';
+   }
+ }
+ el('depthTitle').textContent=label(r)+'  /  '+r.depth+' of 56 settled';
+ el('depth').innerHTML=out;
+ el('bed').innerHTML='<p class="meta">'+label(r)+'</p><p><b>'+fmt(r.early_nJ,2)+' → '+fmt(r.late_nJ,2)+' nJ</b><br>Mean kinetic energy, first and last 10 ms</p><p><b>'+pct(r.floor_ratio)+'</b> of bed weight at the floor<br><b>'+pct(r.bed_peak_ratio)+'</b> peak overlap relative to grain radius<br><b>'+r.escapes+'</b> escapes · '+(r.bed_status==='ok'?'Completed':r.bed_status)+'</p>';
+}
+model.onchange=stack.onchange=draw;
+el('rows').onclick=e=>{if(e.target.dataset.run){model.value=e.target.dataset.run;draw();el('column').scrollIntoView({block:'center'});}};
+for(const b of document.querySelectorAll('[data-phase]'))b.onclick=()=>{phase=b.dataset.phase;draw();};
+draw();
+</script></html>

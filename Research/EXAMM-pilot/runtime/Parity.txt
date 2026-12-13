@@ -1,0 +1,4 @@
+test12 pairs=204 max_full_diff_g=4.974936019e-10 max_rolling32_diff_g=4.988578439e-10 full_mae_g=24.81089539
+test19 pairs=204 max_full_diff_g=4.812363841e-10 max_rolling32_diff_g=4.884554983e-10 full_mae_g=12.92671428
+state_bytes=288
+sequence_batches=2000 batch_length=210 mean_us_per_step_p50=0.1566666667 p95=0.1576190476 p99=0.3123809524 checksum=43159479.53

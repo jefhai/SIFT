@@ -1,0 +1,14 @@
+nodes=14, edges=37, delayed=10, saved_validation_MSE=0.00168255765
+test12 persistence, pairs=204, MAE_g=30.3352424, RMSE_g=70.1308303, negative=0
+test12 complete, pairs=204, MAE_g=24.8108954, RMSE_g=41.8188693, negative=27
+test12 rolling32, pairs=204, MAE_g=30.7156896, RMSE_g=47.8614647, negative=21
+test19 persistence, pairs=204, MAE_g=27.3030858, RMSE_g=53.7042644, negative=0
+test19 complete, pairs=204, MAE_g=12.9267143, RMSE_g=24.8797644, negative=9
+test19 rolling32, pairs=204, MAE_g=21.6734593, RMSE_g=41.2940707, negative=2
+pooled persistence, pairs=408, MAE_g=28.8191641, RMSE_g=62.4599126, negative=0
+pooled complete, pairs=408, MAE_g=18.8688048, RMSE_g=34.407997, negative=36
+pooled rolling32, pairs=408, MAE_g=26.1945745, RMSE_g=44.6985463, negative=23
+max_causal_difference_g=0
+score_MSE=0.00184985977
+rolling32_calls=5000, p50_us=28.9, p95_us=34.4, p99_us=48.9, checksum=721.377929
+causal204_calls=5000, p50_us=98.4, p95_us=101.7, p99_us=117.3, checksum=668.337209

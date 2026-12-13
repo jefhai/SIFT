@@ -1,0 +1,265 @@
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#include <d3d11.h>
+#include <d3dcompiler.h>
+#include <wrl/client.h>
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <memory>
+#include <random>
+#include <stdexcept>
+#include <vector>
+#include <atomic>
+#include <chrono>
+#include "../Shared.h"
+#include "Model.h"
+using Microsoft::WRL::ComPtr;
+using namespace std;
+using Path=std::filesystem::path;
+
+namespace {
+constexpr unsigned N=1850398, CELLS=164*116*104;
+constexpr float h=1.f/480.f;
+struct Axis {float x,y,z,w;};
+struct Frame {Axis c,x,y,z;};
+struct Constants{ Frame now,prev; unsigned total,settling;float g,mu; };
+static_assert(sizeof(Constants)==144);
+Frame frame(Pose p){
+    float cy=cosf(p.yaw),sy=sinf(p.yaw),cx=cosf(p.pitch),sx=sinf(p.pitch);
+    return {{p.x,p.y,p.z,h},{cy,0,-sy,.109f/(p.slats+1)},{sx*sy,cx,sx*cy,float(p.slats)},{cx*sy,-sx,cx*cy,0}};
+}
+Pose mix(Pose a, Pose b, float t){
+    return {a.x+t*(b.x-a.x),a.y+t*(b.y-a.y),a.z+t*(b.z-a.z),a.pitch+t*(b.pitch-a.pitch),a.yaw+t*(b.yaw-a.yaw),b.slats};
+}
+void check(HRESULT hr,const char *what){ if(FAILED(hr)) throw runtime_error(what); }
+vector<char> readFile(const Path& f, size_t bytes=0){
+    ifstream in(f, ios::binary|ios::ate);
+    if(!in || in.tellg()<=0 || (bytes && size_t(in.tellg())!=bytes)) throw runtime_error("Missing or damaged EXAMM scene data");
+    vector<char> data((size_t)in.tellg());
+    if(!in.seekg(0).read(data.data(),data.size())) throw runtime_error("Failed to load EXAMM scene data");
+    return data;
+}
+struct State {
+    ComPtr<ID3D11Device> device;
+    ComPtr<ID3D11Buffer> output, buffers[7],constant;
+    ComPtr<ID3D11UnorderedAccessView> uav[7];
+    ComPtr<ID3D11ComputeShader> predict,solve;
+    Pose previous{};
+    bool first=true;
+    State(ID3D11Device* dev,ID3D11Buffer* dest,const void* bed,const Path& folder):device(dev),output(dest){
+        if(dest){
+            D3D11_BUFFER_DESC dd={};dest->GetDesc(&dd);
+            if(dd.ByteWidth!=N*sizeof(Grain)) throw runtime_error("Grain buffer length mismatch");
+        }
+        auto shader=[&](const char *name,ComPtr<ID3D11ComputeShader>& target){
+            auto b=readFile(folder/name);
+            check(dev->CreateComputeShader(b.data(),b.size(),nullptr,&target),"Compute shader unavailable");
+        };
+        shader("Predict.cso",predict);shader("Solve.cso",solve);
+        vector<Grain> empty(N),sleeping(N,{0,0,0,36});
+        for(int i=0;i<7;i++){
+            UINT size=(i==2 || i==3 || i==6)?4:16;
+            D3D11_BUFFER_DESC d={};
+            d.ByteWidth=(i==2?CELLS:N)*size;d.StructureByteStride=size;
+            d.MiscFlags=D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;
+            d.BindFlags=D3D11_BIND_UNORDERED_ACCESS;
+            D3D11_SUBRESOURCE_DATA init={i==0?bed:(i==1?sleeping.data():empty.data()),0,0};
+            check(dev->CreateBuffer(&d,&init,&buffers[i]),"GPU particle allocation failed");
+            check(dev->CreateUnorderedAccessView(buffers[i].Get(),nullptr,&uav[i]),"GPU view failed");
+        }
+        D3D11_BUFFER_DESC d={};
+        d.ByteWidth=sizeof(Constants);d.BindFlags=D3D11_BIND_CONSTANT_BUFFER;
+        check(dev->CreateBuffer(&d,nullptr,&constant),"Constant buffer failed");
+        initializeAssist(folder);
+    }
+
+    ComPtr<ID3D11ComputeShader> observe,nearby,refine;
+    ComPtr<ID3D11Buffer> counts;
+    ComPtr<ID3D11UnorderedAccessView> countView;
+    struct Sample {
+        ComPtr<ID3D11Buffer> copy;
+        Pose pose;
+        uint64_t step=0;
+    };
+    static constexpr unsigned ringSize=8;
+    Sample samples[ringSize];
+    uint64_t read=0,written=0,tick=0,lastSeen=0;
+    Pose prevObservation{};
+    ExammModel model;
+    // Policy 1 is the shipped solver. The other policies are native tests only.
+    int policy=1;
+    bool synchronize=false;
+    unsigned every=0;
+    atomic<unsigned> passes{0},observations{0},skipped{0},waits{0};
+    atomic<float> grams{0},forecast{0};
+    atomic<int> refinement{0};
+
+    void initializeAssist(const Path& folder){
+        auto load=[&](const char *filename,ComPtr<ID3D11ComputeShader>& cs){
+            auto b=readFile(folder/filename);
+            check(device->CreateComputeShader(b.data(),b.size(),nullptr,&cs),"EXAMM kernels unavailable");
+        };
+        load("Observe.cso",observe);load("Nearby.cso",nearby);load("Refine.cso",refine);
+        D3D11_BUFFER_DESC d={};
+        d.ByteWidth=7*sizeof(UINT);d.StructureByteStride=sizeof(UINT);
+        d.MiscFlags=D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;
+        d.BindFlags=D3D11_BIND_UNORDERED_ACCESS;
+        check(device->CreateBuffer(&d,nullptr,&counts),"EXAMM counter failed");
+        check(device->CreateUnorderedAccessView(counts.Get(),nullptr,&countView),"EXAMM counter view failed");
+        d.StructureByteStride=0;d.MiscFlags=0;d.BindFlags=0;
+        d.Usage=D3D11_USAGE_STAGING;d.CPUAccessFlags=D3D11_CPU_ACCESS_READ;
+        for(auto& entry:samples)
+            check(device->CreateBuffer(&d,nullptr,&entry.copy),"EXAMM sample allocation failed");
+    }
+    static double massOf(const UINT* bins){
+        // Match the seven single-precision radii in Bed.bin, in increasing order.
+        static const auto masses=[](){
+            constexpr double size[]={1,1.19,1.41,1.68,2,2.36,2.8,3.35};
+            vector<double> table;
+            for(int i=0;i<7;i++){
+                double r=float(sqrt(size[i]*size[i+1])*.0005);
+                table.push_back(r*r*r*4.1887902047863905*1600000);
+            }
+            return table;
+        }();
+        double g=0;
+        for(int i=0;i<7;i++)g+=masses[i]*bins[i];
+        return g;
+    }
+    void updateModel(const Sample& s, double held){
+        const Pose& p=s.pose;
+        if(lastSeen==0 || s.step!=lastSeen+8 || p.slats!=prevObservation.slats){
+            model.reset();prevObservation=p;
+        }
+        double input[]={double(p.slats),p.y,p.z,p.pitch,60.*(p.y-prevObservation.y),
+                        60.*(p.z-prevObservation.z),60.*(p.pitch-prevObservation.pitch),held};
+        double raw=model.step(input);
+        if(!isfinite(raw)){model.reset();raw=held;}
+        // Genome 916 predicts a six-frame change. Model.h adds it to held.
+        double future=clamp(raw,0.,800.);
+        const double change=abs(future-held);
+        // Each adaptive interval is a divisor of the 8-step observation period.
+        // No prediction can remove the normal contact solve or move mass directly.
+        every=change>35?2 : change>8?4 : change>1?8 : 0;
+        if(held<.05 && p.y>.100 && input[4]>=0)every=0;
+        prevObservation=p;
+        lastSeen=s.step;
+        grams.store(float(held));forecast.store(float(future));
+        refinement.store(every?8/every:0);
+        observations++;
+    }
+    void consume(ID3D11DeviceContext* ctx){
+        while(read<written){
+            Sample& s=samples[read%ringSize];
+            D3D11_MAPPED_SUBRESOURCE m={};
+            // The driver can buffer many dispatches when rendering offscreen.
+            // Fence the oldest copy only when a prediction would grow stale.
+            bool fence=synchronize || tick>=s.step+16;
+            if(fence && !synchronize)waits++;
+            HRESULT hr=ctx->Map(s.copy.Get(),0,D3D11_MAP_READ,fence?0:D3D11_MAP_FLAG_DO_NOT_WAIT,&m);
+            if(hr==DXGI_ERROR_WAS_STILL_DRAWING)break;
+            if(SUCCEEDED(hr)){
+                double held=massOf(static_cast<const UINT*>(m.pData));
+                ctx->Unmap(s.copy.Get(),0);
+                updateModel(s,held);
+            }else{skipped++;every=0;refinement=0;}
+            read++;
+        }
+        if(tick>lastSeen+48){every=0;refinement=0;}
+    }
+    void advance(ID3D11DeviceContext* ctx,Pose target,int steps){
+        if(first){previous=target;first=false;}
+        ID3D11UnorderedAccessView *list[8],*oldU[8]={},*none[8]={};
+        ID3D11Buffer *oldC=nullptr;
+        ID3D11ComputeShader *oldS=nullptr;
+        ctx->CSGetShader(&oldS,nullptr,nullptr);
+        ctx->CSGetConstantBuffers(0,1,&oldC);
+        ctx->CSGetUnorderedAccessViews(0,8,oldU);
+        for(int i=0;i<7;i++)list[i]=uav[i].Get();
+        list[7]=countView.Get();
+        ctx->CSSetConstantBuffers(0,1,constant.GetAddressOf());
+        ctx->CSSetUnorderedAccessViews(0,8,list,nullptr);
+        const UINT zero[4]={};
+        auto run=[&](ID3D11ComputeShader* kernel,unsigned group){
+            ctx->CSSetShader(kernel,nullptr,0);ctx->Dispatch((N+group-1)/group,1,1);
+        };
+        consume(ctx);
+        Pose a=previous;
+        for(int k=0;k<steps;++k){
+            Pose b=mix(previous,target,float(k+1)/steps);
+            Constants c{frame(b),frame(a),N,0,9.80665f,.56f};
+            c.prev.c.w=(a.x!=b.x || a.y!=b.y || a.z!=b.z || a.yaw!=b.yaw || a.pitch!=b.pitch || a.slats!=b.slats)?1.f:0.f;
+            ctx->UpdateSubresource(constant.Get(),0,nullptr,&c,0,0);
+            ctx->ClearUnorderedAccessViewUint(list[2],zero);
+            run(predict.Get(),256);run(solve.Get(),128);
+            ++tick;
+            unsigned stride=every;
+#ifdef SIFT_EXAMM_TEST
+            if(policy!=1)stride=policy==2?2:(policy==3?4:0);
+#endif
+            if(stride && tick%stride==0){
+                ctx->ClearUnorderedAccessViewUint(list[2],zero);
+                run(nearby.Get(),256);run(refine.Get(),128);passes++;
+            }
+            if(tick%8==0){
+                if(written-read<ringSize){
+                    Sample& slot=samples[written%ringSize];
+                    slot.step=tick;slot.pose=b;
+                    ctx->ClearUnorderedAccessViewUint(list[7],zero);
+                    run(observe.Get(),256);
+                    ctx->CSSetUnorderedAccessViews(7,1,none,nullptr);
+                    ctx->CopyResource(slot.copy.Get(),counts.Get());
+                    ctx->CSSetUnorderedAccessViews(7,1,list+7,nullptr);
+                    written++;
+                    if(synchronize)consume(ctx);
+                }else{skipped++;}
+            }
+            a=b;
+        }
+        previous=target;
+        ctx->CSSetUnorderedAccessViews(0,8,none,nullptr);
+        if(output)ctx->CopyResource(output.Get(),buffers[0].Get());
+        ctx->CSSetUnorderedAccessViews(0,8,oldU,nullptr);
+        ctx->CSSetConstantBuffers(0,1,&oldC);
+        ctx->CSSetShader(oldS,nullptr,0);
+        if(oldS)oldS->Release();
+        if(oldC)oldC->Release();
+        for(auto *i:oldU)if(i)i->Release();
+    }
+};
+}
+
+#ifndef SIFT_EXAMM_TEST
+// Each queued command holds its own world reference through a scene switch.
+struct Scene{ shared_ptr<State> state; };
+struct Packet{ shared_ptr<State> keep; Pose target; int steps; };
+static string problem;
+#define API extern "C" __declspec(dllexport)
+API const char* Error(){return problem.c_str();}
+API Scene* Open(ID3D11Buffer* target,const wchar_t* folder) try{
+    if(!target)throw runtime_error("D3D11 output target missing");
+    ComPtr<ID3D11Device> dev; target->GetDevice(&dev);
+    auto data=readFile(Path(folder)/"Bed.bin",N*16);
+    return new Scene{make_shared<State>(dev.Get(),target,data.data(),folder)};
+}catch(exception&e){problem=e.what();return nullptr;}
+API Packet* Queue(Scene* s,const Pose* p,int steps){return new Packet{s->state,*p,clamp(steps,0,16)};}
+static void __stdcall execute(int,void* data){
+    unique_ptr<Packet> packet((Packet*)data);
+    ComPtr<ID3D11DeviceContext> ctx;packet->keep->device->GetImmediateContext(&ctx);
+    packet->keep->advance(ctx.Get(),packet->target,packet->steps);
+}
+API void* Callback(){return (void*)execute;}
+struct Telemetry{float grams,forecast;int level;unsigned passes,samples,dropped,waits;};
+API void Status(Scene* scene,Telemetry* t){
+    auto& s=*scene->state;
+    *t={s.grams.load(),s.forecast.load(),s.refinement.load(),s.passes.load(),s.observations.load(),s.skipped.load(),s.waits.load()};
+}
+API void Destroy(Scene* s){delete s;}
+#endif
+
+

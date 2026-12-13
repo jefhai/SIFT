@@ -1,0 +1,8 @@
+# Preserve source and measurement bytes, including SHA-256-verified CSV files.
+* -text
+*.dll binary
+*.cso binary
+*.bin binary
+*.png binary
+*.ttf binary
+*.ico binary

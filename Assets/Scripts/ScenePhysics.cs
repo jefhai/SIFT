@@ -1,0 +1,144 @@
+using System;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Rendering;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+
+[StructLayout(LayoutKind.Sequential)]
+public struct Pose {
+    public float x,y,z,pitch,yaw;
+    public int slats;
+    public Vector3 position => new Vector3(x,y,z);
+    public Quaternion rotation => Quaternion.AngleAxis(yaw*Mathf.Rad2Deg,Vector3.up)*Quaternion.AngleAxis(pitch*Mathf.Rad2Deg,Vector3.right);
+    public static Pose Default(int slots) => new Pose{x=.085f,y=.092f,z=.012f,pitch=.22f,yaw=-.15f,slats=slots};
+}
+
+// DLL code is loaded on demand once per process. Each scene gets a fresh world.
+// Pending render callbacks retain native GPU resources past the scene boundary.
+public sealed class ScenePhysics : IDisposable {
+    [StructLayout(LayoutKind.Sequential)]
+    public struct Telemetry {
+        public float grams,forecast;
+        public int level;
+        public uint passes,samples,dropped,waits;
+    }
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate void GetStatus(IntPtr state,out Telemetry data);
+    GetStatus status;
+    public Telemetry ReadStatus(){
+        Telemetry snapshot=default;
+        if(world!=IntPtr.Zero && status!=null)status(world,out snapshot);
+        return snapshot;
+    }
+    [DllImport("kernel32",CharSet=CharSet.Unicode,SetLastError=true)] static extern IntPtr LoadLibraryW(string path);
+    [DllImport("kernel32",CharSet=CharSet.Ansi,ExactSpelling=true)] static extern IntPtr GetProcAddress(IntPtr module,string name);
+    static readonly Dictionary<string,IntPtr> code=new Dictionary<string,IntPtr>();
+    IntPtr module, world, callback;
+    T Bind<T>(string name) where T:Delegate {
+        var p=GetProcAddress(module,name);
+        if(p==IntPtr.Zero)throw new MissingMethodException(name);
+        return Marshal.GetDelegateForFunctionPointer<T>(p);
+    }
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr Create(int seed);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr Open(IntPtr output,[MarshalAs(UnmanagedType.LPWStr)]string path);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr Fetch();
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr Enqueue(IntPtr state,ref Pose pose,int n);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate void Tick(IntPtr state,float dt,ref Pose pose);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Copy(IntPtr state,IntPtr dest,int capacity);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate double Weigh(IntPtr state);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate void Release(IntPtr state);
+    Release release;
+    Tick tick;
+    Copy read;
+    Enqueue queue;
+    Weigh mass;
+    CommandBuffer events;
+    GCHandle pin;
+    Vector4[] staging;
+    ComputeBuffer grains;
+    public int Count {get;private set;}
+    public double Kilograms => mass==null ? 8.35780756 : mass(world);
+    public ComputeBuffer Data=>grains;
+    public const int FullCount=1850398;
+    public bool Full=>queue!=null;
+    public ScenePhysics(string name,Pose pose){
+        try{
+            string root=Path.Combine(Application.streamingAssetsPath,"Approaches");
+            if(name=="Lab"){
+                // A static slice from the same granular bed keeps the menu light.
+                Count=398000;
+                var data=new Vector4[Count];
+                using(var file=new BinaryReader(File.OpenRead(Path.Combine(root,"02-Grain","Bed.bin")))){
+                    file.BaseStream.Seek(-16*Count,SeekOrigin.End);
+                    for(int i=0;i<Count;i++)data[i]=new Vector4(file.ReadSingle(),file.ReadSingle(),file.ReadSingle(),file.ReadSingle());
+                }
+                grains=new ComputeBuffer(Count,16);
+                grains.SetData(data);
+                return;
+            }
+            if(name!="Grain" && name!="Talus" && name!="EXAMM")throw new InvalidOperationException("Unknown approach");
+            string dir=Path.Combine(root,name=="EXAMM"?"03-EXAMM":name=="Grain"?"02-Grain":"01-Talus");
+            string fileName=Path.Combine(dir,name+".dll");
+            if(!code.TryGetValue(fileName,out module)){
+                module=LoadLibraryW(fileName);
+                if(module==IntPtr.Zero)throw new Exception("Could not load "+name+".dll ("+Marshal.GetLastWin32Error()+")");
+                code.Add(fileName,module);
+            }
+            release=Bind<Release>("Destroy");
+            if(name!="Talus"){
+                if(SystemInfo.graphicsDeviceType!=GraphicsDeviceType.Direct3D11)throw new Exception(name+" requires Direct3D 11");
+                if(name=="EXAMM")status=Bind<GetStatus>("Status");
+                Count=FullCount;
+                grains=new ComputeBuffer(Count,16);
+                queue=Bind<Enqueue>("Queue");
+                callback=Bind<Fetch>("Callback")();
+                events=new CommandBuffer(){name="Sift / advance GPU contacts"};
+                world=Bind<Open>("Open")(grains.GetNativeBufferPtr(),dir);
+                if(world==IntPtr.Zero)throw new Exception(Marshal.PtrToStringAnsi(Bind<Fetch>("Error")()));
+            }else{
+                tick=Bind<Tick>("Step");
+                read=Bind<Copy>("Read");
+                mass=Bind<Weigh>("Mass");
+                staging=new Vector4[700000];
+                pin=GCHandle.Alloc(staging,GCHandleType.Pinned);
+                grains=new ComputeBuffer(staging.Length,16);
+                world=Bind<Create>("Create")(29);
+            }
+            Advance(pose,0);
+            Debug.Log($"SIFT | loaded {fileName}, {Count} display particles, {Kilograms:F6} kg");
+        }catch{Dispose();throw;}
+    }
+    public void Advance(Pose pose,int steps){
+        if(Full){
+            events.Clear();
+            events.IssuePluginEventAndData(callback,1,queue(world,ref pose,steps));
+            Graphics.ExecuteCommandBuffer(events);
+        }else if(tick!=null){
+            tick(world,steps/480f,ref pose);
+            Count=read(world,pin.AddrOfPinnedObject(),staging.Length);
+            grains.SetData(staging,0,0,Count);
+        }
+    }
+    public void Validate(){
+        Vector4[] points=new Vector4[Count];
+        grains.GetData(points,0,0,Count);
+        int lifted=0;
+        double sum=0,mean=0;
+        float top=0;
+        foreach(var p in points){
+            if(!(p.w>0 && p.w<.003f && Mathf.Abs(p.x)<.252f && p.y>=-.010f && p.y<.5f && Mathf.Abs(p.z)<.177f))
+                throw new Exception("Invalid particle "+p.ToString("F6"));
+            sum+=p.w*p.w*p.w*(Math.PI*4/3*1600);mean+=p.y;
+            if(p.y>.075f)lifted++;
+            top=Mathf.Max(top,p.y);
+        }
+        if(Full && Math.Abs(sum-8.35780756)>.00001)throw new Exception("Full bed lost mass");
+        Debug.Log($"SIFT | checked {Count} grains, {Kilograms:F6} kg, {lifted} above 75 mm, mean {mean*1000/Count:F2} mm, top {top*1000:F2} mm");
+    }
+    public void Dispose(){
+        if(world!=IntPtr.Zero){release(world);world=IntPtr.Zero;}
+        if(pin.IsAllocated)pin.Free();
+        events?.Release();events=null;
+        grains?.Release();grains=null;
+    }
+}
