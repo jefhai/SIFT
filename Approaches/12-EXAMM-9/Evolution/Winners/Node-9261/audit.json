@@ -1,0 +1,33 @@
+{
+  "seed": 9261,
+  "budget": 900,
+  "iterations": 5,
+  "best": {
+    "order": "834",
+    "id": "834",
+    "valid_mse": "0.0279210840559804",
+    "reset_mse": "0.0362488580415788",
+    "hidden": "3",
+    "depth": "3",
+    "lag_edges": "3",
+    "state_words": "3",
+    "feedback": "1",
+    "parameters": "247",
+    "late_mse": "0.0222314036508379",
+    "bias_mse": "0.00122009921813042",
+    "gate_error": "0.0758463541666667",
+    "graph": "0a252c25880c43f9",
+    "selection": "0.0388856940090159",
+    "accepted": "1",
+    "best_id": "834"
+  },
+  "eligible": 427,
+  "parity_max_abs": 2.9359975117770887e-08,
+  "replayed_mse": 0.027921084055980424,
+  "sha256": {
+    "winner.json": "33675abc29864680f1e90ea8bda8133a193682548a191ec234a32fe76350a466",
+    "winner.bin": "0ff3d121c455c8d518b3b824aa734ffe33e8fe1e5f33fdfc374a1ae006991a7e",
+    "parity.bin": "50d5739eb5de8453f1b16346f0d85da25e644a524955e13aa0ac1ee022132f0b",
+    "candidates.csv": "2d6d22c27a54f1cf1735590b38ca03aaab0984c18aab03b9cfd025c025369395"
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "2": {
+    "roll_avg": {
+      "mean": 0.28182162865996363,
+      "prior_mean": 0.2893745121856531,
+      "reduction_pct": 2.61007214099207,
+      "lower": 19,
+      "cases": 30,
+      "paired_interval_pct": [
+        0.8109317055374419,
+        4.459824403050117
+      ]
+    },
+    "final": {
+      "mean": 0.22557403594255448,
+      "prior_mean": 0.24267829954624176,
+      "reduction_pct": 7.048122405533874,
+      "lower": 25,
+      "cases": 30,
+      "paired_interval_pct": [
+        4.503684744517464,
+        9.679955782241283
+      ]
+    },
+    "deposit": {
+      "mean": 0.17866169847548008,
+      "prior_mean": 0.5106712738672893,
+      "reduction_pct": 65.01434335194077,
+      "lower": 28,
+      "cases": 30,
+      "paired_interval_pct": [
+        54.53002810835074,
+        73.4626140443821
+      ]
+    },
+    "particles": {
+      "total": 38104,
+      "prior_total": 38104
+    },
+    "prediction_ever_outside": {
+      "total": 0,
+      "prior_total": 7100
+    },
+    "prediction_end_outside": {
+      "total": 0,
+      "prior_total": 2
+    },
+    "prediction_final_static_ids": {
+      "total": 8665,
+      "prior_total": 37616
+    }
+  },
+  "2-short": {
+    "short_avg": {
+      "mean": 0.061377825153370695,
+      "prior_mean": 0.04372633422414462,
+      "reduction_pct": -40.36810137969296,
+      "lower": 0,
+      "cases": 30,
+      "paired_interval_pct": [
+        -45.42399167944874,
+        -35.37473701876429
+      ]
+    }
+  },
+  "3": {
+    "roll_avg": {
+      "mean": 0.192426750138402,
+      "prior_mean": 0.2061234739422798,
+      "reduction_pct": 6.644912169350137,
+      "lower": 100,
+      "cases": 100,
+      "paired_interval_pct": [
+        6.020031517088711,
+        7.3013183604123855
+      ]
+    },
+    "final": {
+      "mean": 0.16816725321114062,
+      "prior_mean": 0.18373568654060363,
+      "reduction_pct": 8.473276815509955,
+      "lower": 99,
+      "cases": 100,
+      "paired_interval_pct": [
+        7.650518192060226,
+        9.332580582846564
+      ]
+    },
+    "ke_peak_ratio": {
+      "median": 7.921502006127286,
+      "prior_median": 4.078975540286299,
+      "closer_to_one": 0
+    },
+    "particles": {
+      "total": 996690,
+      "prior_total": 996690
+    },
+    "prediction_ever_outside": {
+      "total": 0,
+      "prior_total": 108724
+    },
+    "prediction_end_outside": {
+      "total": 0,
+      "prior_total": 9
+    },
+    "prediction_final_static_ids": {
+      "total": 555839,
+      "prior_total": 966617
+    }
+  }
+}

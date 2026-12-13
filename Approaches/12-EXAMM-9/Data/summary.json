@@ -1,0 +1,90 @@
+{
+  "train": {
+    "cases": 800,
+    "each_family": 80,
+    "centre_steps": 11059200
+  },
+  "valid": {
+    "cases": 100,
+    "each_family": 10,
+    "centre_steps": 1382400
+  },
+  "test": {
+    "cases": 100,
+    "each_family": 10,
+    "centre_steps": 1382400
+  },
+  "unique_initial_frames": 1000,
+  "train_by_family": {
+    "Flight": {
+      "cases_touching_plate": 0,
+      "worst_overlap_fraction": 0.372974,
+      "peak_speed_m_s": 1.073373,
+      "fraction_moving_over_40_um": 0.223843,
+      "centre_below_floor_fraction": 0.0
+    },
+    "Settled": {
+      "cases_touching_plate": 0,
+      "worst_overlap_fraction": 0.183127,
+      "peak_speed_m_s": 0.547427,
+      "fraction_moving_over_40_um": 0.049297,
+      "centre_below_floor_fraction": 0.0
+    },
+    "Compressed": {
+      "cases_touching_plate": 0,
+      "worst_overlap_fraction": 0.741415,
+      "peak_speed_m_s": 1.979287,
+      "fraction_moving_over_40_um": 0.341715,
+      "centre_below_floor_fraction": 0.0
+    },
+    "Release": {
+      "cases_touching_plate": 0,
+      "worst_overlap_fraction": 0.740925,
+      "peak_speed_m_s": 2.514265,
+      "fraction_moving_over_40_um": 0.353625,
+      "centre_below_floor_fraction": 0.0
+    },
+    "Lift": {
+      "cases_touching_plate": 80,
+      "worst_overlap_fraction": 0.937565,
+      "peak_speed_m_s": 1.230897,
+      "fraction_moving_over_40_um": 0.587306,
+      "centre_below_floor_fraction": 0.0
+    },
+    "Incline": {
+      "cases_touching_plate": 80,
+      "worst_overlap_fraction": 0.926784,
+      "peak_speed_m_s": 1.925117,
+      "fraction_moving_over_40_um": 0.548324,
+      "centre_below_floor_fraction": 0.0
+    },
+    "Slats": {
+      "cases_touching_plate": 80,
+      "worst_overlap_fraction": 0.913865,
+      "peak_speed_m_s": 1.186833,
+      "fraction_moving_over_40_um": 0.436518,
+      "centre_below_floor_fraction": 0.0
+    },
+    "Bores": {
+      "cases_touching_plate": 80,
+      "worst_overlap_fraction": 0.940742,
+      "peak_speed_m_s": 1.768974,
+      "fraction_moving_over_40_um": 0.520296,
+      "centre_below_floor_fraction": 0.0
+    },
+    "Push": {
+      "cases_touching_plate": 80,
+      "worst_overlap_fraction": 1.623834,
+      "peak_speed_m_s": 3.303804,
+      "fraction_moving_over_40_um": 0.602854,
+      "centre_below_floor_fraction": 0.0
+    },
+    "Turn": {
+      "cases_touching_plate": 80,
+      "worst_overlap_fraction": 1.389563,
+      "peak_speed_m_s": 3.141248,
+      "fraction_moving_over_40_um": 0.57002,
+      "centre_below_floor_fraction": 0.0
+    }
+  }
+}

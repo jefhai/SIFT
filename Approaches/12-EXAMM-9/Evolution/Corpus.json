@@ -1,0 +1,35 @@
+{
+  "train": {
+    "cases": 800,
+    "windows": 179200,
+    "steps": 5734400,
+    "tensor_sha256": "3aed30de481d1a839e8ad905a2100723c1c499989f5521cae96aec336670a5f8",
+    "window_index_sha256": "5cbaaa455c18afa9b8da112e354ebde75c5dcb2d3e9c2f967ce7acc59bcdd75b",
+    "tool": 47240,
+    "dense": 80997,
+    "rest": 53270,
+    "fast": 72808
+  },
+  "valid": {
+    "cases": 100,
+    "windows": 22400,
+    "steps": 716800,
+    "tensor_sha256": "9f7ad9ceb068f4ec28bf15208da23ed763c4b83044feacf11ccab879765ffd38",
+    "window_index_sha256": "9ffd0f3513361a8cf6a1a6eecc42608756d7f6f0df8de6a25632eba33be89b15",
+    "tool": 6010,
+    "dense": 10456,
+    "rest": 6432,
+    "fast": 9284
+  },
+  "test": {
+    "cases": 100,
+    "windows": 22400,
+    "steps": 716800,
+    "tensor_sha256": "52290237ae2fe02ed6bd95f3464eb575fda8a661c31c682fbb306defdf1085f2",
+    "window_index_sha256": "f1b31c9df5aed4dd9494eb41f991c9432b0ae99a27a5de2bd0264f09ae2c47d5",
+    "tool": 5991,
+    "dense": 10373,
+    "rest": 6898,
+    "fast": 9183
+  }
+}

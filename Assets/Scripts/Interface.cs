@@ -5,7 +5,7 @@ using UnityEngine;
 public partial class Studio {
     // Fit the complete selector in a smaller window without shrinking the
     // scene shortcuts to accommodate the wider simulation telemetry strip.
-    float Scale=>menu ? Mathf.Min(Screen.height/1140f,Screen.width/970f)
+    float Scale=>menu ? Mathf.Min(Screen.height/(315f+75f*menuScenes.Length),Screen.width/970f)
                       : Mathf.Min(Screen.height/900f,Screen.width/1160f);
     float Width=>Screen.width/Scale;
     float Height=>Screen.height/Scale;
@@ -74,6 +74,7 @@ public partial class Studio {
         "EXAMM6"=>"EXAMM - 6",
         "EXAMM7"=>"EXAMM - 7",
         "EXAMM8"=>"EXAMM - 8",
+        "EXAMM9"=>"EXAMM - 9",
         _=>name
     };
     void Entry(float x,float y,int key,string name,string caption){
@@ -88,7 +89,7 @@ public partial class Studio {
         float badge=x+r.width-55;
         if(primary)Say(badge-66,y+16,54,35,"ENTER",15,Paper,mono,TextAnchor.MiddleRight);
         Box(badge,y+16,35,35,primary?Orange:Hex(0xE4EBE4),10);
-        Say(badge,y+15,35,35,key<0?"F1":key.ToString(),19,primary?Paper:Sea,bold,TextAnchor.MiddleCenter);
+        Say(badge,y+15,35,35,key<0?"F"+(-key):key.ToString(),19,primary?Paper:Sea,bold,TextAnchor.MiddleCenter);
         if(Press(r))Switch(name);
     }
     void MainMenu(){
@@ -113,8 +114,9 @@ public partial class Studio {
     void Dashboard(){
         float right=Width-30;
         if(Button(30,27,114,49,"‹   Scenes"))Switch("Lab");
-        float titleWidth=(contactStats || mode=="EXAMM8")?324:mode=="EXAMM"?300:mode=="Grain"?279:234;
-        float countX=(contactStats || mode=="EXAMM8")?309:mode=="EXAMM"?285:263;
+        bool wide=contactStats || mode=="EXAMM8" || mode=="EXAMM9";
+        float titleWidth=wide?324:mode=="EXAMM"?300:mode=="Grain"?279:234;
+        float countX=wide?309:mode=="EXAMM"?285:263;
         Box(154,27,titleWidth,49,Paper,12);
         Box(174,47,10,10,(paused||settings)?Orange:Hex(0x388C76),5);
         Say(196,26,countX-196,49,!learned && mode=="EXAMM7"?"E7 · Uniform":!learned && mode=="EXAMM6"?"E6 · Control":mode=="EXAMM5" && !learned?"E5 · Control":SceneLabel(mode),19,Ink,bold);

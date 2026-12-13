@@ -1,0 +1,56 @@
+[
+  {
+    "dim": 2,
+    "points": 16,
+    "seed_displacement_mm": 0.015,
+    "max_axis_mm": 4.820493994327984e-07,
+    "active_messages": 6,
+    "zeroed_by_classifier": 1,
+    "max_exchange_axis_mm": 0.07335529442790535
+  },
+  {
+    "dim": 2,
+    "points": 16,
+    "seed_displacement_mm": 0.03,
+    "max_axis_mm": 7.58331476317468e-07,
+    "active_messages": 8,
+    "zeroed_by_classifier": 1,
+    "max_exchange_axis_mm": 0.06483713219038045
+  },
+  {
+    "dim": 2,
+    "points": 16,
+    "seed_displacement_mm": 0.3,
+    "max_axis_mm": 7.43874228225885e-07,
+    "active_messages": 49,
+    "zeroed_by_classifier": 16,
+    "max_exchange_axis_mm": 0.14454862776380126
+  },
+  {
+    "dim": 3,
+    "points": 64,
+    "seed_displacement_mm": 0.015,
+    "max_axis_mm": 2.605238257559402e-07,
+    "active_messages": 2,
+    "zeroed_by_classifier": 13,
+    "max_exchange_axis_mm": 0.040445875108502394
+  },
+  {
+    "dim": 3,
+    "points": 64,
+    "seed_displacement_mm": 0.03,
+    "max_axis_mm": 6.153944714926141e-07,
+    "active_messages": 6,
+    "zeroed_by_classifier": 12,
+    "max_exchange_axis_mm": 0.045271430734004456
+  },
+  {
+    "dim": 3,
+    "points": 64,
+    "seed_displacement_mm": 0.3,
+    "max_axis_mm": 1.6796271267209971e-06,
+    "active_messages": 92,
+    "zeroed_by_classifier": 228,
+    "max_exchange_axis_mm": 0.1571527247309128
+  }
+]

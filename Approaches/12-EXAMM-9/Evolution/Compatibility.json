@@ -1,0 +1,52 @@
+[
+  {
+    "folder": "0001-Flight-train",
+    "rows": 13824,
+    "sidewall_changed": 3047
+  },
+  {
+    "folder": "0002-Settled-train",
+    "rows": 13824,
+    "sidewall_changed": 1759
+  },
+  {
+    "folder": "0003-Compressed-train",
+    "rows": 13824,
+    "sidewall_changed": 3225
+  },
+  {
+    "folder": "0004-Release-train",
+    "rows": 13824,
+    "sidewall_changed": 2454
+  },
+  {
+    "folder": "0005-Lift-train",
+    "rows": 13824,
+    "sidewall_changed": 1586
+  },
+  {
+    "folder": "0006-Incline-train",
+    "rows": 13824,
+    "sidewall_changed": 2103
+  },
+  {
+    "folder": "0007-Slats-train",
+    "rows": 13824,
+    "sidewall_changed": 1342
+  },
+  {
+    "folder": "0008-Bores-train",
+    "rows": 13824,
+    "sidewall_changed": 3229
+  },
+  {
+    "folder": "0009-Push-train",
+    "rows": 13824,
+    "sidewall_changed": 2488
+  },
+  {
+    "folder": "0010-Turn-train",
+    "rows": 13824,
+    "sidewall_changed": 1572
+  }
+]

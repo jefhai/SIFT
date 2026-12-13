@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="494" viewBox="0 0 1040 494" role="img" aria-labelledby="title desc">
+<title id="title">Response to a mirrored divider pulse</title>
+<desc id="desc">Measured CPU contact paths. Mean horizontal half-difference in millimetres over four steps. The paired control includes only grains clear of the divider in both experiments.</desc>
+<rect width="1040" height="494" fill="#fff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="30" y="41" fill="#123044" font-size="30" font-weight="700" text-anchor="start">Motion through a contact chain</text>
+<text x="30" y="74" fill="#123044" font-size="19" font-weight="400" text-anchor="start">CPU experiment   /   Six independent piles   /   Mean horizontal half-difference in mm</text>
+<path d="M65,399h438" stroke="#d1e0e4"/>
+<text x="49" y="405" fill="#123044" font-size="17" font-weight="400" text-anchor="end">0</text>
+<path d="M65,344h438" stroke="#d1e0e4"/>
+<text x="49" y="350" fill="#123044" font-size="17" font-weight="400" text-anchor="end">1</text>
+<path d="M65,289h438" stroke="#d1e0e4"/>
+<text x="49" y="295" fill="#123044" font-size="17" font-weight="400" text-anchor="end">2</text>
+<path d="M65,234h438" stroke="#d1e0e4"/>
+<text x="49" y="240" fill="#123044" font-size="17" font-weight="400" text-anchor="end">3</text>
+<path d="M65,179h438" stroke="#d1e0e4"/>
+<text x="49" y="185" fill="#123044" font-size="17" font-weight="400" text-anchor="end">4</text>
+<path d="M65,124h438" stroke="#d1e0e4"/>
+<text x="49" y="130" fill="#123044" font-size="17" font-weight="400" text-anchor="end">5</text>
+<text x="65.0" y="428" fill="#123044" font-size="17" font-weight="400" text-anchor="middle">0</text>
+<text x="174.5" y="428" fill="#123044" font-size="17" font-weight="400" text-anchor="middle">1</text>
+<text x="284.0" y="428" fill="#123044" font-size="17" font-weight="400" text-anchor="middle">2</text>
+<text x="393.5" y="428" fill="#123044" font-size="17" font-weight="400" text-anchor="middle">3</text>
+<text x="503.0" y="428" fill="#123044" font-size="17" font-weight="400" text-anchor="middle">4</text>
+<text x="284" y="464" fill="#123044" font-size="18" font-weight="400" text-anchor="middle">Pulse step at 120 Hz</text>
+<polyline points="65.0,399.0 174.5,342.40214653225127 284.0,277.7275996888077 393.5,214.0583586704295 503.0,150.28470214791668" stroke="#bd530f" stroke-width="4" fill="none"/>
+<circle cx="65.0" cy="399.0" r="4.5" fill="#bd530f"/>
+<circle cx="174.5" cy="342.40214653225127" r="4.5" fill="#bd530f"/>
+<circle cx="284.0" cy="277.7275996888077" r="4.5" fill="#bd530f"/>
+<circle cx="393.5" cy="214.0583586704295" r="4.5" fill="#bd530f"/>
+<circle cx="503.0" cy="150.28470214791668" r="4.5" fill="#bd530f"/>
+<text x="518" y="156.28470214791668" fill="#bd530f" font-size="17" font-weight="700" text-anchor="start">Direct  78</text>
+<polyline points="65.0,399.0 174.5,376.0452768832273 284.0,323.92664400641775 393.5,272.7542201493387 503.0,225.75573739567733" stroke="#007565" stroke-width="4" fill="none"/>
+<circle cx="65.0" cy="399.0" r="4.5" fill="#007565"/>
+<circle cx="174.5" cy="376.0452768832273" r="4.5" fill="#007565"/>
+<circle cx="284.0" cy="323.92664400641775" r="4.5" fill="#007565"/>
+<circle cx="393.5" cy="272.7542201493387" r="4.5" fill="#007565"/>
+<circle cx="503.0" cy="225.75573739567733" r="4.5" fill="#007565"/>
+<text x="518" y="231.75573739567733" fill="#007565" font-size="17" font-weight="700" text-anchor="start">Relayed  714</text>
+<polyline points="65.0,399.0 174.5,399.0 284.0,399.0 393.5,399.0 503.0,399.0" stroke="#597082" stroke-width="4" fill="none"/>
+<circle cx="65.0" cy="399.0" r="4.5" fill="#597082"/>
+<circle cx="174.5" cy="399.0" r="4.5" fill="#597082"/>
+<circle cx="284.0" cy="399.0" r="4.5" fill="#597082"/>
+<circle cx="393.5" cy="399.0" r="4.5" fill="#597082"/>
+<circle cx="503.0" cy="399.0" r="4.5" fill="#597082"/>
+<text x="518" y="405.0" fill="#597082" font-size="17" font-weight="700" text-anchor="start">Unreached  72</text>
+<rect x="698" y="124" width="313" height="276" rx="10" fill="#edf5f4"/>
+<text x="720" y="159" fill="#123044" font-size="22" font-weight="700" text-anchor="start">435 matched grains</text>
+<text x="720" y="192" fill="#123044" font-size="17" font-weight="400" text-anchor="start">No direct divider force</text>
+<text x="720" y="215" fill="#123044" font-size="17" font-weight="400" text-anchor="start">in either experiment</text>
+<text x="720" y="266" fill="#123044" font-size="18" font-weight="400" text-anchor="start">Pairs on</text>
+<text x="984" y="266" fill="#007565" font-size="22" font-weight="700" text-anchor="end">2.755 mm</text>
+<text x="720" y="321" fill="#123044" font-size="18" font-weight="400" text-anchor="start">Pairs off</text>
+<text x="984" y="321" fill="#007565" font-size="22" font-weight="700" text-anchor="end">0.000 mm</text>
+<text x="720" y="375" fill="#123044" font-size="17" font-weight="400" text-anchor="start">Mean response at step 4</text>
+</g></svg>

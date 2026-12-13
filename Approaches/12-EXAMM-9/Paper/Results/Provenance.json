@@ -1,0 +1,62 @@
+{
+  "sha256": {
+    "Evolution/Window.cpp": "42d9086431ed770284e2160b5154573dfe823fe481b4d82da17cc562811bcf87",
+    "Features.h": "ff85d87eafb5dc8e987d8f3c701c5b8062a542f034378d34ede081cdb884dd1d",
+    "../11-EXAMM-8/Features.h": "ff85d87eafb5dc8e987d8f3c701c5b8062a542f034378d34ede081cdb884dd1d",
+    "Train/Emit.py": "d8f354610f06cedd58c7ccb59648049b472555dd2006b783850c248ea7d6bed8",
+    "Train/Export.py": "b1456c668f9ac17bc3852bd7c57f319d3e10316f01c4c893c79b4cd11f4bde69",
+    "Train/motion.json": "dae07302ef4c37cb8812e062fafb1117ced0afda851994ac9f0fc908d036ee10",
+    "Train/edge.json": "c0b7393420930c3363ce4905e41a0dca7250bce9ec2b84cb352c8e29563bb6be",
+    "Motion.hlsl": "6b289e7b643ca5aba6d858a59a7f24bad5de60fd905b82d634885bd92a6800e2",
+    "Edge.hlsl": "8be09967e38265d978c63811f6f1040b37cf5ba517f6706f5940b54838f72d5b",
+    "Contacts.hlsl": "08943c26863bed9cbda5826568e9d580032477024d6376c353a5617ec60e097b",
+    "EXAMM9.cpp": "bf465743885ec5bb155acfc98b2c1958a4c027780156cf2da6dce2de635d1705",
+    "../11-EXAMM-8/Gate/Gate.hlsl": "d63db2814c208cb37597f8e403952a4ec625644b10e5f7f78689754813092dfe",
+    "../11-EXAMM-8/Gate/gate.json": "7d8095b825b8580ec15dfc3ea1e65e269636545ca283c040e13045e23e93fcf1",
+    "Paper/Frozen.cpp": "00ef0946acf5f1d5dacb9ce742f80dfc78df80c738f6d527d191a6f4ea361855",
+    "Paper/Run.py": "678b2e74a387e7624dd2ae446806f902745b25e6996250e82814ddf3b1d26cb2",
+    "Paper/Probe.py": "fa2a7e53afaf9821bad048c3c0a0f472584fde68bf720bf0bf538001f254ce2e",
+    "Gate.hlsl": "f96359c301e927f8eea0f9feeea16696bddd6b3b1bf5a9230d7609fb448d688c"
+  },
+  "exe_sha256": "d6081d51c0c94b81e0bfcc050082b5dcba453c7c5b1f6c946322caa5ebab416e",
+  "flags": [
+    "-std=c++20",
+    "-O3",
+    "-static",
+    "-Wall",
+    "-Wextra",
+    "-Wl,--threads=1",
+    "-DEDGE_ROUNDS=3",
+    "-DSUM_SURFACES"
+  ],
+  "rounds": 3,
+  "probes": [
+    {
+      "dim": 2,
+      "steps": 5,
+      "points": 13,
+      "max_axis_mm": 2.5301450691517235e-06,
+      "repeat_bit_exact": true,
+      "extra_frame_rejected": true,
+      "active_messages": 35,
+      "zeroed_by_classifier": 0,
+      "max_exchange_axis_mm": 0.548782972288917
+    },
+    {
+      "dim": 3,
+      "steps": 5,
+      "points": 13,
+      "max_axis_mm": 2.449682993219943e-06,
+      "repeat_bit_exact": true,
+      "extra_frame_rejected": true,
+      "active_messages": 35,
+      "zeroed_by_classifier": 0,
+      "max_exchange_axis_mm": 0.48528581880374994
+    }
+  ],
+  "summed_surfaces": true,
+  "gate_cut": 2.242465734,
+  "compiler": "clang version 23.1.2 (https://github.com/llvm/llvm-project.git 85ac560262434c9ccfc0c183ec22d4138ed647fb)",
+  "numpy": "2.3.5",
+  "python": "3.12.14"
+}
