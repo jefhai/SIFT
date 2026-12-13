@@ -1,0 +1,24 @@
+{
+  "sha256": {
+    "Train/Window.cpp": "79d09bdef9e97f1ad5710f4ce6fa5d509b2cfaba23291ceacfc8e68a92ad6992",
+    "Features.h": "ff85d87eafb5dc8e987d8f3c701c5b8062a542f034378d34ede081cdb884dd1d",
+    "Train/Emit.py": "d8f354610f06cedd58c7ccb59648049b472555dd2006b783850c248ea7d6bed8",
+    "Train/motion.json": "fdd06f02d25f89b6da7f2c1a54c822b0f8cea942bb99cecec62387b2ebe1def8",
+    "Motion.hlsl": "9c6cff22797d0706f4a6b20662477dac57d2f627fddd558cad2083c5925309d0",
+    "Gate/Gate.hlsl": "d63db2814c208cb37597f8e403952a4ec625644b10e5f7f78689754813092dfe",
+    "Gate/gate.json": "7d8095b825b8580ec15dfc3ea1e65e269636545ca283c040e13045e23e93fcf1",
+    "Paper/Frozen.cpp": "555cb5c8316d2e8131088f21e311ab18241f331731be2dd56cb98a12ab037f7f"
+  },
+  "exe_sha256": "7b5df7771df0e28fad47e1aafc5556ead6e29015d7d3855782ad2504e8231166",
+  "flags": [
+    "-std=c++20",
+    "-O3",
+    "-static",
+    "-Wall",
+    "-Wextra",
+    "-Wl,--threads=1"
+  ],
+  "compiler": "clang version 23.1.2 (https://github.com/llvm/llvm-project.git 85ac560262434c9ccfc0c183ec22d4138ed647fb)",
+  "numpy": "2.3.5",
+  "python": "3.12.14"
+}

@@ -1,0 +1,208 @@
+{
+  "weights": [
+    6.620429515838623,
+    2.406022310256958,
+    1.1484328508377075,
+    15.12768840789795,
+    6.778606414794922
+  ],
+  "training_bias": -5.515439987182617,
+  "cut": 1.2688237428665161,
+  "masked_rows": 25735,
+  "torch": "2.15.0+cpu",
+  "training": {
+    "rows": 720000,
+    "positive": 63533,
+    "run": 343929,
+    "run_fraction": 0.47767916666666665,
+    "missed": 11,
+    "recall": 0.9998268616309635,
+    "precision": 0.1846950969531502,
+    "missed_over_1mm": 0,
+    "max_miss_mm": 0.41456475853919983,
+    "missed_motion_fraction": 4.6625545693710645e-05
+  },
+  "selected_recall": 0.9998,
+  "validation": [
+    {
+      "required_recall": 0.995,
+      "cut": 2.2424657344818115,
+      "cases": {
+        "007-CrossPush-valid": {
+          "rows": 5757370,
+          "positive": 443723,
+          "run": 1653610,
+          "run_fraction": 0.287216211568824,
+          "missed": 1794,
+          "recall": 0.9959569370981446,
+          "precision": 0.26725104468405486,
+          "missed_over_1mm": 0,
+          "max_miss_mm": 0.5013930797576904,
+          "missed_motion_fraction": 0.0008784374669845343
+        },
+        "008-PivotSlats-valid": {
+          "rows": 5776861,
+          "positive": 444583,
+          "run": 1655295,
+          "run_fraction": 0.2865388313826488,
+          "missed": 2217,
+          "recall": 0.9950133046022902,
+          "precision": 0.26724299898205456,
+          "missed_over_1mm": 0,
+          "max_miss_mm": 0.41749775409698486,
+          "missed_motion_fraction": 0.0007674989415305351
+        }
+      }
+    },
+    {
+      "required_recall": 0.999,
+      "cut": 1.5933700799942017,
+      "cases": {
+        "007-CrossPush-valid": {
+          "rows": 5757370,
+          "positive": 443723,
+          "run": 2106360,
+          "run_fraction": 0.365854548170432,
+          "missed": 324,
+          "recall": 0.9992698147267552,
+          "precision": 0.21050485197212251,
+          "missed_over_1mm": 0,
+          "max_miss_mm": 0.5013930797576904,
+          "missed_motion_fraction": 0.00014214246864643846
+        },
+        "008-PivotSlats-valid": {
+          "rows": 5776861,
+          "positive": 444583,
+          "run": 2223033,
+          "run_fraction": 0.3848167715996629,
+          "missed": 444,
+          "recall": 0.9990013113411894,
+          "precision": 0.19978965674373705,
+          "missed_over_1mm": 0,
+          "max_miss_mm": 0.3729250133037567,
+          "missed_motion_fraction": 0.00014600586461912445
+        }
+      }
+    },
+    {
+      "required_recall": 0.9995,
+      "cut": 1.458816647529602,
+      "cases": {
+        "007-CrossPush-valid": {
+          "rows": 5757370,
+          "positive": 443723,
+          "run": 2268767,
+          "run_fraction": 0.3940630878335073,
+          "missed": 210,
+          "recall": 0.9995267317673413,
+          "precision": 0.19548635889009316,
+          "missed_over_1mm": 0,
+          "max_miss_mm": 0.5013930797576904,
+          "missed_motion_fraction": 9.219824109931499e-05
+        },
+        "008-PivotSlats-valid": {
+          "rows": 5776861,
+          "positive": 444583,
+          "run": 2449321,
+          "run_fraction": 0.4239882178227934,
+          "missed": 222,
+          "recall": 0.9995006556705947,
+          "precision": 0.18142211657843132,
+          "missed_over_1mm": 0,
+          "max_miss_mm": 0.23428960144519806,
+          "missed_motion_fraction": 6.659486073261747e-05
+        }
+      }
+    },
+    {
+      "required_recall": 0.9997,
+      "cut": 1.3391212224960327,
+      "cases": {
+        "007-CrossPush-valid": {
+          "rows": 5757370,
+          "positive": 443723,
+          "run": 2400292,
+          "run_fraction": 0.4169077200179943,
+          "missed": 131,
+          "recall": 0.999704770769151,
+          "precision": 0.18480751508566456,
+          "missed_over_1mm": 0,
+          "max_miss_mm": 0.2553313970565796,
+          "missed_motion_fraction": 5.5613953268225056e-05
+        },
+        "008-PivotSlats-valid": {
+          "rows": 5776861,
+          "positive": 444583,
+          "run": 2641371,
+          "run_fraction": 0.4572329159382578,
+          "missed": 133,
+          "recall": 0.9997008432621131,
+          "precision": 0.16826488971068435,
+          "missed_over_1mm": 0,
+          "max_miss_mm": 0.23428960144519806,
+          "missed_motion_fraction": 4.2057703671589056e-05
+        }
+      }
+    },
+    {
+      "required_recall": 0.9998,
+      "cut": 1.2688237428665161,
+      "cases": {
+        "007-CrossPush-valid": {
+          "rows": 5757370,
+          "positive": 443723,
+          "run": 2482899,
+          "run_fraction": 0.43125576435073654,
+          "missed": 88,
+          "recall": 0.9998016780739335,
+          "precision": 0.17867621679335324,
+          "missed_over_1mm": 0,
+          "max_miss_mm": 0.2553313970565796,
+          "missed_motion_fraction": 3.9035391708717466e-05
+        },
+        "008-PivotSlats-valid": {
+          "rows": 5776861,
+          "positive": 444583,
+          "run": 2740545,
+          "run_fraction": 0.4744003707203618,
+          "missed": 83,
+          "recall": 0.9998133082011683,
+          "precision": 0.16219401615372125,
+          "missed_over_1mm": 0,
+          "max_miss_mm": 0.23428960144519806,
+          "missed_motion_fraction": 2.6826736608610507e-05
+        }
+      }
+    },
+    {
+      "required_recall": 0.9999,
+      "cut": 0.995505690574646,
+      "cases": {
+        "007-CrossPush-valid": {
+          "rows": 5757370,
+          "positive": 443723,
+          "run": 2690037,
+          "run_fraction": 0.4672336500867584,
+          "missed": 44,
+          "recall": 0.9999008390369668,
+          "precision": 0.16493416261560714,
+          "missed_over_1mm": 0,
+          "max_miss_mm": 0.2553313970565796,
+          "missed_motion_fraction": 2.0608013321955375e-05
+        },
+        "008-PivotSlats-valid": {
+          "rows": 5776861,
+          "positive": 444583,
+          "run": 3006120,
+          "run_fraction": 0.5203725691166882,
+          "missed": 32,
+          "recall": 0.9999280224390047,
+          "precision": 0.14788198741234548,
+          "missed_over_1mm": 0,
+          "max_miss_mm": 0.23428960144519806,
+          "missed_motion_fraction": 1.1088364002048927e-05
+        }
+      }
+    }
+  ]
+}

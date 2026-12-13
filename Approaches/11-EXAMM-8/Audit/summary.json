@@ -1,0 +1,8 @@
+{
+  "max_independent_floor_check_nNs": 9.095835953457337e-14,
+  "damping_age_groups": 259,
+  "max_distinct_states_at_fixed_damping_and_step": 1,
+  "changed_continuations": 1225,
+  "decoder_floor_over_model_error": 0.9590728392928501,
+  "max_possible_relative_reduction_vs_control": 0.0943469200259589
+}

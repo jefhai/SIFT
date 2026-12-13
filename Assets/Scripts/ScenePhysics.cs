@@ -113,6 +113,7 @@ public sealed class ScenePhysics : IDisposable {
                 "EXAMM5"=>"08-EXAMM-5",
                 "EXAMM6"=>"09-EXAMM-6",
                 "EXAMM7"=>"10-EXAMM-7",
+                "EXAMM8"=>"11-EXAMM-8",
                 _=>throw new InvalidOperationException("Unknown approach "+name)
             };
             string dir=Path.Combine(root,folder);

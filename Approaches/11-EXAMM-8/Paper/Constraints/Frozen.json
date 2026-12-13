@@ -1,0 +1,89 @@
+{
+  "source": "https://arxiv.org/html/2609.02991v2",
+  "scope": "Rounded published TRACE values. Negative reduction means larger error. The 30 percent target applies to mean rollout RMSE in each dimension. Timing is excluded.",
+  "comparisons": [
+    {
+      "dataset": "Sand",
+      "protocol": "300 autoregressive",
+      "trajectories": 30,
+      "exe": "Frozen.exe",
+      "exe_sha256": "7b5df7771df0e28fad47e1aafc5556ead6e29015d7d3855782ad2504e8231166",
+      "test_sha256": "592d2c74d22a693815123c3793d6b7c3fea4ac58710d969a8408443cadc54c62",
+      "published_table": "A.3",
+      "metrics": {
+        "roll_avg": {
+          "statistic": "mean",
+          "measured": 0.2893745121856531,
+          "published": 0.0933,
+          "error_reduction_pct": -210.1548898024149,
+          "goal_30pct_lower_rollout_rmse": {
+            "threshold_from_printed_mean": 0.06531,
+            "status": "missed"
+          }
+        },
+        "final": {
+          "statistic": "mean",
+          "measured": 0.24267829954624176,
+          "published": 0.1175,
+          "error_reduction_pct": -106.53472301807811
+        },
+        "deposit": {
+          "statistic": "mean",
+          "measured": 0.5106712738672893,
+          "published": 0.0785,
+          "error_reduction_pct": -550.5366546080119
+        }
+      }
+    },
+    {
+      "dataset": "Sand",
+      "protocol": "15 x 20 reset",
+      "trajectories": 30,
+      "exe": "Frozen.exe",
+      "exe_sha256": "7b5df7771df0e28fad47e1aafc5556ead6e29015d7d3855782ad2504e8231166",
+      "test_sha256": "592d2c74d22a693815123c3793d6b7c3fea4ac58710d969a8408443cadc54c62",
+      "published_table": "A.3",
+      "metrics": {
+        "short_avg": {
+          "statistic": "mean",
+          "measured": 0.04372633422414462,
+          "published": 0.0042,
+          "error_reduction_pct": -941.1031958129671
+        }
+      }
+    },
+    {
+      "dataset": "Sand-3D",
+      "protocol": "300 autoregressive",
+      "trajectories": 100,
+      "exe": "Frozen.exe",
+      "exe_sha256": "7b5df7771df0e28fad47e1aafc5556ead6e29015d7d3855782ad2504e8231166",
+      "test_sha256": "8aeffcb30685ca94c356ea347fafde965766247e08e2c80990b551a8df1a078f",
+      "published_table": "A.4",
+      "metrics": {
+        "roll_avg": {
+          "statistic": "mean",
+          "measured": 0.2061234739422798,
+          "published": 0.0989,
+          "error_reduction_pct": -108.41605049775511,
+          "goal_30pct_lower_rollout_rmse": {
+            "threshold_from_printed_mean": 0.06923,
+            "status": "missed"
+          }
+        },
+        "final": {
+          "statistic": "mean",
+          "measured": 0.18373568654060363,
+          "published": 0.1113,
+          "error_reduction_pct": -65.08147937161152
+        },
+        "ke_peak_ratio": {
+          "statistic": "median",
+          "measured": 4.078975540286299,
+          "published": 0.992,
+          "ideal": 1.0
+        }
+      }
+    }
+  ]
+}

@@ -1,12 +1,26 @@
 # SIFT
 
-**One tray, 1,850,398 grains and ten ways to simulate them.** SIFT is a Windows granular physics sandbox. Each scene loads a separate C++ solver. Unity draws the scoop and grains, handles the camera and passes tool poses to the solver.
+> [!IMPORTANT]
+> **SIFT is a research project exploring how neural networks can simulate granular physics.** The results are preliminary. We use a scoop moving through dry litter to study what a model learns about contact, motion and settling.
+>
+> - **Grain GPU** approximates particle contacts and friction. We use it to generate training examples. Its behaviour has yet to be calibrated against physical measurements of litter.
+> - **TRACE** in the game is a compact, locally trained adaptation. Its timing and accuracy cannot be attributed to the [published model](https://arxiv.org/html/2609.02991v2). We label the paper’s results separately.
+> - **EXAMM** scenes are experiments. A fast model can still let grains overlap, enter the tray floor or stop in midair. The networks have no established real-world accuracy.
+> - **Testing is under development.** The chart uses one GPU, one bed and one scripted scoop path that we also used during development. Three repeats measure variation on that setup. They cannot establish general performance or physical accuracy.
 
-[Run SIFT](#run-sift) · [GPU timing](#gpu-timing) · [Inside EXAMM - 7](#inside-examm---7) · [Sand tests](#sand-tests) · [Scene archive](#scene-archive)
+![Comparison of all eight EXAMM scenes with Grain GPU and compact TRACE, showing time, lift and severe overlap](Documentation/Media/Solvers/Comparison.svg)
+
+**EXAMM - 8 used 3.02 ms per simulated frame** against 11.95 ms for Grain GPU and 24.69 ms for compact TRACE. After tipping, it still had about **18,812 severely overlapping pairs**, versus five for Grain and zero for compact TRACE. The speed target was met on this stroke. The accuracy target remains open.
+
+[Chart data and test method](Documentation/Media/Solvers/README.md) · [EXAMM - 8 training and limits](Approaches/11-EXAMM-8/README.md) · [Sand accuracy tests](Approaches/11-EXAMM-8/Paper/README.md)
+
+SIFT is a Windows sandbox with 11 loadable scenes. Each scene owns a C++ solver. Unity renders the tray and grains, handles the camera and passes scoop poses to the DLL.
+
+[Run SIFT](#run-sift) · [Earlier GPU timing](#gpu-timing) · [Inside EXAMM - 7](#inside-examm---7) · [Sand tests](#sand-tests) · [Scene archive](#scene-archive)
 
 ## The same scoop in three solvers
 
-Each column starts with the same bed and follows the same 12-slat scoop motion. The GIFs advance together in **simulation time**. The labels show mean GPU time per simulated frame, measured separately from rendering. Lower is faster.
+These earlier captures compare the three scenes shown. Each column starts with the same bed and follows the same 12-slat scoop motion. The GIFs advance together in **simulation time**. The labels show mean GPU time per simulated frame, measured separately from rendering. Lower is faster.
 
 **Basket view** · Watch how much litter stays against the back and how quickly the slots clear.
 
@@ -22,7 +36,7 @@ In the rendered lift at frame 101, **26,664** grains were above 75 mm in Grain, 
 
 ![GPU timing by scoop phase, with three-run averages, ranges and 95th percentiles](Documentation/Media/Stroke.svg)
 
-Grain averaged **11.87 ms**, compact TRACE **28.27 ms** and EXAMM - 7 **32.02 ms** per simulated frame. EXAMM - 7 was most expensive as the scoop moved from sweeping to lifting. An [earlier run during other work](Documentation/Media/Timing/Concurrent/summary.csv) gave substantially different timings, including a different ordering. The chart uses a repeat after that work finished.
+In the earlier three-scene benchmark, Grain averaged **11.87 ms**, compact TRACE **28.27 ms** and EXAMM - 7 **32.02 ms** per simulated frame. EXAMM - 7 was most expensive as the scoop moved from sweeping to lifting. An [earlier run during other work](Documentation/Media/Timing/Concurrent/summary.csv) gave substantially different timings, including a different ordering. The chart uses a repeat after that work finished.
 
 Each run advances 184 frames on an RTX 5070 Ti. Each frame contains eight nominal steps at 480 Hz. Solver order rotates over three runs. The local TRACE scene uses a compact network trained for this project. The paper's full TRACE network was not timed here.
 
@@ -119,7 +133,7 @@ Median peak kinetic energy was 2.014 times the reference. The median ratio of fi
 
 On a machine with the packaged Windows build, open **Play/Sift.exe**. For a fresh clone, open the repository in Unity 6000.5.6f1 and choose **Sift → Build Windows**. The repository includes the scene DLLs, compute shaders and initial bed. See the [build guide](Documentation/Development.md) for native compilation.
 
-The menu runs oldest first, with TRACE beside Grain. **2** loads Grain · GPU, **5** loads TRACE and **0** loads EXAMM - 7. **Enter** still opens EXAMM - 2. Press **Esc** to switch scenes. Every scene starts with a fresh bed and cleared contact histories. The slat setting carries over.
+The menu runs oldest first, with TRACE beside Grain. **2** loads Grain · GPU, **5** loads TRACE and **0** loads EXAMM - 7. Press **F1** for experimental EXAMM - 8. **Enter** still opens EXAMM - 2. Press **Esc** to switch scenes. Every scene starts with a fresh bed and cleared contact histories. The slat setting carries over.
 
 Use **Tab** to change slats and local scoop substeps. In EXAMM - 7, **Neighbour attention** switches between learned and uniform contact weights while keeping the other learned models active. Press **R** to compare from a fresh bed. EXAMM - 5 and EXAMM - 6 have a separate learned-impulse switch.
 
@@ -147,6 +161,7 @@ Use **Tab** to change slats and local scoop substeps. In EXAMM - 7, **Neighbour 
 | 1 / 2 / 3 / 4 | Choose Talus / Grain / EXAMM / EXAMM - 2 from the menu |
 | 5 / 6 / 7 / 8 | Choose TRACE / EXAMM - 3 / EXAMM - 4 / EXAMM - 5 from the menu |
 | 9 / 0 | Choose EXAMM - 6 / EXAMM - 7 from the menu |
+| F1 | Choose EXAMM - 8 from the menu |
 
 ## Scene archive
 
@@ -162,6 +177,7 @@ Use **Tab** to change slats and local scoop substeps. In EXAMM - 7, **Neighbour 
 | **08 · EXAMM - 5** | [Impulse training, checks and results](Approaches/08-EXAMM-5/README.md) | EXAMM5.dll uses a recurrent impulse correction, rolling and shear history and adaptive half or quarter steps around the scoop. |
 | **09 · EXAMM - 6** | [Surface learning and Sand tests](Approaches/09-EXAMM-6/README.md) | EXAMM6.dll shares an evolved network across moving tool contacts. Separate Sand research programs test the same weights on the paper datasets. |
 | **10 · EXAMM - 7** | [Direct contact graph, data and results](Approaches/10-EXAMM-7/README.md) | EXAMM7.dll predicts grain and wall impulses with fitted friction, acceleration and neighbour weights. Geometry and numerical constraints remain explicit. |
+| **11 · EXAMM - 8** | [Learned motion, training audit and benchmarks](Approaches/11-EXAMM-8/README.md) | EXAMM8.dll runs a learned activity classifier on every grain and a recurrent motion network on selected grains. No analytical collision or gravity update follows the prediction. |
 
 The DLLs own the simulations. Unity passes the scoop pose and displays the resulting positions. The GPU solvers dispatch native Direct3D 11 compute shaders for contact detection, motion and tray and scoop constraints. The litter uses no Unity rigid bodies, colliders or PhysX contact solver.
 
@@ -191,12 +207,12 @@ In EXAMM, **Zone** measures the mass of grains whose centres are in the scoop vo
 
 All scenes use the same 500 × 350 mm tray with 32 mm inside corner radii and a nominal 50 mm layer of dry sodium bentonite. The reference fill is about 8.706 L and 8.358 kg. The count is specific to a coarse sieve distribution and assumed 60% packing. See [measurements and count calculation](Documentation/Measurements.md), [plastic parts and aperture geometry](Documentation/Tooling.md) and [gyro support](Documentation/Gyro.md).
 
-The scope is dry litter. No liquid, clumps, cats or waste are included. The solvers have been exercised with scripted trajectories and mass checks. Real flow rates and friction need a measured comparison with a specific bag and scoop. The tool is kinematic. Its handle can intersect the rim, and the tray contains the litter even above the visible lip. Very heavy contact loads slow simulated time.
+The scope is dry litter. No liquid, clumps, cats or waste are included. The solvers have been exercised with scripted trajectories and mass checks. Real flow rates and friction need a measured comparison with a specific bag and scoop. The tool is kinematic. Its handle can intersect the rim, and some experimental solvers allow penetration of the tray. Very heavy contact loads slow simulated time.
 
 ## Project layout
 
 - **Play/** is the locally generated Windows x64 build and is excluded from Git. Keep Sift_Data and the supporting libraries next to Sift.exe.
 - **Approaches/** contains one numbered source and research folder per approach plus Shared.h for pose and particle layouts.
 - **Assets/StreamingAssets/Approaches/** contains each scene's compiled DLL and any companion data. Unity copies those folders to Play/Sift_Data/StreamingAssets/Approaches. DLL loading uses absolute paths inside this installation.
-- **Assets/Scenes/** holds Lab and ten simulation scenes. **Assets/Scripts/** provides input, UI, geometry and the native host. **Assets/Resources/** contains the rendering shaders. The Unity project root is this folder.
+- **Assets/Scenes/** holds Lab and eleven simulation scenes. **Assets/Scripts/** provides input, UI, geometry and the native host. **Assets/Resources/** contains the rendering shaders. The Unity project root is this folder.
 - **Tools/** contains the native build script. [Development notes](Documentation/Development.md) describe the rebuild, verification and procedure for preserving old approaches.

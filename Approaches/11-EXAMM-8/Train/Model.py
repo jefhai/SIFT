@@ -1,0 +1,83 @@
+"""Fine-tunable sparse EXAMM core with a common vector-valued motion head."""
+from pathlib import Path
+import json
+import torch
+from torch import nn
+
+source=Path(__file__).resolve().parents[1]
+class Motion(nn.Module):
+    def __init__(self,path=source/'Evolution'/'winner.json'):
+        super().__init__()
+        self.graph=g=json.loads(path.read_text())
+        self.n=n=len(g['nodes'])
+        self.state=g['state']
+        assert 1<=len(self.state)<=4
+        self.inputs=sorted([i for i,a in enumerate(g['nodes']) if a['input']>=0],key=lambda i:g['nodes'][i]['input'])
+        self.outputs=sorted([i for i,a in enumerate(g['nodes']) if a['output']>=0],key=lambda i:g['nodes'][i]['output'])
+        self.bias=nn.Parameter(torch.tensor([a['bias'] for a in g['nodes']]))
+        W=torch.zeros((n,2*n))
+        M=torch.zeros_like(W)
+        depth=[0]*n
+        for e in g['edges']:
+            i=e['dst']
+            j=e['src']+n*e['lag']
+            assert j<i or n<=j<2*n
+            W[i,j]=e['weight']
+            M[i,j]=1
+        for i in range(n):
+            depth[i]=max([0]+[1+depth[j] for j in range(i) if M[i,j]>0])
+        self.layers=[[i for i,a in enumerate(depth) if a==d and i not in self.inputs] for d in range(max(depth)+1)]
+        self.layers=[ids for ids in self.layers if ids]
+        self.w=nn.Parameter(W)
+        self.register_buffer('mask',M)
+        self.head=nn.Sequential(nn.Linear(28,24),nn.SiLU(),nn.Linear(24,16),nn.SiLU(),nn.Linear(16,9))
+
+    def core(self,x,reset=False,active=None):
+        n=self.n
+        b,t,_=x.shape
+        weights=self.mask*self.w
+        inputs=torch.tanh(x+self.bias[self.inputs])
+        # Build dense operations per depth from only the enabled EXAMM edges.
+        columns=self.inputs+[i+n for i in self.state]
+        blocks=[]
+        for ids in self.layers:
+            blocks.append((weights[ids][:,columns],self.bias[ids]))
+            columns=columns+ids
+        emit=[columns.index(i) for i in self.outputs]
+        keep=[columns.index(i) for i in self.state]
+        prev=x.new_zeros(b,len(keep))
+        values=[]
+        for step in range(t):
+            z=torch.cat((inputs[:,step],prev),1)
+            for w,a in blocks:
+                z=torch.cat((z,torch.tanh(nn.functional.linear(z,w,a))),1)
+            if not reset:
+                prev=z[:,keep]
+                if active is not None: prev=prev*active[:,step,None]
+            values.append(z[:,emit])
+        return inputs,torch.stack(values,dim=1)
+
+    def forward(self,rows,reset=False,ablate=False,active=None):
+        a,b=self.core(rows[:,:,:20],reset,active)
+        if ablate: b=torch.zeros_like(b)
+        features=torch.cat([a,b],-1)
+        raw=self.head(features)
+        coeff=2*torch.tanh(raw[:,:,:8])
+        basis=rows[:,:,20:44].reshape(*raw.shape[:2],8,3)
+        y=(coeff.unsqueeze(-1)*basis).sum(-2)
+        return 12*torch.tanh(y/12),raw[:,:,8]
+
+    def export(self):
+        g=json.loads(json.dumps(self.graph))
+        for i,a in enumerate(g['nodes']): a['bias']=self.bias[i].item()
+        for e in g['edges']: e['weight']=self.w[e['dst'],e['src']+self.n*e['lag']].item()
+        g['decoder']=[dict(w=m.weight.tolist(),b=m.bias.tolist()) for m in self.head if isinstance(m,nn.Linear)]
+        return g
+
+def check(model):
+    import numpy as np
+    data=np.fromfile(source/'Evolution'/'parity.bin',np.float32).reshape(-1,8,28)
+    with torch.no_grad():
+        diff=(model.core(torch.tensor(data[:,:,:20]))[1]-torch.tensor(data[:,:,20:])).abs().max().item()
+    print('EXACT maximum absolute difference',diff,flush=True)
+    assert diff<2e-5

@@ -1,0 +1,46 @@
+{
+  "dataset": "Sand",
+  "test_sha256": "592d2c74d22a693815123c3793d6b7c3fea4ac58710d969a8408443cadc54c62",
+  "exe": "Frozen.exe",
+  "exe_sha256": "7b5df7771df0e28fad47e1aafc5556ead6e29015d7d3855782ad2504e8231166",
+  "dimension": 2,
+  "split": "test",
+  "trajectories": 30,
+  "full_split": true,
+  "particle_total": 38104,
+  "protocol": "15 x 20 reset",
+  "dt_seconds": 0.0025,
+  "workers": 2,
+  "batch_wall_s": 7.787503300001845,
+  "timing_scope": "Local process wall time includes process startup and file I/O. Concurrent workers may overlap. No GPU throughput comparison.",
+  "stats": {
+    "particles": {
+      "mean": 1270.1333333333334,
+      "std_population": 503.03145914434504,
+      "median": 1317.5,
+      "q25": 949.75,
+      "q75": 1720.0
+    },
+    "short_avg": {
+      "mean": 0.04372633422414462,
+      "std_population": 0.010440517316831741,
+      "median": 0.04278385266661644,
+      "q25": 0.03786960709840059,
+      "q75": 0.05294457636773586
+    },
+    "short_with_seed": {
+      "mean": 0.04164412785321474,
+      "std_population": 0.009943349720063714,
+      "median": 0.040746524930000305,
+      "q25": 0.03606629278510809,
+      "q75": 0.05042340327054262
+    },
+    "process_wall_s": {
+      "mean": 0.46721166334464215,
+      "std_population": 0.10627178186488118,
+      "median": 0.49620420002611354,
+      "q25": 0.39598332493187627,
+      "q75": 0.548622800000885
+    }
+  }
+}

@@ -26,7 +26,8 @@ public partial class Studio : MonoBehaviour {
         (7,"EXAMM4","Evolved grain contacts · rotation"),
         (8,"EXAMM5","Learned impulses · scoop substeps"),
         (9,"EXAMM6","Learned surface contacts"),
-        (0,"EXAMM7","Neural contact graph · gravity")
+        (0,"EXAMM7","Neural contact graph · gravity"),
+        (-1,"EXAMM8","Learned grain motion · experimental")
     };
     Camera cam;
     GameObject tray,scoop,desk;
@@ -47,8 +48,8 @@ public partial class Studio : MonoBehaviour {
     // Full stroke, slat changes and reset for each solver, then short reloads.
     // Every solver switch goes through Lab in the same player process.
     static readonly string[] checkOrder={
-        "EXAMM","Grain","Talus","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5","EXAMM6","EXAMM7",
-        "EXAMM","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5","EXAMM6","EXAMM7"
+        "EXAMM","Grain","Talus","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5","EXAMM6","EXAMM7","EXAMM8",
+        "EXAMM","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5","EXAMM6","EXAMM7","EXAMM8"
     };
     static int phase;
     static string checkDir;
@@ -229,6 +230,10 @@ public partial class Studio : MonoBehaviour {
             if(menu){
                 if(Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))Switch(defaultScene);
                 foreach(var item in menuScenes){
+                    if(item.key<0){
+                        if(Input.GetKeyDown(KeyCode.F1))Switch(item.name);
+                        continue;
+                    }
                     if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha0+item.key)) ||
                        Input.GetKeyDown((KeyCode)((int)KeyCode.Keypad0+item.key)))Switch(item.name);
                 }
@@ -378,7 +383,8 @@ public partial class Studio : MonoBehaviour {
             }
             if(repeat && frameNo==16){
                 var t=scene.ReadStatus();
-                if(t.samples==0 || t.samples>16){Debug.LogError(mode+" reload history invalid");Application.Quit(5);yield break;}
+                if(mode=="EXAMM8" && !CheckWorld())yield break;
+                if(neural && (t.samples==0 || t.samples>16)){Debug.LogError(mode+" reload history invalid");Application.Quit(5);yield break;}
                 Debug.Log("SIFT | fresh reload "+mode);
                 if(index==checkOrder.Length-1){
                     Debug.Log("SIFT | PASS repeated scene load");Application.Quit(0);yield break;

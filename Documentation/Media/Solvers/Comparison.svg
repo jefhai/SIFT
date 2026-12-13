@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="818" viewBox="0 0 1280 818" font-family="Arial, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">One scoop stroke across ten GPU solvers</title>
+<desc id="desc">Mean solver time, elevated grains, and counts of severely overlapping pairs during the dig and after tipping. See the linked data table for exact values.</desc>
+<rect x="0" y="0" width="1280.00" height="818" rx="20" fill="#F6F9F7"/>
+<text x="36" y="54" font-size="36" fill="#133439" font-weight="700" text-anchor="start">One scoop stroke, ten solvers</text>
+<text x="1243" y="51" font-size="21" fill="#48656A" font-weight="700" text-anchor="end">RTX 5070 Ti   /   D3D11</text>
+<text x="36" y="92" font-size="23" fill="#48656A" font-weight="400" text-anchor="start">1,850,398 grains    ·    12 slats    ·    184 frames    ·    mean of three runs per scene</text>
+<rect x="35" y="116" width="1210.00" height="2" rx="0" fill="#CADBD7"/>
+<text x="36" y="159" font-size="23" fill="#133439" font-weight="700" text-anchor="start">Scene</text>
+<text x="237" y="159" font-size="23" fill="#133439" font-weight="700" text-anchor="start">GPU time</text>
+<text x="237" y="188" font-size="19" fill="#48656A" font-weight="400" text-anchor="start">ms per frame</text>
+<text x="577" y="159" font-size="23" fill="#133439" font-weight="700" text-anchor="start">Lifted grains</text>
+<text x="577" y="188" font-size="19" fill="#48656A" font-weight="400" text-anchor="start">above 75 mm at lift</text>
+<text x="902" y="159" font-size="23" fill="#133439" font-weight="700" text-anchor="start">Severely overlapping pairs</text>
+<text x="1040" y="188" font-size="19" fill="#48656A" font-weight="400" text-anchor="end">at dig</text>
+<text x="1236" y="188" font-size="19" fill="#48656A" font-weight="400" text-anchor="end">after tip</text>
+<rect x="24" y="199" width="1232.00" height="49" rx="6" fill="#EAF0F5"/>
+<text x="37" y="232" font-size="22" fill="#305D98" font-weight="700" text-anchor="start">Grain GPU</text>
+<rect x="237" y="216" width="210.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="237" y="216" width="77.96" height="16" rx="4" fill="#305D98"/>
+<text x="532" y="232" font-size="22" fill="#133439" font-weight="700" text-anchor="end">11.95</text>
+<rect x="577" y="216" width="177.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="577" y="216" width="177.00" height="16" rx="4" fill="#305D98"/>
+<text x="839" y="232" font-size="22" fill="#133439" font-weight="700" text-anchor="end">26,656</text>
+<text x="1040" y="232" font-size="23" fill="#133439" font-weight="400" text-anchor="end">138,075</text>
+<text x="1236" y="232" font-size="23" fill="#133439" font-weight="400" text-anchor="end">5</text>
+<rect x="24" y="250" width="1232.00" height="49" rx="6" fill="#EAF0F5"/>
+<text x="37" y="283" font-size="22" fill="#835493" font-weight="700" text-anchor="start">TRACE</text>
+<rect x="237" y="267" width="210.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="237" y="267" width="161.02" height="16" rx="4" fill="#835493"/>
+<text x="532" y="283" font-size="22" fill="#133439" font-weight="700" text-anchor="end">24.69</text>
+<rect x="577" y="267" width="177.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="577" y="267" width="57.16" height="16" rx="4" fill="#835493"/>
+<text x="839" y="283" font-size="22" fill="#133439" font-weight="700" text-anchor="end">8,609</text>
+<text x="1040" y="283" font-size="23" fill="#133439" font-weight="400" text-anchor="end">&lt;1</text>
+<text x="1236" y="283" font-size="23" fill="#133439" font-weight="400" text-anchor="end">0</text>
+<rect x="24" y="301" width="1232.00" height="49" rx="6" fill="#EDF3F0"/>
+<text x="37" y="334" font-size="22" fill="#0B7369" font-weight="700" text-anchor="start">EXAMM</text>
+<rect x="237" y="318" width="210.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="237" y="318" width="63.60" height="16" rx="4" fill="#0B7369"/>
+<text x="532" y="334" font-size="22" fill="#133439" font-weight="700" text-anchor="end">9.75</text>
+<rect x="577" y="318" width="177.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="577" y="318" width="69.11" height="16" rx="4" fill="#0B7369"/>
+<text x="839" y="334" font-size="22" fill="#133439" font-weight="700" text-anchor="end">10,407</text>
+<text x="1040" y="334" font-size="23" fill="#133439" font-weight="400" text-anchor="end">60,825</text>
+<text x="1236" y="334" font-size="23" fill="#133439" font-weight="400" text-anchor="end">3</text>
+<text x="37" y="385" font-size="22" fill="#0B7369" font-weight="700" text-anchor="start">EXAMM - 2</text>
+<rect x="237" y="369" width="210.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="237" y="369" width="121.50" height="16" rx="4" fill="#0B7369"/>
+<text x="532" y="385" font-size="22" fill="#133439" font-weight="700" text-anchor="end">18.63</text>
+<rect x="577" y="369" width="177.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="577" y="369" width="69.42" height="16" rx="4" fill="#0B7369"/>
+<text x="839" y="385" font-size="22" fill="#133439" font-weight="700" text-anchor="end">10,455</text>
+<text x="1040" y="385" font-size="23" fill="#133439" font-weight="400" text-anchor="end">60,470</text>
+<text x="1236" y="385" font-size="23" fill="#133439" font-weight="400" text-anchor="end">2</text>
+<rect x="24" y="403" width="1232.00" height="49" rx="6" fill="#EDF3F0"/>
+<text x="37" y="436" font-size="22" fill="#0B7369" font-weight="700" text-anchor="start">EXAMM - 3</text>
+<rect x="237" y="420" width="210.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="237" y="420" width="167.60" height="16" rx="4" fill="#0B7369"/>
+<text x="532" y="436" font-size="22" fill="#133439" font-weight="700" text-anchor="end">25.70</text>
+<rect x="577" y="420" width="177.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="577" y="420" width="46.10" height="16" rx="4" fill="#0B7369"/>
+<text x="839" y="436" font-size="22" fill="#133439" font-weight="700" text-anchor="end">6,943</text>
+<text x="1040" y="436" font-size="23" fill="#133439" font-weight="400" text-anchor="end">0</text>
+<text x="1236" y="436" font-size="23" fill="#133439" font-weight="400" text-anchor="end">0</text>
+<text x="37" y="487" font-size="22" fill="#0B7369" font-weight="700" text-anchor="start">EXAMM - 4</text>
+<rect x="237" y="471" width="210.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="237" y="471" width="175.01" height="16" rx="4" fill="#0B7369"/>
+<text x="532" y="487" font-size="22" fill="#133439" font-weight="700" text-anchor="end">26.83</text>
+<rect x="577" y="471" width="177.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="577" y="471" width="62.00" height="16" rx="4" fill="#0B7369"/>
+<text x="839" y="487" font-size="22" fill="#133439" font-weight="700" text-anchor="end">9,338</text>
+<text x="1040" y="487" font-size="23" fill="#133439" font-weight="400" text-anchor="end">58,977</text>
+<text x="1236" y="487" font-size="23" fill="#133439" font-weight="400" text-anchor="end">&lt;1</text>
+<rect x="24" y="505" width="1232.00" height="49" rx="6" fill="#EDF3F0"/>
+<text x="37" y="538" font-size="22" fill="#0B7369" font-weight="700" text-anchor="start">EXAMM - 5</text>
+<rect x="237" y="522" width="210.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="237" y="522" width="139.44" height="16" rx="4" fill="#0B7369"/>
+<text x="532" y="538" font-size="22" fill="#133439" font-weight="700" text-anchor="end">21.38</text>
+<rect x="577" y="522" width="177.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="577" y="522" width="36.08" height="16" rx="4" fill="#0B7369"/>
+<text x="839" y="538" font-size="22" fill="#133439" font-weight="700" text-anchor="end">5,434</text>
+<text x="1040" y="538" font-size="23" fill="#133439" font-weight="400" text-anchor="end">176</text>
+<text x="1236" y="538" font-size="23" fill="#133439" font-weight="400" text-anchor="end">0</text>
+<text x="37" y="589" font-size="22" fill="#0B7369" font-weight="700" text-anchor="start">EXAMM - 6</text>
+<rect x="237" y="573" width="210.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="237" y="573" width="143.69" height="16" rx="4" fill="#0B7369"/>
+<text x="532" y="589" font-size="22" fill="#133439" font-weight="700" text-anchor="end">22.03</text>
+<rect x="577" y="573" width="177.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="577" y="573" width="21.59" height="16" rx="4" fill="#0B7369"/>
+<text x="839" y="589" font-size="22" fill="#133439" font-weight="700" text-anchor="end">3,251</text>
+<text x="1040" y="589" font-size="23" fill="#133439" font-weight="400" text-anchor="end">236</text>
+<text x="1236" y="589" font-size="23" fill="#133439" font-weight="400" text-anchor="end">0</text>
+<rect x="24" y="607" width="1232.00" height="49" rx="6" fill="#EDF3F0"/>
+<text x="37" y="640" font-size="22" fill="#0B7369" font-weight="700" text-anchor="start">EXAMM - 7</text>
+<rect x="237" y="624" width="210.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="237" y="624" width="210.00" height="16" rx="4" fill="#0B7369"/>
+<text x="532" y="640" font-size="22" fill="#133439" font-weight="700" text-anchor="end">32.20</text>
+<rect x="577" y="624" width="177.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="577" y="624" width="31.99" height="16" rx="4" fill="#0B7369"/>
+<text x="839" y="640" font-size="22" fill="#133439" font-weight="700" text-anchor="end">4,818</text>
+<text x="1040" y="640" font-size="23" fill="#133439" font-weight="400" text-anchor="end">23,578</text>
+<text x="1236" y="640" font-size="23" fill="#133439" font-weight="400" text-anchor="end">0</text>
+<rect x="24" y="658" width="1232.00" height="49" rx="6" fill="#FCE8DD"/>
+<text x="37" y="691" font-size="22" fill="#BD4A27" font-weight="700" text-anchor="start">EXAMM - 8</text>
+<rect x="237" y="675" width="210.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="237" y="675" width="19.68" height="16" rx="4" fill="#BD4A27"/>
+<text x="532" y="691" font-size="22" fill="#133439" font-weight="700" text-anchor="end">3.02</text>
+<rect x="577" y="675" width="177.00" height="16" rx="4" fill="#D9E5E2"/>
+<rect x="577" y="675" width="51.61" height="16" rx="4" fill="#BD4A27"/>
+<text x="839" y="691" font-size="22" fill="#133439" font-weight="700" text-anchor="end">7,773</text>
+<text x="1040" y="691" font-size="23" fill="#133439" font-weight="400" text-anchor="end">94,630</text>
+<text x="1236" y="691" font-size="23" fill="#133439" font-weight="400" text-anchor="end">18,812</text>
+<rect x="35" y="724" width="1210.00" height="2" rx="0" fill="#CADBD7"/>
+<text x="36" y="759" font-size="20" fill="#48656A" font-weight="400" text-anchor="start">Lower times and fewer severe overlaps are better. Lift includes airborne grains and has no measured target.</text>
+<text x="36" y="791" font-size="20" fill="#48656A" font-weight="400" text-anchor="start">Severe overlap exceeds half the sum of the radii. TRACE uses the local compact model. Rendering is excluded.</text>
+</svg>
