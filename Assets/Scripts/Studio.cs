@@ -28,7 +28,8 @@ public partial class Studio : MonoBehaviour {
         (9,"EXAMM6","Learned surface contacts"),
         (0,"EXAMM7","Neural contact graph · gravity"),
         (-1,"EXAMM8","Learned grain motion · experimental"),
-        (-2,"EXAMM9","Evolved grain motion · 120 Hz")
+        (-2,"EXAMM9","Evolved grain motion · 120 Hz"),
+        (-3,"EXAMM10","Evolved grain motion · 400 Hz")
     };
     Camera cam;
     GameObject tray,scoop,desk;
@@ -38,6 +39,8 @@ public partial class Studio : MonoBehaviour {
     GyroInput gyro;
     Pose pose,goal;
     int slats;
+    static readonly string[] variantNames={"Hybrid","DEM","MPM"};
+    int variant=1,pendingVariant=-1;
     float azimuth,elevation,range,rollTime,accumulator,fps=60;
     bool tilt,held,paused,settings,changing,finishStroke;
     int suppressThrough=1;
@@ -49,8 +52,8 @@ public partial class Studio : MonoBehaviour {
     // Full stroke, slat changes and reset for each solver, then short reloads.
     // Every solver switch goes through Lab in the same player process.
     static readonly string[] checkOrder={
-        "EXAMM","Grain","Talus","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5","EXAMM6","EXAMM7","EXAMM8","EXAMM9",
-        "EXAMM","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5","EXAMM6","EXAMM7","EXAMM8","EXAMM9"
+        "EXAMM","Grain","Talus","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5","EXAMM6","EXAMM7","EXAMM8","EXAMM9","EXAMM10",
+        "EXAMM","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5","EXAMM6","EXAMM7","EXAMM8","EXAMM9","EXAMM10"
     };
     static int phase;
     static string checkDir;
@@ -123,7 +126,11 @@ public partial class Studio : MonoBehaviour {
         pose=goal=Pose.Default(slats);
         if(menu){pose.x=-.049f;pose.y=.063f;pose.z=-.019f;pose.yaw=-2.30f;pose.pitch=.137f;}
         scene?.Dispose();scene=null;
-        try{scene=new ScenePhysics(mode,pose);scene.UseShortSteps(shortSteps);scene.UseLearned(learned);failure=null;}
+        try{
+            scene=new ScenePhysics(mode,pose,variant);
+            scene.UseShortSteps(shortSteps);scene.UseLearned(learned);failure=null;
+            if(mode=="EXAMM10")Debug.Log("SIFT | EXAMM10 model "+variantNames[variant]);
+        }
         catch(Exception e){Debug.LogException(e); failure=e.Message;}
     }
     void CameraHome(){azimuth=menu?-27:36;elevation=menu?38:48;range=menu?1.02f:1.035f;gyro?.Recenter();}
@@ -220,6 +227,14 @@ public partial class Studio : MonoBehaviour {
     }
     void Update(){
         if(changing)return;
+        // Swap only between rendered frames, with a fresh native world and bed.
+        if(pendingVariant>=0){
+            variant=pendingVariant;pendingVariant=-1;
+            bool restorePause=paused;
+            ResetWorld();
+            paused=restorePause;settings=failure==null;
+            suppressThrough=frameNo+2;
+        }
         float dt=Mathf.Min(.05f,Time.unscaledDeltaTime);
         fps=Mathf.Lerp(fps,1/Mathf.Max(.0001f,Time.unscaledDeltaTime),.05f);
         if(!checking){
@@ -232,7 +247,8 @@ public partial class Studio : MonoBehaviour {
                 if(Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))Switch(defaultScene);
                 foreach(var item in menuScenes){
                     if(item.key<0){
-                        if(Input.GetKeyDown(item.key==-2?KeyCode.F2:KeyCode.F1))Switch(item.name);
+                        var shortcut=item.key switch {-1=>KeyCode.F1,-2=>KeyCode.F2,-3=>KeyCode.F3,_=>KeyCode.None};
+                        if(Input.GetKeyDown(shortcut))Switch(item.name);
                         continue;
                     }
                     if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha0+item.key)) ||
@@ -384,7 +400,7 @@ public partial class Studio : MonoBehaviour {
             }
             if(repeat && frameNo==16){
                 var t=scene.ReadStatus();
-                if((mode=="EXAMM8" || mode=="EXAMM9") && !CheckWorld())yield break;
+                if((mode=="EXAMM8" || mode=="EXAMM9" || mode=="EXAMM10") && !CheckWorld())yield break;
                 if(neural && (t.samples==0 || t.samples>16)){Debug.LogError(mode+" reload history invalid");Application.Quit(5);yield break;}
                 Debug.Log("SIFT | fresh reload "+mode);
                 if(index==checkOrder.Length-1){

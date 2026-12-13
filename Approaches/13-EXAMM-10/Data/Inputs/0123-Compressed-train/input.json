@@ -1,0 +1,1 @@
+{"name":"0123-Compressed-train","split":"train","family":"Compressed","seed":252949839,"frames":97,"grains":144,"dt":0.0025,"substeps":80,"half_x":0.01103686028728262,"half_z":0.01045936405498069,"friction":0.3579053887398914,"compression":0.2931836963212118,"boxes":[[0,0,0,0.0068,0.00055,0.0068]]}

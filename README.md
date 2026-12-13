@@ -8,23 +8,25 @@
 > - **EXAMM** scenes are experiments. A fast model can still let grains overlap, enter the tray floor or stop in midair. The networks have no established real-world accuracy.
 > - **Testing is under development.** The chart uses one GPU, one bed and one scripted scoop path that we also used during development. Three repeats measure variation on that setup. They cannot establish general performance or physical accuracy.
 
-![All nine EXAMM scenes compared with Grain GPU and compact TRACE on time, lift, severe overlap and tray penetration](Documentation/Media/AllSolvers/Comparison.svg)
+![Ten EXAMM scenes, Grain GPU and compact TRACE measured on one scoop stroke](Documentation/Media/Solvers10/Comparison.svg)
 
-**EXAMM - 9 used 15.56 ms per simulated frame** on the same 1,850,398-grain stroke. That is 39% less GPU time than compact TRACE (25.62 ms) and 25% more than Grain GPU (12.41 ms). Version 9 averaged 7,253 severe overlaps at the end of the sweep and 2.33 after tipping. Compact TRACE averaged zero at both checkpoints, but a separate [120 Hz audit](Approaches/12-EXAMM-9/README.md#watch-the-whole-stroke) found as many as 229 earlier in the stroke. The goal of beating both baselines while maintaining physical accuracy remains open.
+**EXAMM - 10 averaged 13.44 ms of GPU time per simulated frame** with 1,850,398 grains. That was 46% less time than compact TRACE (24.77 ms), 13% more than Grain GPU (11.94 ms) and 9% less than version 9 (14.84 ms). Most of the saving against TRACE came after the lift. The reduction through lift was 21%.
 
-[Chart data and test method](Documentation/Media/AllSolvers/README.md) · [EXAMM - 9 network and results](Approaches/12-EXAMM-9/README.md) · [Sand transfer](Approaches/12-EXAMM-9/Paper/README.md) · [Earlier comparison](Documentation/Media/Solvers/README.md)
+A severe overlap means that the distance between two grain centres falls below half the sum of their radii. Version 10 averaged **1,117 severe pairs** at the end of the sweep and **44.7** after tipping. Version 9 averaged 7,167 and 1.3. Compact TRACE averaged zero at those checkpoints, though a [separate audit](Approaches/13-EXAMM-10/Results/peaks.csv) found up to 237 during the stroke. The aim of beating both baselines while preserving physical accuracy remains open.
 
-SIFT runs on Windows and includes 12 loadable simulation scenes. Each scene owns a C++ solver. Unity renders the tray and grains, handles the camera and passes scoop poses to the DLL.
+[Chart data and timing](Documentation/Media/Solvers10/README.md) · [EXAMM - 10 methods and results](Approaches/13-EXAMM-10/README.md) · [Sand tests](Approaches/13-EXAMM-10/Paper/README.md) · [Previous comparison](Documentation/Media/AllSolvers/README.md)
+
+SIFT runs on Windows and includes 13 loadable simulation scenes. Each scene owns a C++ solver. Unity renders the tray and grains, handles the camera and passes scoop poses to the DLL.
 
 [Run SIFT](#run-sift) · [Earlier GPU timing](#gpu-timing) · [Inside EXAMM - 7](#inside-examm---7) · [Sand tests](#sand-tests) · [Scene archive](#scene-archive)
 
 ## How shaking reaches the upper grains
 
-We drove a loaded scoop 9 mm in opposite directions and tracked the same grains in each solver. We excluded grains within 5 mm of the tool in the sampled histories. With 12 slats, compact TRACE produced **3.2 times the mean lateral response of Grain GPU** at 100 ms. For both compact TRACE and EXAMM - 9 the median was zero. Some grains carried most of the response. We need measured litter motion to judge which magnitude is realistic.
+We moved a loaded scoop 9 mm left and right in separate trials and compared each with a stationary hold. We followed the same 7,148 interior grains in all four solvers and both baskets. With 12 slats, the mean signed response after 100 ms rose from 6.94 µm in EXAMM - 9 to **36.07 µm in EXAMM - 10**. Compact TRACE produced 50.59 µm and Grain GPU 18.78 µm.
 
-![Indirect displacement in the same grains under mirrored lateral scoop movements](Approaches/12-EXAMM-9/Shake/Transmission.svg)
+![Interior response to reversed scoop motion, measured on identical grain IDs](Approaches/13-EXAMM-10/Shake/TransmissionBands.svg)
 
-[How contacts transmit motion](Approaches/12-EXAMM-9/Shake/Mechanism.md) · [Matched-ID test](Approaches/12-EXAMM-9/Shake/Transmission.md) · [Equal-load shaking and drainage](Approaches/12-EXAMM-9/Shake/README.md) · [CPU experiment with pair forces disabled](Approaches/12-EXAMM-9/Shake/Reference/Transfer/README.md)
+For EXAMM - 10 the median response was zero with both baskets. With 12 slats no grain in the group followed both directions by more than 0.05 mm. With 21 slats eight grains did. [The spatial breakdown](Approaches/13-EXAMM-10/Shake/Transmission.md) shows how much of the motion came from the sides. We need independent measurements to judge how much motion real litter should transmit.
 
 ## The same scoop in three solvers
 
@@ -82,9 +84,11 @@ EXAMM evolved the pair network. The wall response, gravity, free-flight motion, 
 
 ## Sand tests
 
-**EXAMM - 9 remains behind published TRACE.** On the paper's 30 two-dimensional and 100 three-dimensional Sand test trajectories, [the frozen model](Approaches/12-EXAMM-9/Paper/README.md) scored 0.2818 and 0.1924 mean rollout RMSE. [Published TRACE](https://arxiv.org/html/2609.02991v2) reports 0.0933 and 0.0989. The model trained on different data and predicts an 8.33 ms interval for each 2.5 ms reference interval. This is a transfer test with a time mismatch. Short 2D error and 3D peak energy worsened versus version 8.
+**EXAMM - 10 Hybrid had the lowest long-run error of the three new models.** At the reference interval of 2.5 ms, it scored 0.2419 mean rollout RMSE on 30 two-dimensional trajectories and 0.2290 on 100 three-dimensional trajectories. [Published TRACE, Tables A.3 and A.4](https://arxiv.org/html/2609.02991v2) reports 0.0933 and 0.0989. The goal of 30% lower error remains unmet.
 
-![Position error and kinetic energy across all Sand test trajectories for EXAMM versions 8 and 9](Approaches/12-EXAMM-9/Paper/Results/Transfer.png)
+![Position error and energy during 300 predicted steps on Sand](Approaches/13-EXAMM-10/Paper/Results/Transfer.png)
+
+Compared with [EXAMM - 9](Approaches/12-EXAMM-9/Paper/README.md), Hybrid improved 2D mean error by 14% and worsened 3D error by 19%. Version 9 used a longer interval. The new study also changes training data and network design. The offline predictions use different activity and output settings from the full-bed player. See [test conditions, uncertainty and stopping behaviour](Approaches/13-EXAMM-10/Paper/README.md).
 
 ### Earlier EXAMM - 7 study
 
@@ -147,9 +151,9 @@ Median peak kinetic energy was 2.014 times the reference. The median ratio of fi
 
 On a machine with the packaged Windows build, open **Play/Sift.exe**. For a fresh clone, open the repository in Unity 6000.5.6f1 and choose **Sift → Build Windows**. The repository includes the scene DLLs, compute shaders and initial bed. See the [build guide](Documentation/Development.md) for native compilation.
 
-The menu runs oldest first, with TRACE beside Grain. **2** loads Grain · GPU, **5** loads TRACE and **0** loads EXAMM - 7. Press **F1** for EXAMM - 8 or **F2** for EXAMM - 9. **Enter** still opens EXAMM - 2. Press **Esc** to switch scenes. Every scene starts with a fresh bed and cleared contact histories. The slat setting carries over.
+The menu runs oldest first, with TRACE beside Grain. **2** loads Grain · GPU, **5** loads TRACE and **0** loads EXAMM - 7. Press **F1** for EXAMM - 8, **F2** for EXAMM - 9 or **F3** for EXAMM - 10. **Enter** still opens EXAMM - 2. Press **Esc** to switch scenes. Every scene starts with a fresh bed and cleared contact histories. The slat setting carries over.
 
-Use **Tab** to change slats and local scoop substeps. In EXAMM - 7, **Neighbour attention** switches between learned and uniform contact weights while keeping the other learned models active. Press **R** to compare from a fresh bed. EXAMM - 5 and EXAMM - 6 have a separate learned-impulse switch.
+Use **Tab** to change slats and local scoop substeps. In EXAMM - 10, **Motion model** selects DEM (default), Hybrid or MPM. Changing models resets the bed. In EXAMM - 7, **Neighbour attention** switches between learned and uniform contact weights while keeping the other learned models active. Press **R** to compare from a fresh bed. EXAMM - 5 and EXAMM - 6 have a separate learned-impulse switch.
 
 ## First scoop
 
@@ -177,6 +181,7 @@ Use **Tab** to change slats and local scoop substeps. In EXAMM - 7, **Neighbour 
 | 9 / 0 | Choose EXAMM - 6 / EXAMM - 7 from the menu |
 | F1 | Choose EXAMM - 8 from the menu |
 | F2 | Choose EXAMM - 9 from the menu |
+| F3 | Choose EXAMM - 10 from the menu |
 
 ## Scene archive
 
@@ -194,6 +199,7 @@ Use **Tab** to change slats and local scoop substeps. In EXAMM - 7, **Neighbour 
 | **10 · EXAMM - 7** | [Direct contact graph, data and results](Approaches/10-EXAMM-7/README.md) | EXAMM7.dll predicts grain and wall impulses with fitted friction, acceleration and neighbour weights. Geometry and numerical constraints remain explicit. |
 | **11 · EXAMM - 8** | [Learned motion, training audit and benchmarks](Approaches/11-EXAMM-8/README.md) | EXAMM8.dll runs a learned activity classifier on every grain and a recurrent motion network on selected grains. No analytical collision or gravity update follows the prediction. |
 | **12 · EXAMM - 9** | [Training, contact transfer and rollout tests](Approaches/12-EXAMM-9/README.md) | EXAMM9.dll predicts shared recurrent motion and passes learned messages between grains and surfaces for three rounds. |
+| **13 · EXAMM - 10** | [400 Hz training and motion transfer](Approaches/13-EXAMM-10/README.md) | EXAMM10.dll loads a DEM, MPM or mixed training model with two rounds of learned contact messages. |
 
 The DLLs own the simulations. Unity passes the scoop pose and displays the resulting positions. The GPU solvers dispatch native Direct3D 11 compute shaders for contact detection, motion and tray and scoop constraints. The litter uses no Unity rigid bodies, colliders or PhysX contact solver.
 
@@ -230,5 +236,5 @@ The scope is dry litter. No liquid, clumps, cats or waste are included. The solv
 - **Play/** is the locally generated Windows x64 build and is excluded from Git. Keep Sift_Data and the supporting libraries next to Sift.exe.
 - **Approaches/** contains one numbered source and research folder per approach plus Shared.h for pose and particle layouts.
 - **Assets/StreamingAssets/Approaches/** contains each scene's compiled DLL and any companion data. Unity copies those folders to Play/Sift_Data/StreamingAssets/Approaches. DLL loading uses absolute paths inside this installation.
-- **Assets/Scenes/** holds Lab and twelve simulation scenes. **Assets/Scripts/** provides input, UI, geometry and the native host. **Assets/Resources/** contains the rendering shaders. The Unity project root is this folder.
+- **Assets/Scenes/** holds Lab and thirteen simulation scenes. **Assets/Scripts/** provides input, UI, geometry and the native host. **Assets/Resources/** contains the rendering shaders. The Unity project root is this folder.
 - **Tools/** contains the native build script. [Development notes](Documentation/Development.md) describe the rebuild, verification and procedure for preserving old approaches.

@@ -1,0 +1,1 @@
+{"name":"0319-PulsePlate-train","split":"train","family":"PulsePlate","seed":273476723,"frames":97,"grains":144,"dt":0.0025,"substeps":80,"half_x":0.0153556780256331,"half_z":0.01444986996427178,"friction":0.442665610681288,"compression":0,"boxes":[[0,0,0,0.0068,0.00055,0.0068]]}

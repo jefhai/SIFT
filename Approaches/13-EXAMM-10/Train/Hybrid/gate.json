@@ -1,0 +1,8 @@
+{
+  "cut": 0.011592408642172813,
+  "examples": 262144,
+  "positives": 200019,
+  "no_signal": 893,
+  "proxy_recall": 0.9905558824539185,
+  "regression_rows": 26688
+}

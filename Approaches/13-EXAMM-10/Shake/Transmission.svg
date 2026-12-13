@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="786" viewBox="0 0 1100 786" font-family="Arial,Helvetica,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Indirect lateral response to a mirrored scoop pulse</title>
+<desc id="desc">Mean signed displacement over time and by initial height for the same screened IDs in each solver.</desc>
+<rect width="1100" height="786" fill="#F9FBFC"/>
+<text x="32" y="46" fill="#152E3C" font-size="32" font-weight="700" text-anchor="start">Lateral motion beyond the scoop surface</text>
+<text x="32" y="79" fill="#48606D" font-size="20" font-weight="400" text-anchor="start">Same grain IDs across solvers within each slat count. Positive values follow the direction of the pulse.</text>
+<line x1="34" x2="66" y1="113" y2="113" stroke="#265E9E" stroke-width="4"/>
+<text x="76" y="120" fill="#265E9E" font-size="19" font-weight="700" text-anchor="start">Grain GPU</text>
+<line x1="236" x2="268" y1="113" y2="113" stroke="#B74E13" stroke-width="4"/>
+<text x="278" y="120" fill="#B74E13" font-size="19" font-weight="700" text-anchor="start">Compact TRACE</text>
+<line x1="438" x2="470" y1="113" y2="113" stroke="#00716A" stroke-width="4"/>
+<text x="480" y="120" fill="#00716A" font-size="19" font-weight="700" text-anchor="start">EXAMM - 9</text>
+<line x1="640" x2="672" y1="113" y2="113" stroke="#77349A" stroke-width="4"/>
+<text x="682" y="120" fill="#77349A" font-size="19" font-weight="700" text-anchor="start">EXAMM - 10</text>
+<text x="1062" y="120" fill="#48606D" font-size="19" font-weight="400" text-anchor="end">Mean displacement in mm</text>
+<text x="35" y="172" fill="#152E3C" font-size="24" font-weight="700" text-anchor="start">12 slats</text>
+<text x="508" y="172" fill="#48606D" font-size="19" font-weight="400" text-anchor="end">7,271 shared IDs</text>
+<line x1="103" x2="508" y1="385.0" y2="385.0" stroke="#CBD9DD" stroke-width="1"/>
+<text x="91" y="391.0" fill="#48606D" font-size="17" font-weight="400" text-anchor="end">-0.05</text>
+<line x1="103" x2="508" y1="338.75" y2="338.75" stroke="#879EA7" stroke-width="1"/>
+<text x="91" y="344.75" fill="#48606D" font-size="17" font-weight="400" text-anchor="end">0</text>
+<line x1="103" x2="508" y1="292.5" y2="292.5" stroke="#CBD9DD" stroke-width="1"/>
+<text x="91" y="298.5" fill="#48606D" font-size="17" font-weight="400" text-anchor="end">0.05</text>
+<line x1="103" x2="508" y1="246.25" y2="246.25" stroke="#CBD9DD" stroke-width="1"/>
+<text x="91" y="252.25" fill="#48606D" font-size="17" font-weight="400" text-anchor="end">0.1</text>
+<line x1="103" x2="508" y1="199.99999999999997" y2="199.99999999999997" stroke="#CBD9DD" stroke-width="1"/>
+<text x="91" y="205.99999999999997" fill="#48606D" font-size="17" font-weight="400" text-anchor="end">0.15</text>
+<line x1="238.0" x2="238.0" y1="200" y2="385" stroke="#81949B" stroke-width="1.7"/>
+<text x="103.0" y="414" fill="#48606D" font-size="17" font-weight="400" text-anchor="middle">0 ms</text>
+<text x="204.25" y="414" fill="#48606D" font-size="17" font-weight="400" text-anchor="middle">25 ms</text>
+<text x="305.5" y="414" fill="#48606D" font-size="17" font-weight="400" text-anchor="middle">50 ms</text>
+<text x="406.75" y="414" fill="#48606D" font-size="17" font-weight="400" text-anchor="middle">75 ms</text>
+<text x="508.0" y="414" fill="#48606D" font-size="17" font-weight="400" text-anchor="middle">100 ms</text>
+<line x1="103.0" x2="204.25" y1="338.75" y2="338.8131888068328" stroke="#265E9E" stroke-width="3"/>
+<line x1="204.25" x2="305.5" y1="338.8131888068328" y2="334.95642248036313" stroke="#265E9E" stroke-width="3"/>
+<line x1="305.5" x2="406.75" y1="334.95642248036313" y2="325.8947568688847" stroke="#265E9E" stroke-width="3"/>
+<line x1="406.75" x2="508.0" y1="325.8947568688847" y2="321.5063850239872" stroke="#265E9E" stroke-width="3"/>
+<circle cx="103.0" cy="338.75" r="3.8" fill="#265E9E"/>
+<circle cx="204.25" cy="338.8131888068328" r="3.8" fill="#265E9E"/>
+<circle cx="305.5" cy="334.95642248036313" r="3.8" fill="#265E9E"/>
+<circle cx="406.75" cy="325.8947568688847" r="3.8" fill="#265E9E"/>
+<circle cx="508.0" cy="321.5063850239872" r="3.8" fill="#265E9E"/>
+<line x1="103.0" x2="204.25" y1="338.75" y2="338.7890849834643" stroke="#B74E13" stroke-width="3"/>
+<line x1="204.25" x2="305.5" y1="338.7890849834643" y2="335.23142057717206" stroke="#B74E13" stroke-width="3"/>
+<line x1="305.5" x2="406.75" y1="335.23142057717206" y2="306.06471929134295" stroke="#B74E13" stroke-width="3"/>
+<line x1="406.75" x2="508.0" y1="306.06471929134295" y2="292.6075278022758" stroke="#B74E13" stroke-width="3"/>
+<circle cx="103.0" cy="338.75" r="3.8" fill="#B74E13"/>
+<circle cx="204.25" cy="338.7890849834643" r="3.8" fill="#B74E13"/>
+<circle cx="305.5" cy="335.23142057717206" r="3.8" fill="#B74E13"/>
+<circle cx="406.75" cy="306.06471929134295" r="3.8" fill="#B74E13"/>
+<circle cx="508.0" cy="292.6075278022758" r="3.8" fill="#B74E13"/>
+<line x1="103.0" x2="204.25" y1="338.75" y2="338.74870136879497" stroke="#00716A" stroke-width="3"/>
+<line x1="204.25" x2="305.5" y1="338.74870136879497" y2="338.7277880784843" stroke="#00716A" stroke-width="3"/>
+<line x1="305.5" x2="406.75" y1="338.7277880784843" y2="334.4163324961447" stroke="#00716A" stroke-width="3"/>
+<line x1="406.75" x2="508.0" y1="334.4163324961447" y2="332.34058276658277" stroke="#00716A" stroke-width="3"/>
+<circle cx="103.0" cy="338.75" r="3.8" fill="#00716A"/>
+<circle cx="204.25" cy="338.74870136879497" r="3.8" fill="#00716A"/>
+<circle cx="305.5" cy="338.7277880784843" r="3.8" fill="#00716A"/>
+<circle cx="406.75" cy="334.4163324961447" r="3.8" fill="#00716A"/>
+<circle cx="508.0" cy="332.34058276658277" r="3.8" fill="#00716A"/>
+<line x1="103.0" x2="204.25" y1="338.75" y2="338.75" stroke="#77349A" stroke-width="3"/>
+<line x1="204.25" x2="305.5" y1="338.75" y2="324.3083167895754" stroke="#77349A" stroke-width="3"/>
+<line x1="305.5" x2="406.75" y1="324.3083167895754" y2="305.9778561363435" stroke="#77349A" stroke-width="3"/>
+<line x1="406.75" x2="508.0" y1="305.9778561363435" y2="305.69231514274674" stroke="#77349A" stroke-width="3"/>
+<circle cx="103.0" cy="338.75" r="3.8" fill="#77349A"/>
+<circle cx="204.25" cy="338.75" r="3.8" fill="#77349A"/>
+<circle cx="305.5" cy="324.3083167895754" r="3.8" fill="#77349A"/>
+<circle cx="406.75" cy="305.9778561363435" r="3.8" fill="#77349A"/>
+<circle cx="508.0" cy="305.69231514274674" r="3.8" fill="#77349A"/>
+<line x1="33" x2="518" y1="446" y2="446" stroke="#CBD9DD" stroke-width="1"/>
+<text x="35" y="478" fill="#48606D" font-size="18" font-weight="700" text-anchor="start">Initial height</text>
+<text x="263" y="478" fill="#48606D" font-size="18" font-weight="700" text-anchor="end">&lt;11 mm</text>
+<text x="263" y="516" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0145</text>
+<text x="263" y="552" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0251</text>
+<text x="263" y="588" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0046</text>
+<text x="263" y="624" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0230</text>
+<text x="383" y="478" fill="#48606D" font-size="18" font-weight="700" text-anchor="end">11–14 mm</text>
+<text x="383" y="516" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0048</text>
+<text x="383" y="552" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0478</text>
+<text x="383" y="588" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0073</text>
+<text x="383" y="624" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0271</text>
+<text x="503" y="478" fill="#48606D" font-size="18" font-weight="700" text-anchor="end">≥14 mm</text>
+<text x="503" y="516" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0261</text>
+<text x="503" y="552" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0533</text>
+<text x="503" y="588" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0069</text>
+<text x="503" y="624" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0414</text>
+<text x="35" y="516" fill="#265E9E" font-size="18" font-weight="700" text-anchor="start">Grain GPU</text>
+<text x="35" y="552" fill="#B74E13" font-size="18" font-weight="700" text-anchor="start">Compact TRACE</text>
+<text x="35" y="588" fill="#00716A" font-size="18" font-weight="700" text-anchor="start">EXAMM - 9</text>
+<text x="35" y="624" fill="#77349A" font-size="18" font-weight="700" text-anchor="start">EXAMM - 10</text>
+<text x="564" y="172" fill="#152E3C" font-size="24" font-weight="700" text-anchor="start">21 slats</text>
+<text x="1037" y="172" fill="#48606D" font-size="19" font-weight="400" text-anchor="end">10,416 shared IDs</text>
+<line x1="632" x2="1037" y1="385.0" y2="385.0" stroke="#CBD9DD" stroke-width="1"/>
+<text x="620" y="391.0" fill="#48606D" font-size="17" font-weight="400" text-anchor="end">-0.05</text>
+<line x1="632" x2="1037" y1="338.75" y2="338.75" stroke="#879EA7" stroke-width="1"/>
+<text x="620" y="344.75" fill="#48606D" font-size="17" font-weight="400" text-anchor="end">0</text>
+<line x1="632" x2="1037" y1="292.5" y2="292.5" stroke="#CBD9DD" stroke-width="1"/>
+<text x="620" y="298.5" fill="#48606D" font-size="17" font-weight="400" text-anchor="end">0.05</text>
+<line x1="632" x2="1037" y1="246.25" y2="246.25" stroke="#CBD9DD" stroke-width="1"/>
+<text x="620" y="252.25" fill="#48606D" font-size="17" font-weight="400" text-anchor="end">0.1</text>
+<line x1="632" x2="1037" y1="199.99999999999997" y2="199.99999999999997" stroke="#CBD9DD" stroke-width="1"/>
+<text x="620" y="205.99999999999997" fill="#48606D" font-size="17" font-weight="400" text-anchor="end">0.15</text>
+<line x1="767.0" x2="767.0" y1="200" y2="385" stroke="#81949B" stroke-width="1.7"/>
+<text x="632.0" y="414" fill="#48606D" font-size="17" font-weight="400" text-anchor="middle">0 ms</text>
+<text x="733.25" y="414" fill="#48606D" font-size="17" font-weight="400" text-anchor="middle">25 ms</text>
+<text x="834.5" y="414" fill="#48606D" font-size="17" font-weight="400" text-anchor="middle">50 ms</text>
+<text x="935.75" y="414" fill="#48606D" font-size="17" font-weight="400" text-anchor="middle">75 ms</text>
+<text x="1037.0" y="414" fill="#48606D" font-size="17" font-weight="400" text-anchor="middle">100 ms</text>
+<line x1="632.0" x2="733.25" y1="338.75" y2="338.64710439926034" stroke="#265E9E" stroke-width="3"/>
+<line x1="733.25" x2="834.5" y1="338.64710439926034" y2="335.9305090821703" stroke="#265E9E" stroke-width="3"/>
+<line x1="834.5" x2="935.75" y1="335.9305090821703" y2="327.4132859248143" stroke="#265E9E" stroke-width="3"/>
+<line x1="935.75" x2="1037.0" y1="327.4132859248143" y2="318.87027693884477" stroke="#265E9E" stroke-width="3"/>
+<circle cx="632.0" cy="338.75" r="3.8" fill="#265E9E"/>
+<circle cx="733.25" cy="338.64710439926034" r="3.8" fill="#265E9E"/>
+<circle cx="834.5" cy="335.9305090821703" r="3.8" fill="#265E9E"/>
+<circle cx="935.75" cy="327.4132859248143" r="3.8" fill="#265E9E"/>
+<circle cx="1037.0" cy="318.87027693884477" r="3.8" fill="#265E9E"/>
+<line x1="632.0" x2="733.25" y1="338.75" y2="338.71623550021036" stroke="#B74E13" stroke-width="3"/>
+<line x1="733.25" x2="834.5" y1="338.71623550021036" y2="329.8598491670373" stroke="#B74E13" stroke-width="3"/>
+<line x1="834.5" x2="935.75" y1="329.8598491670373" y2="263.6456505463505" stroke="#B74E13" stroke-width="3"/>
+<line x1="935.75" x2="1037.0" y1="263.6456505463505" y2="229.06390858755535" stroke="#B74E13" stroke-width="3"/>
+<circle cx="632.0" cy="338.75" r="3.8" fill="#B74E13"/>
+<circle cx="733.25" cy="338.71623550021036" r="3.8" fill="#B74E13"/>
+<circle cx="834.5" cy="329.8598491670373" r="3.8" fill="#B74E13"/>
+<circle cx="935.75" cy="263.6456505463505" r="3.8" fill="#B74E13"/>
+<circle cx="1037.0" cy="229.06390858755535" r="3.8" fill="#B74E13"/>
+<line x1="632.0" x2="733.25" y1="338.75" y2="338.77880216313395" stroke="#00716A" stroke-width="3"/>
+<line x1="733.25" x2="834.5" y1="338.77880216313395" y2="338.29843575403186" stroke="#00716A" stroke-width="3"/>
+<line x1="834.5" x2="935.75" y1="338.29843575403186" y2="327.24718696969546" stroke="#00716A" stroke-width="3"/>
+<line x1="935.75" x2="1037.0" y1="327.24718696969546" y2="320.52038854905385" stroke="#00716A" stroke-width="3"/>
+<circle cx="632.0" cy="338.75" r="3.8" fill="#00716A"/>
+<circle cx="733.25" cy="338.77880216313395" r="3.8" fill="#00716A"/>
+<circle cx="834.5" cy="338.29843575403186" r="3.8" fill="#00716A"/>
+<circle cx="935.75" cy="327.24718696969546" r="3.8" fill="#00716A"/>
+<circle cx="1037.0" cy="320.52038854905385" r="3.8" fill="#00716A"/>
+<line x1="632.0" x2="733.25" y1="338.75" y2="338.48587393533455" stroke="#77349A" stroke-width="3"/>
+<line x1="733.25" x2="834.5" y1="338.48587393533455" y2="306.12845389346296" stroke="#77349A" stroke-width="3"/>
+<line x1="834.5" x2="935.75" y1="306.12845389346296" y2="272.2596194053208" stroke="#77349A" stroke-width="3"/>
+<line x1="935.75" x2="1037.0" y1="272.2596194053208" y2="258.33734348515304" stroke="#77349A" stroke-width="3"/>
+<circle cx="632.0" cy="338.75" r="3.8" fill="#77349A"/>
+<circle cx="733.25" cy="338.48587393533455" r="3.8" fill="#77349A"/>
+<circle cx="834.5" cy="306.12845389346296" r="3.8" fill="#77349A"/>
+<circle cx="935.75" cy="272.2596194053208" r="3.8" fill="#77349A"/>
+<circle cx="1037.0" cy="258.33734348515304" r="3.8" fill="#77349A"/>
+<line x1="562" x2="1047" y1="446" y2="446" stroke="#CBD9DD" stroke-width="1"/>
+<text x="564" y="478" fill="#48606D" font-size="18" font-weight="700" text-anchor="start">Initial height</text>
+<text x="792" y="478" fill="#48606D" font-size="18" font-weight="700" text-anchor="end">&lt;11 mm</text>
+<text x="792" y="516" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0352</text>
+<text x="792" y="552" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.1658</text>
+<text x="792" y="588" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0354</text>
+<text x="792" y="624" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0670</text>
+<text x="912" y="478" fill="#48606D" font-size="18" font-weight="700" text-anchor="end">11–14 mm</text>
+<text x="912" y="516" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0259</text>
+<text x="912" y="552" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.1398</text>
+<text x="912" y="588" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0250</text>
+<text x="912" y="624" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0521</text>
+<text x="1032" y="478" fill="#48606D" font-size="18" font-weight="700" text-anchor="end">≥14 mm</text>
+<text x="1032" y="516" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0150</text>
+<text x="1032" y="552" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0915</text>
+<text x="1032" y="588" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.0121</text>
+<text x="1032" y="624" fill="#152E3C" font-size="19" font-weight="400" text-anchor="end">0.1190</text>
+<text x="564" y="516" fill="#265E9E" font-size="18" font-weight="700" text-anchor="start">Grain GPU</text>
+<text x="564" y="552" fill="#B74E13" font-size="18" font-weight="700" text-anchor="start">Compact TRACE</text>
+<text x="564" y="588" fill="#00716A" font-size="18" font-weight="700" text-anchor="start">EXAMM - 9</text>
+<text x="564" y="624" fill="#77349A" font-size="18" font-weight="700" text-anchor="start">EXAMM - 10</text>
+<line x1="33" x2="1067" y1="659" y2="659" stroke="#CBD9DD" stroke-width="1"/>
+<text x="33" y="694" fill="#48606D" font-size="19" font-weight="400" text-anchor="start">The pulse reaches 9 mm at 33.3 ms. The height table shows the response at 100 ms.</text>
+<text x="33" y="729" fill="#48606D" font-size="19" font-weight="400" text-anchor="start">A 5 mm clearance screen applies to the hold and both pulses in all four solvers through 100 ms.</text>
+<text x="33" y="758" fill="#48606D" font-size="19" font-weight="400" text-anchor="start">Paired differences measure response to the drive. They do not identify the force path.</text>
+</svg>

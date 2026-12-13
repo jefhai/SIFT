@@ -1,0 +1,14 @@
+{
+  "folder": "3D-0001-train",
+  "split": "train",
+  "source": "Sand-3D/train.tfrecord",
+  "index": 1,
+  "offset": 12,
+  "size": 41152816,
+  "sha256": "db754804fb500895466c8fa995028dd7b865e928ea0d6775cba5e630a6cf53bd",
+  "particles": 9750,
+  "length_mm": 6.8,
+  "seed": 104201,
+  "first_window": 62976,
+  "windows": 4096
+}

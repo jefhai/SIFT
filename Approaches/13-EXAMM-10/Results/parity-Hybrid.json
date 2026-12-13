@@ -1,0 +1,98 @@
+{
+  "arm": "Hybrid",
+  "device": "D3D11 WARP",
+  "cpu": "PyTorch 2.15.0+cpu",
+  "windows": 2432,
+  "steps": 77824,
+  "cases": 113,
+  "state_slots": 4,
+  "nonzero": 62507,
+  "zero_mask_mismatches": 0,
+  "prefilter_mismatches": 0,
+  "reset_max_change_mm": 0.14313873648643494,
+  "max_axis_mm": 7.724761758254317e-06,
+  "rmse_axis_mm": 3.955503233711206e-08,
+  "max_history": 3.8743019104003906e-07,
+  "bed": {
+    "steps": 51200,
+    "active_bed": 40521,
+    "active_receiver": 39693,
+    "composed_active": 38876,
+    "inactive_after_active": 903,
+    "active_bed_mismatches": 0,
+    "active_receiver_mismatches": 0,
+    "max_bed_head_mm": 2.456268586692456e-06,
+    "max_composed_axis_mm": 2.456268586692456e-06,
+    "max_composed_history": 3.8743019104003906e-07,
+    "probe_steps": 77824,
+    "probe_bed_mismatches": 0,
+    "probe_receiver_mismatches": 0,
+    "probe_max_head_mm": 1.2380025882219314e-07,
+    "width_mm": 0.6386460065841675,
+    "passed": true
+  },
+  "domains": {
+    "DEM": {
+      "steps": 51200,
+      "max_axis_mm": 2.6226043701171875e-06,
+      "max_encoded": 2.6226043701171875e-06,
+      "nonzero": 42641,
+      "mask_mismatches": 0,
+      "max_history": 3.8743019104003906e-07
+    },
+    "Sand-2D": {
+      "steps": 20480,
+      "max_axis_mm": 7.724761758254317e-06,
+      "max_encoded": 2.1457672119140625e-06,
+      "nonzero": 16397,
+      "mask_mismatches": 0,
+      "max_history": 3.427267074584961e-07
+    },
+    "Sand-3D": {
+      "steps": 6144,
+      "max_axis_mm": 1.21593478752402e-06,
+      "max_encoded": 1.7881393432617188e-07,
+      "nonzero": 3469,
+      "mask_mismatches": 0,
+      "max_history": 2.8312206268310547e-07
+    }
+  },
+  "litter_edges": {
+    "pair": 0.0,
+    "wall": 0.0,
+    "band": 0.0,
+    "attenuation_factor": 0.0
+  },
+  "sand_edges": {
+    "pair": 0.0,
+    "wall": 0.0,
+    "band": 0.0,
+    "attenuation_factor": 0.0
+  },
+  "passed": true,
+  "sha256": {
+    "motion.json": "ff80cf97bef97c0cd26a03f447714e9f24b61db5507e4526106c0789c8dd8e93",
+    "edge.json": "1d46b9ffc627c24388839abee84a07e47681e421e1ab5a3c511a79d7c22b0097",
+    "gate.json": "9a8c0284ff1cc5ec4a881bd77408c36c735f83c9418385b982a45394f485d7f7",
+    "Motion.hlsl": "5d3699647eb5e4f03aa6b715c35510972700c018448ec980ab3e3ddbd80e471b",
+    "Edge.hlsl": "41a5673738b373351298673ceb52cf6270923111c1cf8b5103434c2fbaf4bea9",
+    "SandEdge.hlsl": "2b7438dcdc201f4a4a81660eef87c51cb15cbc532f42806bcac8e3ef599ea84d",
+    "Gate.hlsl": "dbb6c7f03f58de791a6890388c711af29d875d418573b8d13a7396b92ce00e82",
+    "Bed.hlsl": "b9a6485a2f8d6ac3e0ad21e990f9fd8840409ea8fcba0ce3026cbd9efcb95920",
+    "bed.json": "f90e7ea8090c1495000efdffe6ebcc979e350b65eff7364523b5383b8a260bcd",
+    "Model.py": "9da8176dfdec744156edf066653172b808c1f3a6559c2027288e58cdc857b66c",
+    "Emit.py": "87c3d4a77e0567cfaddd6fbe360e5423d5d759a02a99bb6702a7ea6e4ba84bfc",
+    "Export.py": "4292c7f9d770c55ec91a33c66e85d4c24918bfee8e8f81b80efe0805a54bb10e",
+    "Bed.py": "dff26eab40a9639c2e0e21919fcaadc0fc71879f8ddfef0568c768a7e8a3a69f",
+    "Parity.cpp": "6762aa1cedfe664902085e44e4be9eaa4b6b4903e048bbab77a69dfeada7251a",
+    "Parity.hlsl": "65e78f3adf38ae319323e84d8236d4b3df391258b813dd0c39031a5192f712aa",
+    "Parity.py": "742da43f8fc0b66043901748b4d1871baecc36e418e0c76565611405023f6aa2",
+    "Features.h": "ff85d87eafb5dc8e987d8f3c701c5b8062a542f034378d34ede081cdb884dd1d",
+    "index.csv": "800b4bcb90633d4599dea8ecd99badfc891caf21b8508a45257757d08e423cc6",
+    "probes": "97976015fe30cb13935ed32398dc90d4fae3d28e811ff095e93ef6c5ca5ec09f",
+    "validation_particles": "ac19240797963b0d95c1f3c5993e9efb449763421ff27f3f212fd16cf0bd6751",
+    "dem": "7db5610cf27ee2bb69377b81607afcb95e9215f3a9d6ca65dd7c02fa20e6ff58",
+    "mpm": "1a123efaca18b7241270431006116d59c90dad31abb440fea018c2c888c3922e",
+    "scale": "9403323d4c9cba37a1b3fb7318a8fb5ecc47f4f803426736a7c019d7881c704e"
+  }
+}

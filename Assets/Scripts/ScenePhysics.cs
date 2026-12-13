@@ -67,6 +67,7 @@ public sealed class ScenePhysics : IDisposable {
     }
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr Create(int seed);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr Open(IntPtr output,[MarshalAs(UnmanagedType.LPWStr)]string path);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr OpenVariant(IntPtr output,[MarshalAs(UnmanagedType.LPWStr)]string path,uint variant);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr Fetch();
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr Enqueue(IntPtr state,ref Pose pose,int n);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate void Tick(IntPtr state,float dt,ref Pose pose);
@@ -87,7 +88,7 @@ public sealed class ScenePhysics : IDisposable {
     public ComputeBuffer Data=>grains;
     public const int FullCount=1850398;
     public bool Full=>queue!=null;
-    public ScenePhysics(string name,Pose pose){
+    public ScenePhysics(string name,Pose pose,int variant=0){
         try{
             string root=Path.Combine(Application.streamingAssetsPath,"Approaches");
             if(name=="Lab"){
@@ -115,6 +116,7 @@ public sealed class ScenePhysics : IDisposable {
                 "EXAMM7"=>"10-EXAMM-7",
                 "EXAMM8"=>"11-EXAMM-8",
                 "EXAMM9"=>"12-EXAMM-9",
+                "EXAMM10"=>"13-EXAMM-10",
                 _=>throw new InvalidOperationException("Unknown approach "+name)
             };
             string dir=Path.Combine(root,folder);
@@ -136,7 +138,9 @@ public sealed class ScenePhysics : IDisposable {
                 queue=Bind<Enqueue>("Queue");
                 callback=Bind<Fetch>("Callback")();
                 events=new CommandBuffer(){name="Sift / advance GPU contacts"};
-                world=Bind<Open>("Open")(grains.GetNativeBufferPtr(),dir);
+                world=name=="EXAMM10"
+                    ? Bind<OpenVariant>("OpenVariant")(grains.GetNativeBufferPtr(),dir,checked((uint)variant))
+                    : Bind<Open>("Open")(grains.GetNativeBufferPtr(),dir);
                 if(world==IntPtr.Zero)throw new Exception(Marshal.PtrToStringAnsi(Bind<Fetch>("Error")()));
             }else{
                 tick=Bind<Tick>("Step");

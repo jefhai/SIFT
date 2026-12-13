@@ -1,0 +1,1 @@
+{"name":"0538-PulseWall-train","split":"train","family":"PulseWall","seed":296412374,"frames":97,"grains":144,"dt":0.0025,"substeps":80,"half_x":0.01620935804955661,"half_z":0.01478585967049003,"friction":0.5741313977912068,"compression":0,"boxes":[[0,0,0,0.0068,0.00055,0.0068]]}

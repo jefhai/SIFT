@@ -1,0 +1,114 @@
+{
+  "train": {
+    "cases": 800,
+    "each_family": 80,
+    "centre_steps": 11059200
+  },
+  "valid": {
+    "cases": 100,
+    "each_family": 10,
+    "centre_steps": 1382400
+  },
+  "test": {
+    "cases": 100,
+    "each_family": 10,
+    "centre_steps": 1382400
+  },
+  "unique_initial_frames": 1000,
+  "train_by_family": {
+    "Flight": {
+      "cases_touching_plate": 0,
+      "worst_overlap_fraction": 0.356356,
+      "peak_speed_m_s": 1.008265,
+      "fraction_moving_over_40_um": 0.565513,
+      "centre_below_floor_fraction": 0.0
+    },
+    "Settled": {
+      "cases_touching_plate": 0,
+      "worst_overlap_fraction": 0.191429,
+      "peak_speed_m_s": 0.548484,
+      "fraction_moving_over_40_um": 0.060942,
+      "centre_below_floor_fraction": 0.0
+    },
+    "Compressed": {
+      "cases_touching_plate": 0,
+      "worst_overlap_fraction": 0.777842,
+      "peak_speed_m_s": 2.453428,
+      "fraction_moving_over_40_um": 0.710989,
+      "centre_below_floor_fraction": 0.0
+    },
+    "Lift": {
+      "cases_touching_plate": 80,
+      "worst_overlap_fraction": 0.846167,
+      "peak_speed_m_s": 1.260528,
+      "fraction_moving_over_40_um": 0.864802,
+      "centre_below_floor_fraction": 0.0
+    },
+    "Incline": {
+      "cases_touching_plate": 80,
+      "worst_overlap_fraction": 1.514612,
+      "peak_speed_m_s": 3.287577,
+      "fraction_moving_over_40_um": 0.84903,
+      "centre_below_floor_fraction": 0.0
+    },
+    "Slats": {
+      "cases_touching_plate": 80,
+      "worst_overlap_fraction": 0.859314,
+      "peak_speed_m_s": 1.488917,
+      "fraction_moving_over_40_um": 0.843547,
+      "centre_below_floor_fraction": 0.0
+    },
+    "Bores": {
+      "cases_touching_plate": 80,
+      "worst_overlap_fraction": 1.257243,
+      "peak_speed_m_s": 2.430843,
+      "fraction_moving_over_40_um": 0.877054,
+      "centre_below_floor_fraction": 0.0
+    },
+    "PulseWall": {
+      "cases_touching_plate": 80,
+      "worst_overlap_fraction": 0.18308,
+      "peak_speed_m_s": 0.585337,
+      "fraction_moving_over_40_um": 0.627345,
+      "centre_below_floor_fraction": 0.0
+    },
+    "PulsePlate": {
+      "cases_touching_plate": 80,
+      "worst_overlap_fraction": 1.216639,
+      "peak_speed_m_s": 2.405675,
+      "fraction_moving_over_40_um": 0.773975,
+      "centre_below_floor_fraction": 0.0
+    },
+    "PulseSlots": {
+      "cases_touching_plate": 80,
+      "worst_overlap_fraction": 1.219614,
+      "peak_speed_m_s": 2.622427,
+      "fraction_moving_over_40_um": 0.751891,
+      "centre_below_floor_fraction": 0.0
+    }
+  },
+  "pulse_cases": 300,
+  "train_transfer": {
+    "PulseWall": {
+      "direct_intervals": 166662,
+      "relay_intervals": 908195,
+      "relay_delta_over_40_um": 699413,
+      "never_direct_relay_ids": 9735,
+      "peak_relay_delta_mm": 1.313758
+    },
+    "PulsePlate": {
+      "direct_intervals": 651486,
+      "relay_intervals": 420797,
+      "relay_delta_over_40_um": 320429,
+      "never_direct_relay_ids": 3730,
+      "peak_relay_delta_mm": 1.663271
+    },
+    "PulseSlots": {
+      "direct_intervals": 688476,
+      "relay_intervals": 376864,
+      "relay_delta_over_40_um": 280004,
+      "never_direct_relay_ids": 3429,
+      "peak_relay_delta_mm": 1.828112
+    }
+  }
+}

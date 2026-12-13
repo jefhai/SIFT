@@ -1,0 +1,38 @@
+{
+  "sha256": {
+    "Features.h": "ff85d87eafb5dc8e987d8f3c701c5b8062a542f034378d34ede081cdb884dd1d",
+    "Contacts.hlsl": "8e0e139ca66e97bccfb592437d1d172d080a569f83a0a56c39a625edf42712b4",
+    "EXAMM10.cpp": "7db12a062aedac7b1edb18d48844584daceed55179de4dfc0f206d88ff9d556d",
+    "Paper/Frozen.cpp": "9e158d31fe6bf49f009599ce981119933903632205c67236b72b570e47149718",
+    "Paper/Run.py": "46550a0eaf7c159c6f9bb229daf6846b067e2bf63c91616309cb848673468d7d",
+    "Evolution/Window.cpp": "42d9086431ed770284e2160b5154573dfe823fe481b4d82da17cc562811bcf87",
+    "Train/Emit.py": "87c3d4a77e0567cfaddd6fbe360e5423d5d759a02a99bb6702a7ea6e4ba84bfc",
+    "Train/Export.py": "4292c7f9d770c55ec91a33c66e85d4c24918bfee8e8f81b80efe0805a54bb10e",
+    "Train/Hybrid/motion.json": "ff80cf97bef97c0cd26a03f447714e9f24b61db5507e4526106c0789c8dd8e93",
+    "Train/Hybrid/gate.json": "9a8c0284ff1cc5ec4a881bd77408c36c735f83c9418385b982a45394f485d7f7",
+    "Train/Hybrid/edge.json": "1d46b9ffc627c24388839abee84a07e47681e421e1ab5a3c511a79d7c22b0097",
+    "Train/Hybrid/Gate.hlsl": "dbb6c7f03f58de791a6890388c711af29d875d418573b8d13a7396b92ce00e82",
+    "Train/Hybrid/Motion.hlsl": "5d3699647eb5e4f03aa6b715c35510972700c018448ec980ab3e3ddbd80e471b",
+    "Train/Hybrid/SandEdge.hlsl": "2b7438dcdc201f4a4a81660eef87c51cb15cbc532f42806bcac8e3ef599ea84d",
+    "Train/Hybrid/Edge.hlsl": "41a5673738b373351298673ceb52cf6270923111c1cf8b5103434c2fbaf4bea9"
+  },
+  "exe_sha256": "9502eb0cb1a1caf3261d3bb12adf20c00a83316fd512c92af779f8ef0cfc8b09",
+  "flags": [
+    "-std=c++20",
+    "-O3",
+    "-static",
+    "-Wall",
+    "-Wextra",
+    "-Wl,--threads=1"
+  ],
+  "rounds": 2,
+  "arm": "Hybrid",
+  "dt": 0.0025,
+  "scale_mm": [
+    3.6,
+    6.8
+  ],
+  "compiler": "clang version 23.1.2 (https://github.com/llvm/llvm-project.git 85ac560262434c9ccfc0c183ec22d4138ed647fb)",
+  "numpy": "2.3.5",
+  "python": "3.12.14"
+}

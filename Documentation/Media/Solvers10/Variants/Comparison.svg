@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="498" viewBox="0 0 1220 498" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+<title id="title">EXAMM - 10 training variants on one stroke</title>
+<desc id="desc">Three-run means of solver time and its within-run 95th percentile, lift counts, severe overlaps and tray intrusions. Exact results are in means.csv.</desc>
+<rect x="0" y="0" width="1220.00" height="498" rx="0" fill="#F8FAF9"/>
+<rect x="0" y="0" width="1220.00" height="9" rx="0" fill="#086B65"/>
+<text x="34" y="59" text-anchor="start" font-size="35" font-weight="700" fill="#112E35">EXAMM - 10 training variants on one stroke</text>
+<text x="1186" y="58" text-anchor="end" font-size="21" font-weight="700" fill="#435F63">D3D11  /  3 runs per solver</text>
+<text x="34" y="96" text-anchor="start" font-size="22" font-weight="400" fill="#435F63">1,850,398 grains    ·    12 slats    ·    184 frames per run    ·    60 simulated frames per second</text>
+<rect x="34" y="119" width="1152.00" height="2" rx="0" fill="#C5D5D4"/>
+<text x="34" y="159" text-anchor="start" font-size="22" font-weight="700" fill="#112E35">Solver</text>
+<text x="202" y="159" text-anchor="start" font-size="22" font-weight="700" fill="#112E35">GPU time</text>
+<text x="202" y="187" text-anchor="start" font-size="19" font-weight="400" fill="#435F63">ms per frame</text>
+<text x="509" y="159" text-anchor="end" font-size="22" font-weight="700" fill="#112E35">GPU p95</text>
+<text x="509" y="187" text-anchor="end" font-size="19" font-weight="400" fill="#435F63">ms</text>
+<text x="705" y="159" text-anchor="end" font-size="22" font-weight="700" fill="#112E35">Lift</text>
+<text x="705" y="187" text-anchor="end" font-size="19" font-weight="400" fill="#435F63">above 75 mm</text>
+<text x="1004" y="159" text-anchor="end" font-size="22" font-weight="700" fill="#112E35">Severe overlaps</text>
+<text x="1186" y="159" text-anchor="end" font-size="22" font-weight="700" fill="#112E35">Tray</text>
+<text x="1186" y="187" text-anchor="end" font-size="19" font-weight="400" fill="#435F63">intrusions</text>
+<text x="864" y="187" text-anchor="end" font-size="19" font-weight="400" fill="#435F63">dig</text>
+<text x="1004" y="187" text-anchor="end" font-size="19" font-weight="400" fill="#435F63">after tip</text>
+<rect x="18" y="200" width="1184.00" height="50" rx="5" fill="#EDF2F1"/>
+<text x="34" y="233" text-anchor="start" font-size="22" font-weight="700" fill="#076760">Hybrid</text>
+<rect x="202" y="218" width="107.00" height="14" rx="4" fill="#D4E1E0"/>
+<rect x="202" y="218" width="107.00" height="14" rx="4" fill="#076760"/>
+<text x="395" y="233" text-anchor="end" font-size="22" font-weight="700" fill="#112E35">122.29</text>
+<rect x="540" y="218" width="72.00" height="14" rx="4" fill="#D4E1E0"/>
+<rect x="540" y="218" width="7.91" height="14" rx="4" fill="#076760"/>
+<text x="705" y="233" text-anchor="end" font-size="22" font-weight="700" fill="#112E35">3,650</text>
+<text x="509" y="233" text-anchor="end" font-size="21" font-weight="400" fill="#435F63">198.32</text>
+<text x="864" y="233" text-anchor="end" font-size="22" font-weight="400" fill="#112E35">592</text>
+<text x="1004" y="233" text-anchor="end" font-size="22" font-weight="400" fill="#112E35">168</text>
+<text x="1186" y="233" text-anchor="end" font-size="22" font-weight="400" fill="#112E35">0</text>
+<rect x="18" y="252" width="1184.00" height="50" rx="5" fill="#F9E5DB"/>
+<text x="34" y="285" text-anchor="start" font-size="22" font-weight="700" fill="#9D381E">DEM</text>
+<rect x="202" y="270" width="107.00" height="14" rx="4" fill="#D4E1E0"/>
+<rect x="202" y="270" width="12.06" height="14" rx="4" fill="#9D381E"/>
+<text x="395" y="285" text-anchor="end" font-size="22" font-weight="700" fill="#112E35">13.78</text>
+<rect x="540" y="270" width="72.00" height="14" rx="4" fill="#D4E1E0"/>
+<rect x="540" y="270" width="41.51" height="14" rx="4" fill="#9D381E"/>
+<text x="705" y="285" text-anchor="end" font-size="22" font-weight="700" fill="#112E35">19,147</text>
+<text x="509" y="285" text-anchor="end" font-size="21" font-weight="400" fill="#435F63">29.34</text>
+<text x="864" y="285" text-anchor="end" font-size="22" font-weight="400" fill="#112E35">1,107</text>
+<text x="1004" y="285" text-anchor="end" font-size="22" font-weight="400" fill="#112E35">39</text>
+<text x="1186" y="285" text-anchor="end" font-size="22" font-weight="400" fill="#112E35">0</text>
+<rect x="18" y="304" width="1184.00" height="50" rx="5" fill="#EDF2F1"/>
+<text x="34" y="337" text-anchor="start" font-size="22" font-weight="700" fill="#076760">MPM</text>
+<rect x="202" y="322" width="107.00" height="14" rx="4" fill="#D4E1E0"/>
+<rect x="202" y="322" width="33.93" height="14" rx="4" fill="#076760"/>
+<text x="395" y="337" text-anchor="end" font-size="22" font-weight="700" fill="#112E35">38.78</text>
+<rect x="540" y="322" width="72.00" height="14" rx="4" fill="#D4E1E0"/>
+<rect x="540" y="322" width="72.00" height="14" rx="4" fill="#076760"/>
+<text x="705" y="337" text-anchor="end" font-size="22" font-weight="700" fill="#112E35">33,211</text>
+<text x="509" y="337" text-anchor="end" font-size="21" font-weight="400" fill="#435F63">61.18</text>
+<text x="864" y="337" text-anchor="end" font-size="22" font-weight="400" fill="#112E35">554,651</text>
+<text x="1004" y="337" text-anchor="end" font-size="22" font-weight="400" fill="#112E35">810,146</text>
+<text x="1186" y="337" text-anchor="end" font-size="22" font-weight="400" fill="#112E35">0</text>
+<rect x="34" y="372" width="1152.00" height="2" rx="0" fill="#C5D5D4"/>
+<text x="34" y="407" text-anchor="start" font-size="20" font-weight="400" fill="#435F63">Times exclude rendering. All variants use the 400 Hz solver. Lift includes airborne grains.</text>
+<text x="34" y="440" text-anchor="start" font-size="20" font-weight="400" fill="#435F63">Severe overlap exceeds half the sum of two grain radii. Tray intrusions exceed 1 µm after tipping.</text>
+<text x="34" y="473" text-anchor="start" font-size="20" font-weight="400" fill="#435F63">Counts are rounded means. A nonzero mean below one is shown as &lt;1.</text>
+</svg>

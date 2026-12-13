@@ -1,0 +1,211 @@
+// Every ID indexed at 400 Hz. Samples consist of one recurrent proposal and
+// two tied edge layers. Positions are published only after the final layer.
+cbuffer Step : register(b0) {
+    float4 center,right,up,front,last,lastRight,lastUp,lastFront;
+    uint count;
+    uint3 pad;
+}
+RWStructuredBuffer<float4> pos : register(u0);
+RWStructuredBuffer<float4> motion : register(u1);
+RWStructuredBuffer<uint> grid : register(u2);
+RWStructuredBuffer<uint> link : register(u3);
+RWStructuredBuffer<float4> previous : register(u4);
+RWStructuredBuffer<float4> travel : register(u5);
+RWStructuredBuffer<float4> memory : register(u6);
+
+RWStructuredBuffer<uint> activity : register(u7);
+
+#include "Features.h"
+#if defined(ARM_MPM)
+#include "Train/MPM/Gate.hlsl"
+#include "Train/MPM/Motion.hlsl"
+#include "Train/MPM/Edge.hlsl"
+#elif defined(ARM_DEM)
+#include "Train/DEM/Gate.hlsl"
+#include "Train/DEM/Motion.hlsl"
+#include "Train/DEM/Edge.hlsl"
+#else
+#include "Train/Hybrid/Gate.hlsl"
+#include "Train/Hybrid/Motion.hlsl"
+#include "Train/Hybrid/Edge.hlsl"
+#endif
+
+int3 cell(float3 p){return int3(floor(p/.00365));}
+// Wrapped hash keeps addressing safe outside the tray. Distances are unwrapped.
+uint address(int3 c){return (c.x+149*c.z+19667*c.y)&2097151;}
+// The maximum operation only encodes observed displacement, never force.
+uint corner(int3 c){return (c.x+128*c.z+16384*c.y)&2097151;}
+uint cornerOffset(uint k){return (k&1)+((k&2)<<6)+((k&4)<<12);}
+[numthreads(256,1,1)]
+void IndexGrains(uint id:SV_DispatchThreadID){
+    if(id>=count)return;
+    float4 p=pos[id];
+    previous[id]=p;
+    float4 past=motion[id];
+    travel[id]=past;
+    uint magnitude=asuint(length(past.xyz));
+    if(magnitude!=0u){
+        uint base=corner(int3(floor(p.xyz/.004)));
+        [unroll]for(uint k=0;k<8;k++)
+            InterlockedMax(activity[(base+cornerOffset(k))&2097151],magnitude);
+    }
+    uint old;
+    InterlockedExchange(grid[address(cell(p.xyz))],id+1,old);
+    link[id]=old;
+}
+
+float3 world(float3 q){return right.xyz*q.x+up.xyz*q.y+front.xyz*q.z;}
+// Signed distance and direction for the actual tapered rail extrusion.
+void side(inout Surface s,float3 q,float3 w){
+    float k=.28125;
+    float x=q.x-(q.x<0?-.0545:.0545);
+    float z=clamp(q.z,-.064,.064);
+    float y=clamp(q.y,-.003,.024-k*z);
+    if(q.y>y){
+        z=clamp((q.z-k*(q.y-.024))/(1+k*k),-.064,.064);
+        y=.024-k*z;
+    }
+    float3 d=float3(x-clamp(x,-.0015,.0015),q.y-y,q.z-z);
+    float a=length(d);
+    if(a>1e-8){nearest(s,a,d/a,w);return;}
+    float t=(.024-k*q.z-q.y)*rsqrt(1+k*k);
+    float best=min(min(t,q.y+.003),min(.0015-abs(x),.064-abs(q.z)));
+    float3 n=best==t?normalize(float3(0,1,k)):best==q.y+.003?float3(0,-1,0):
+        best==.064-abs(q.z)?float3(0,0,q.z>=0?1:-1):float3(x>=0?1:-1,0,0);
+    nearest(s,-best,n,w);
+}
+Surface tool(float3 p){
+    Surface s=(Surface)0;
+    s.distance=1;
+    float3 d=p-center.xyz;
+    if(all(abs(d)<.115)){
+        float3 q=float3(dot(d,right.xyz),dot(d,up.xyz),dot(d,front.xyz));
+        if(all(abs(q-float3(0,.019,0))<float3(.063,.031,.075))){
+            float3 w=(p-(last.xyz+q.x*lastRight.xyz+q.y*lastUp.xyz+q.z*lastFront.xyz))*1000;
+            measureBox(s,q-float3(0,.0195,-.0655),float3(.056,.0225,.0015),w);
+            side(s,q,w);
+            measureBox(s,q-float3(0,-.0015,.0585),float3(.053,.0015,.0055),w);
+            measureBox(s,q-float3(0,-.0015,-.058),float3(.053,.0015,.006),w);
+            measureBox(s,q-float3(0,-.0015,0),float3(.053,.0015,.0025),w);
+            float x=clamp(round((q.x+.0545)/right.w),1.,up.w)*right.w-.0545;
+            measureBox(s,q-float3(x,-.0015,0),float3(.0015,.0015,.064),w);
+            s.normal=world(s.normal);
+        }
+    }
+    return s;
+}
+Surface boundary(float3 p){
+    Surface s=tool(p);
+    nearest(s,p.y,float3(0,1,0),float3(0,0,0));
+    float2 rim=p.xz-clamp(p.xz,-float2(.218,.143),float2(.218,.143));
+    float l=length(rim);
+    if(l>0)nearest(s,.032-l,float3(-rim.x/l,0,-rim.y/l),float3(0,0,0));
+    s.distance*=1000;
+    return s;
+}
+
+[numthreads(128,1,1)]
+void StepGrains(uint id:SV_DispatchThreadID){
+    if(id>=count)return;
+    float4 p=previous[id];
+    float3 u=travel[id].xyz;
+    Surface s=boundary(p.xyz);
+    float gap=s.distance-p.w*1000;
+    uint base=corner(int3(floor(p.xyz/.004)));
+    uint largest=0;
+    [unroll]for(uint k=0;k<8;k++)
+        largest=max(largest,activity[(base+cornerOffset(k))&2097151]);
+    if(!activeNode(length(u),asfloat(largest),clamp(gap,-4.f,4.f),gap<4.f?length(s.travel):0.f)){
+        memory[id]=0;
+        motion[id]=0;
+        return;
+    }
+    float span=p.w+.00206;
+    int3 lo=cell(p.xyz-span),hi=cell(p.xyz+span);
+    Graph g=(Graph)0;
+    [loop]for(int y=lo.y;y<=hi.y;y++)
+    [loop]for(int z=lo.z;z<=hi.z;z++)
+    [loop]for(int x=lo.x;x<=hi.x;x++){
+        uint next=grid[address(int3(x,y,z))];
+        [loop]while(next){
+            uint j=next-1;
+            next=link[j];
+            if(j==id)continue;
+            float4 b=previous[j];
+            float3 delta=p.xyz-b.xyz;
+            float r=p.w+b.w+.00052;
+            if(dot(delta,delta)<r*r)observe(g,delta*1000,(p.w+b.w)*1000,travel[j].xyz);
+        }
+    }
+    Features f=encode(g,s,p.w*1000,u);
+    float4 h=memory[id];
+    float3 step=network(f,h,1.f);
+    memory[id]=h;
+    // The hard classifier in network() selects the residual graph nodes too.
+    motion[id]=float4(step,any(step!=0.f)?1.f:0.f);
+}
+
+
+[numthreads(256,1,1)]
+void IndexEdges(uint id:SV_DispatchThreadID){
+    if(id>=count)return;
+    float4 p=pos[id];
+    p.xyz+=motion[id].xyz*.001;
+    previous[id]=p;
+    uint old;
+    InterlockedExchange(grid[address(cell(p.xyz))],id+1,old);
+    link[id]=old;
+}
+
+// Read a common latent graph. Only this lane's displacement is writable.
+void exchange(uint id,bool publish){
+    if(id>=count)return;
+    float4 outNode=motion[id];
+    if(outNode.w==0.f)return;
+    float4 p=previous[id];
+    float span=p.w+.00206;
+    int3 lo=cell(p.xyz-span),hi=cell(p.xyz+span);
+    float4 agg=0;
+    [loop]for(int y=lo.y;y<=hi.y;y++)
+    [loop]for(int z=lo.z;z<=hi.z;z++)
+    [loop]for(int x=lo.x;x<=hi.x;x++){
+        uint next=grid[address(int3(x,y,z))];
+        [loop]while(next){
+            uint j=next-1;
+            next=link[j];
+            if(j==id)continue;
+            float4 b=previous[j];
+            float3 delta=p.xyz-b.xyz;
+            float r=p.w+b.w;
+            float d2=dot(delta,delta);
+            if(d2<(r+.00052)*(r+.00052)){
+                float len=sqrt(max(d2,1e-18f));
+                float a=pairMessage(len/r)*r*1000;
+                agg+=float4(delta*(a/len),a);
+            }
+        }
+    }
+    float3 dx=agg.xyz/(1+attenuation*agg.w);
+    // A corner contributes distinct edge messages. Use the same surface
+    // network for the basket, the floor and the rounded side of the tray.
+    float3 q=p.xyz+dx*.001;
+    Surface wall=tool(q);
+    float r=p.w*1000;
+    dx+=wall.normal*(surfaceMessage(wall.distance/p.w)*r);
+    dx.y+=surfaceMessage(q.y/p.w)*r;
+    float2 rim=q.xz-clamp(q.xz,-float2(.218,.143),float2(.218,.143));
+    float l=length(rim);
+    if(l>0)dx.xz+=(-rim/l)*(surfaceMessage((.032-l)/p.w)*r);
+    outNode.xyz+=dx;
+    if(publish){
+        float4 start=pos[id];
+        pos[id]=float4(start.xyz+outNode.xyz*.001,start.w);
+        outNode.w=0;
+    }
+    motion[id]=outNode;
+}
+
+[numthreads(128,1,1)]
+void Message(uint id:SV_DispatchThreadID){exchange(id,false);}
+[numthreads(128,1,1)]
+void Finish(uint id:SV_DispatchThreadID){exchange(id,true);}

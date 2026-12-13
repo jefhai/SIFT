@@ -1,0 +1,1 @@
+{"name":"0684-Lift-train","split":"train","family":"Lift","seed":311702808,"frames":97,"grains":144,"dt":0.0025,"substeps":80,"half_x":0.01112459494455252,"half_z":0.008777870443230494,"friction":0.607688097381033,"compression":0,"boxes":[[0,0,0,0.0068,0.00055,0.0068]]}

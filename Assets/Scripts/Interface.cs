@@ -75,6 +75,7 @@ public partial class Studio {
         "EXAMM7"=>"EXAMM - 7",
         "EXAMM8"=>"EXAMM - 8",
         "EXAMM9"=>"EXAMM - 9",
+        "EXAMM10"=>"EXAMM - 10",
         _=>name
     };
     void Entry(float x,float y,int key,string name,string caption){
@@ -115,11 +116,14 @@ public partial class Studio {
         float right=Width-30;
         if(Button(30,27,114,49,"‹   Scenes"))Switch("Lab");
         bool wide=contactStats || mode=="EXAMM8" || mode=="EXAMM9";
-        float titleWidth=wide?324:mode=="EXAMM"?300:mode=="Grain"?279:234;
-        float countX=wide?309:mode=="EXAMM"?285:263;
+        float titleWidth=mode=="EXAMM10"?440:wide?324:mode=="EXAMM"?300:mode=="Grain"?279:234;
+        float countX=mode=="EXAMM10"?425:wide?309:mode=="EXAMM"?285:263;
         Box(154,27,titleWidth,49,Paper,12);
         Box(174,47,10,10,(paused||settings)?Orange:Hex(0x388C76),5);
-        Say(196,26,countX-196,49,!learned && mode=="EXAMM7"?"E7 · Uniform":!learned && mode=="EXAMM6"?"E6 · Control":mode=="EXAMM5" && !learned?"E5 · Control":SceneLabel(mode),19,Ink,bold);
+        string title=mode=="EXAMM10"?SceneLabel(mode)+"  /  "+variantNames[variant]:
+            !learned && mode=="EXAMM7"?"E7 · Uniform":!learned && mode=="EXAMM6"?"E6 · Control":
+            mode=="EXAMM5" && !learned?"E5 · Control":SceneLabel(mode);
+        Say(196,26,countX-196,49,title,19,Ink,bold);
         Say(countX,27,155,49,scene!=null && scene.Full?"1,850,398 grains":"Hybrid bed",16,Muted,mono);
         if(neural && scene!=null){
             var t=scene.ReadStatus();
@@ -166,7 +170,7 @@ public partial class Studio {
     }
     void Options(){
         Box(0,0,Width,Height,new Color(.015f,.052f,.054f,.32f));
-        float h=(mode=="EXAMM5" || mode=="EXAMM6" || mode=="EXAMM7")?874:substeps?792:710;
+        float h=mode=="EXAMM10"?852:(mode=="EXAMM5" || mode=="EXAMM6" || mode=="EXAMM7")?874:substeps?792:710;
         float w=442,x=Width-w-30,y=(Height-h)/2;
         Box(x,y,w,h,Paper,22);
         x+=30;
@@ -190,6 +194,14 @@ public partial class Studio {
         Say(x,y+268,245,28,gyro.Source,16,Muted);
         if(Button(x+271,y+248,111,42,tilt?"On":"Off",tilt)){tilt=!tilt;gyro.Recenter();}
         Box(x,y+310,382,1,Warm);
+        if(mode=="EXAMM10"){
+            Say(x,y+325,382,29,"Motion model",19,Ink,bold);
+            Say(x,y+352,382,25,"Changing the model refills the tray.",16,Muted);
+            for(int i=0;i<variantNames.Length;i++)
+                if(Button(x+130*i,y+388,122,43,variantNames[i],i==variant) && i!=variant)pendingVariant=i;
+            y+=142;
+            Box(x,y+310,382,1,Warm);
+        }
         if(substeps){
             Say(x,y+325,262,29,"Scoop substeps",19,Ink,bold);
             Say(x,y+352,262,28,(mode=="EXAMM5" || mode=="EXAMM6" || mode=="EXAMM7")?"Half or quarter steps near scoop":"Half steps near a moving scoop",16,Muted);

@@ -1,0 +1,57 @@
+{
+  "train": {
+    "cases": 800,
+    "windows": 179200,
+    "steps": 5734400,
+    "tensor_sha256": "3d4cc030ed4002d6d29e27fdcb49b812bf347c2e58a5f055470a665b7fe1ba20",
+    "window_index_sha256": "3da91c96f0a7725d73699b09f8516b91354b656dbed21f2fa0cece4d44752d9e",
+    "tool": 46959,
+    "dense": 49265,
+    "rest": 13815,
+    "fast": 115526,
+    "receiver": 25133,
+    "receiver_windows": 21360,
+    "pulse": {
+      "pulse_windows": 53760,
+      "receiver": 7504,
+      "relay_steps": 867552,
+      "relay_40um": 669357,
+      "receiver_relay": 4895,
+      "receiver_relay_40um": 2926
+    }
+  },
+  "valid": {
+    "cases": 100,
+    "windows": 22400,
+    "steps": 716800,
+    "tensor_sha256": "7db5610cf27ee2bb69377b81607afcb95e9215f3a9d6ca65dd7c02fa20e6ff58",
+    "window_index_sha256": "ef1b5f864020fefc718cc3ef29aa68b463c14a9c9484b057ce5911120415fbb2",
+    "tool": 5894,
+    "dense": 6369,
+    "rest": 1588,
+    "fast": 14690,
+    "receiver": 3185,
+    "receiver_windows": 2691,
+    "pulse": {
+      "pulse_windows": 6720,
+      "receiver": 945,
+      "relay_steps": 108550,
+      "relay_40um": 82137,
+      "receiver_relay": 624,
+      "receiver_relay_40um": 374
+    }
+  },
+  "test": {
+    "cases": 100,
+    "windows": 22400,
+    "steps": 716800,
+    "tensor_sha256": "c1a67c8ee3a80e2cdcb3ac13ae9dc5aba10d131260205b4a9b7857a7253855f2",
+    "window_index_sha256": "43e885ab616b706f7bb186587d0edb2188b2912225ff15c8f5b839cb0f37ba44",
+    "tool": 5881,
+    "dense": 6376,
+    "rest": 1762,
+    "fast": 14592,
+    "receiver": 3097,
+    "receiver_windows": 2595
+  }
+}
