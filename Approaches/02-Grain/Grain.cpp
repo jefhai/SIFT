@@ -114,7 +114,7 @@ struct State {
 #ifdef SIFT_BAKE
 void compile(const Path& out,const char *name){
     ComPtr<ID3DBlob> shader,errors;
-    HRESULT hr=D3DCompileFromFile(L"Contacts.hlsl",nullptr,nullptr,name,"cs_5_0",D3DCOMPILE_OPTIMIZATION_LEVEL3,0,&shader,&errors);
+    HRESULT hr=D3DCompileFromFile(L"Contacts.hlsl",nullptr,D3D_COMPILE_STANDARD_FILE_INCLUDE,name,"cs_5_0",D3DCOMPILE_OPTIMIZATION_LEVEL3,0,&shader,&errors);
     if(errors)printf("%s\n",(char*)errors->GetBufferPointer());
     check(hr,"HLSL compile");
     ofstream f(out/(string(name)+".cso"),ios::binary);

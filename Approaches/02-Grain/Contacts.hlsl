@@ -79,25 +79,7 @@ void solid(inout float3 q, inout float3 v, float r, float3 c,float3 h){
     v-=limitLength(v-dot(v,n)*n, .38*(max(0,-vn)+.25*depth/DT));
 }
 
-void tool(inout float3 p,inout float3 v,float r){
-    if(any(abs(p-center.xyz)>float3(.105,.110,.105)))return;
-    float3 q=localSpace(p-center.xyz);
-    if(any(abs(q-float3(0,.019,0))>float3(.059,.026,.070)))return;
-    float3 surface=(center.xyz-last.xyz + q.x*(right.xyz-lastRight.xyz)+q.y*(up.xyz-lastUp.xyz)+q.z*(front.xyz-lastFront.xyz))/DT;
-    float3 rel=localSpace(v-surface);
-    float height=.024-.28125*clamp(q.z,-.064,.064);
-    solid(q,rel,r,float3(0,.0195,-.0655),float3(.056,.0225,.0015));
-    solid(q,rel,r,float3(q.x>=0?.0545:-.0545,(height-.003)*.5,0),float3(.0015,(height+.003)*.5,.064));
-    if(abs(q.y+.0015)<.00151+r){
-        solid(q,rel,r,float3(0,-.0015,.0585),float3(.053,.0015,.0055));
-        solid(q,rel,r,float3(0,-.0015,-.058),float3(.053,.0015,.006));
-        solid(q,rel,r,float3(0,-.0015,0),float3(.053,.0015,.0025));
-        float x=clamp(round((q.x+.0545)/right.w),1.,up.w)*right.w-.0545;
-        solid(q,rel,r,float3(x,-.0015,0),float3(.0015,.0015,.064));
-    }
-    p=center.xyz+worldSpace(q);
-    v=surface+worldSpace(rel);
-}
+#include "../Scoop.hlsl"
 
 [numthreads(128,1,1)]
 void Solve(uint id:SV_DispatchThreadID){
@@ -156,8 +138,12 @@ void Solve(uint id:SV_DispatchThreadID){
     float relax=min(.80,2.45/max(1.,contacts));
     p+=limitLength(dp*relax,.00065);
     v+=dv*relax;
-    if(!settling && (support>.86 || stability>.785) && s.y<0){ v.y=max(0.,v.y); p.y+=min(.0000426,max(0.,-s.y*DT)); v.xz*=.77; }
-    if(!settling) tool(p,v,r);
+    if(!settling && (support>.86 || stability>.785) && s.y<0){
+        v.y=max(0.,v.y);
+        p.y+=remainingSupport(pos[id].y,p.y,s.y,DT);
+        v.xz*=.77;
+    }
+    if(!settling) applyScoop(p,v,r,pos[id].xyz,true);
     float2 offset=p.xz-clamp(p.xz,-float2(.218,.143),float2(.218,.143));
     float radius=.032-r;
     if(dot(offset,offset)>radius*radius){

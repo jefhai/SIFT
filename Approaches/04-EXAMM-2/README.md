@@ -1,5 +1,7 @@
 # 04 · EXAMM - 2
 
+The current GPU kernels use [tapered scoop contacts and bounded support](../../Research/ScoopWalls/Regression.md). Earlier measurements below describe the original build at `aaa92d75`.
+
 Choose **EXAMM - 2** with **4** or **Enter** in the Sift menu. Use **Esc** and **3** to run the original EXAMM against a fresh copy of the same bed. Both use all 1,850,398 grains. The fourth scene loads its own EXAMM2.dll and five compute shaders. The pre-existing DLLs are unchanged.
 
 ## What this experiment tests

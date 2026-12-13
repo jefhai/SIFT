@@ -1,5 +1,7 @@
 # 02 · Grain
 
+The current GPU kernels use [tapered scoop contacts and bounded support](../../Research/ScoopWalls/Regression.md). Earlier measurements below describe the original build at `aaa92d75`.
+
 **Grain.dll** runs a three-dimensional particle solver on the GPU. The Windows host passes a D3D11 buffer and the requested pose of the basket. Native C++ owns the resources, substeps and contact dispatches. Each of the **1,850,398** entries has its own persistent index, position, radius, velocity and sleep history. A single procedural draw presents the particles. The main menu uses just the upper 398,000 positions of the initial bed for its stationary preview.
 
 ## Evidence and assumptions

@@ -79,6 +79,17 @@ void solid(inout float3 q, inout float3 v, float r, float3 c,float3 h){
     v-=limitLength(v-dot(v,n)*n, .38*(max(0,-vn)+.25*depth/DT));
 }
 
+#include "../Scoop.hlsl"
+
+// Graph.drift calls the three-argument tool immediately after p = prior + v*DT.
+// During a split step the local tool region always uses the current DT.
+#ifdef SIFT_EXAMM3_CONTACTS
+void tool(inout float3 p,inout float3 v,float r){
+    float3 prior=p-v*DT;
+    applyScoop(p,v,r,prior,true);
+}
+#else
+// Frozen three-argument collision path used only by the original TRACE graph.
 void tool(inout float3 p,inout float3 v,float r){
     if(any(abs(p-center.xyz)>float3(.105,.110,.105)))return;
     float3 q=localSpace(p-center.xyz);
@@ -98,6 +109,7 @@ void tool(inout float3 p,inout float3 v,float r){
     p=center.xyz+worldSpace(q);
     v=surface+worldSpace(rel);
 }
+#endif
 
 [numthreads(128,1,1)]
 void Solve(uint id:SV_DispatchThreadID){
@@ -158,8 +170,12 @@ void Solve(uint id:SV_DispatchThreadID){
     float relax=min(.80,2.45/max(1.,contacts));
     p+=limitLength(dp*relax,.00065);
     v+=dv*relax;
-    if(!settling && (support>.86 || stability>.785) && s.y<0){ v.y=max(0.,v.y); p.y+=min(.0000426,max(0.,-s.y*DT)); v.xz*=.77; }
-    if(!settling) tool(p,v,r);
+    if(!settling && (support>.86 || stability>.785) && s.y<0){
+        v.y=max(0.,v.y);
+        p.y+=remainingSupport(pos[id].y,p.y,s.y,DT);
+        v.xz*=.77;
+    }
+    if(!settling) applyScoop(p,v,r,pos[id].xyz,true);
     float2 offset=p.xz-clamp(p.xz,-float2(.218,.143),float2(.218,.143));
     float radius=.032-r;
     if(dot(offset,offset)>radius*radius){

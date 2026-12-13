@@ -1,8 +1,10 @@
 # Sift
 
-Open **Play/Sift.exe** on Windows. Choose **5** for **TRACE**, **6** for **EXAMM - 3**, or **Enter / 4** for the preserved **EXAMM - 2**. Press **Esc** to compare another scene in the same player. Every entry starts a fresh bed and clears model history. The slat preference carries over.
+Open **Play/Sift.exe** on Windows. Choose **5** for **TRACE**, **6** for **EXAMM - 3**, or **Enter / 4** for **EXAMM - 2**. Press **Esc** to compare another scene in the same player. Every entry starts a fresh bed and clears model history. The slat preference carries over.
 
-The two experimental graph scenes start with **Scoop substeps** on **Auto**. Press **Tab** and switch that setting to **Off** to try a single physics step instead. The [interactive comparison](Approaches/05-TRACE/Benchmark/results/Report.html) shows the same three scoop strokes for both settings and the archived solver.
+The two experimental graph scenes start with **Scoop substeps** on **Auto**. Press **Tab** and switch that setting to **Off** to try a single physics step instead. The [original interactive comparison](Approaches/05-TRACE/Benchmark/results/Report.html) shows the same three scoop strokes for both settings and the archived solver.
+
+See the [scoop and gravity regression](Research/ScoopWalls/Regression.md) for the current physics results. Grain and all EXAMM scenes use the revised rail and support constraints. EXAMM - 3 also uses analytic gravity. The archived comparison predates these updates. TRACE remains unchanged.
 
 ## First scoop
 

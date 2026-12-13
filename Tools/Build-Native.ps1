@@ -18,7 +18,8 @@ try {
     Set-Location 02-Grain
     Invoke-SiftCompiler -shared Grain.cpp -o "$output/02-Grain/Grain.dll" -ld3d11
     $dest = "$output/02-Grain"
-    if($Repack -or $Check -or !(Test-Path "$dest/Bed.bin") -or !(Test-Path "$dest/Solve.cso") -or (Get-Item Contacts.hlsl).LastWriteTime -gt (Get-Item "$dest/Solve.cso").LastWriteTime){
+    $newestKernel=(Get-Item Contacts.hlsl,../Scoop.hlsl | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
+    if($Repack -or $Check -or !(Test-Path "$dest/Bed.bin") -or !(Test-Path "$dest/Solve.cso") -or $newestKernel -gt (Get-Item "$dest/Solve.cso").LastWriteTime){
         Invoke-SiftCompiler -DSIFT_BAKE Grain.cpp -o "$temp/Bake.exe" -ld3d11 -ld3dcompiler_47
         if($Repack -or !(Test-Path "$dest/Bed.bin")){
             & "$temp/Bake.exe" $dest

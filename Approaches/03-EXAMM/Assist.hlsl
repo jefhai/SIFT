@@ -77,7 +77,7 @@ void Refine(uint id:SV_DispatchThreadID){
     if(contacts==0)return;
     p+=limitLength(delta*min(.72,1.90/contacts),.00030);
     float3 ignored=0;
-    tool(p,ignored,a.w);
+    applyScoop(p,ignored,a.w,0,false);
     float2 offset=p.xz-clamp(p.xz,-float2(.218,.143),float2(.218,.143));
     float limit=.032-a.w;
     if(dot(offset,offset)>limit*limit)p.xz-=normalize(offset)*(length(offset)-limit);

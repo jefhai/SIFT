@@ -26,6 +26,8 @@ $project = (Get-Location).Path
 
 ## Verify
 
+After the scoop and gravity correction, use `./Tools/Build-Graph.ps1 -Compiler clang++.exe -ExammOnly -Check` to rebuild EXAMM - 3 independently. The graph build script selects each scene's shader and the current paired reference. The archived compiler and reference inside 05-TRACE represent the original comparison. For the [D3D11 scoop and free-fall regression](../Research/ScoopWalls/Regression.md), use `./Research/ScoopWalls/Regression.ps1 -Compiler clang++.exe -Loaded`.
+
 To build only the two graph solvers use `./Tools/Build-Graph.ps1 -Compiler clang++.exe -Check`. This checks both network exports and replays a graph through the compiled game kernels. A Python installation is only needed for [retraining](../Approaches/05-TRACE/Training/README.md) or regenerating the fixtures. The [full benchmark](../Approaches/05-TRACE/Benchmark/Methods.md) uses the Windows DLLs without Unity.
 
 To build only EXAMM - 2, use `./Tools/Build-EXAMM2.ps1 -Compiler clang++.exe -Check`. Its tests check the frozen network on D3D11 and run both older EXAMM DLLs in one process. Run `./Approaches/04-EXAMM-2/Smoke.ps1 -Stroke -AlsoLegacy` for the scripted lift and hold. Rebuild the Unity player after changing any DLL or compute shader.

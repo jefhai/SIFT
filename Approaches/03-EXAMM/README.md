@@ -1,5 +1,7 @@
 # 03 · EXAMM
 
+The current GPU kernels use [tapered scoop contacts and bounded support](../../Research/ScoopWalls/Regression.md). Earlier measurements below describe the original build at `aaa92d75`.
+
 Choose **EXAMM** in Sift or press **Enter** in the menu. This scene loads **EXAMM.dll** and its own bed and kernels. Use **Esc** to switch to the earlier approaches. Re-entering EXAMM creates a fresh bed, observation queue and recurrent state. Model revisions belong to this approach.
 
 **What EXAMM controls.** A network evolved with [EXAMM](https://github.com/travisdesell/exact/tree/16c19994e5cab1869fd50ec7b2a78edc62af8b32) forecasts how quickly the amount of litter in the scoop region will change. Its forecast determines when the GPU spends additional work resolving grain contacts. Every one of the **1,850,398** particles has its own persistent position, radius, velocity and sleep state. The network cannot set particle positions, remove mass, decide which grains pass through the slats or skip the main physics solve.

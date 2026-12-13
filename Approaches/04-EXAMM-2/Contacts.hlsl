@@ -279,8 +279,12 @@ void Solve(uint id:SV_DispatchThreadID){
     float relax=min(.80,2.45/max(1.,contacts));
     p+=limitLength(dp*relax,.00065);
     v+=dv*relax;
-    if(!settling && (support>.86 || stability>.785) && s.y<0){ v.y=max(0.,v.y); p.y+=min(.0000426,max(0.,-s.y*DT)); v.xz*=.77; }
-    if(!settling) tool(p,v,r);
+    if(!settling && (support>.86 || stability>.785) && s.y<0){
+        v.y=max(0.,v.y);
+        p.y+=remainingSupport(pos[id].y,p.y,s.y,DT);
+        v.xz*=.77;
+    }
+    if(!settling) applyScoop(p,v,r,pos[id].xyz,true);
     float2 offset=p.xz-clamp(p.xz,-float2(.218,.143),float2(.218,.143));
     float radius=.032-r;
     if(dot(offset,offset)>radius*radius){
