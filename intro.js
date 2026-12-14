@@ -1,19 +1,25 @@
 import {buf,bindings,shader,Camera,euler} from './render.js'
-// The largest item mesh extends 23 mm from its centre in the XZ plane.
-// Sample a reproducible scatter with a separate clearance for each size.
+// Keep ten of the original scattered placements in both opening renderers.
+// Mesh, x/z in bed-local metres, size, Euler angles and centre height above
+// the local litter surface in mm. Roll tips the long axis into the bed.
+const placements=[
+ [3,-.17297, .11274,1.381,-.047,-1.478, .041, 5],
+ [0, .04707,-.08735,1.318, .003,-.218, -.55,-1.4],
+ [1, .06482, .11973,1.544, .018, 1.210,-.021, 5],
+ [1,-.01558,-.05733,1.003,-.045, 1.274, .048, 5],
+ [2,-.09026, .06678,1.477, .022, 2.565, .68, .4],
+ [1, .18747, .11308,1.437, .025,-1.540,-.44,-.7],
+ [3,-.14556,-.08421,1.263,-.003, 1.214, .025, 5],
+ [0, .11501, .00453, .992, .004,-2.774, .032, 5],
+ [0,-.14731,-.01903, .964, .007,-.476, .49,-.3],
+ [0, .13585,-.09650,1.239, .037, .860,-.043, 5]
+]
 export function scatter(){
- let seed=6381
- function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
- const items=[]
- for(let k=0;items.length<14&&k<500;k++){
-   const scale=.92+.65*random(),radius=.023*scale
-   const x=(random()*2-1)*(.228-radius),z=(random()*2-1)*(.159-radius)
-   if(items.some(p=>Math.hypot(x-p.x,z-p.z)<radius+p.radius+.008))continue
-   const y=.0778+.0027*Math.sin(x*63)*Math.sin(z*46)+scale*.005
-   items.push({x,z,radius,mesh:'item'+Math.floor(4*random()),position:[.045+x,y,.024+z],
-               rotation:euler(.12*random()-.06,6.283*random(),.14*random()-.07),scale})
- }
- return items
+ return placements.map(([id,x,z,scale,pitch,yaw,roll,offset])=>{
+   const surface=.0778+.0027*Math.sin(x*63)*Math.sin(z*46)
+   return {mesh:'item'+id,position:[.045+x,surface+.001*scale*offset,.024+z],
+           rotation:euler(pitch,yaw,roll),scale}
+ })
 }
 export async function opening(device){
  const [module,data]=await Promise.all([shader(device,'intro'),fetch(new URL('assets/intro.sgz',import.meta.url)).then(r=>{
