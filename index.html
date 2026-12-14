@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f5f4ed">
 <meta name="description" content="Play Cat Drop, Poop Patrol, and Bottle or explore SIFT’s experimental granular physics models in your browser.">
 <title>Sift · Granular physics</title>
 <link rel="icon" href="./mark.svg">
 <link rel="preload" as="image" href="./assets/bedroom-tall.png" media="(aspect-ratio < 24/25)">
 <link rel="preload" as="image" href="./assets/bedroom.png" media="(min-aspect-ratio:24/25)">
-<link rel="stylesheet" href="./style.css?v=15">
+<link rel="stylesheet" href="./style.css?v=16">
 </head>
 <body>
 <canvas id="view" aria-label="3D granular scene"></canvas>
@@ -99,6 +101,13 @@
   <button id="cancel">Back to menu</button>
  </div>
 </div>
+<button id="fullscreen" hidden aria-label="Enter fullscreen" aria-pressed="false">
+ <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>
+  <path d="M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5"/>
+ </svg>
+</button>
+<div id="screenTip" role="status" hidden></div>
 <aside id="slow" hidden role="status">
  <div><b>Low frame rate</b><p>Sift is intended for more powerful devices. Try a smaller grain count or a faster GPU.</p></div>
  <button id="dismiss" aria-label="Dismiss performance warning permanently" title="Don’t show again">×</button>
@@ -109,6 +118,6 @@
  <button id="retry">Check again</button>
 </dialog>
 <noscript>Enable JavaScript to run WebGPU and WebAssembly in this browser.</noscript>
-<script type="module" src="./app.js?v=19"></script>
+<script type="module" src="./app.js?v=20"></script>
 </body>
 </html>

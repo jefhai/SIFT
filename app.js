@@ -27,6 +27,48 @@ const num=n=>n.toLocaleString('en-US')
 function text(id,s){const el=$(id);if(el&&el.textContent!==s)el.textContent=s}
 function progress(n,s){$('progress').value=n;text('loadingText',s)}
 function sceneProgress(n,s){$('sceneProgress').value=n;text('stage',s)}
+// Fullscreen belongs to the whole page so switching scenes keeps the controls.
+const screenButton=$('fullscreen')
+const inFullscreen=()=>!!(document.fullscreenElement||document.webkitFullscreenElement)
+if(phone){
+ const root=document.documentElement,tip=$('screenTip')
+ const standalone=matchMedia('(display-mode: standalone)')
+ const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+ let hideTip
+ function syncScreen(){
+  const full=inFullscreen()
+  tip.hidden=true
+  const supported=(root.requestFullscreen&&document.fullscreenEnabled!==false)||(root.webkitRequestFullscreen&&document.webkitFullscreenEnabled!==false)
+  screenButton.hidden=!full&&!supported&&(standalone.matches||!!navigator.standalone)
+  screenButton.title=full?'Exit fullscreen':'Enter fullscreen'
+  screenButton.setAttribute('aria-label',screenButton.title)
+  screenButton.setAttribute('aria-pressed',String(full))
+ }
+ function unavailable(){
+  syncScreen()
+  tip.textContent=inFullscreen()?'Use your browser’s fullscreen control to exit.':
+   apple?'In Safari, open the page menu and choose Hide Toolbar under More. Or tap Share → Add to Home Screen and enable Open as Web App if shown.':
+   'Fullscreen is unavailable here. Try opening Sift directly in your browser.'
+  tip.hidden=false
+  clearTimeout(hideTip)
+  hideTip=setTimeout(()=>tip.hidden=true,10000)
+ }
+ screenButton.onclick=async()=>{
+  tip.hidden=true
+  try{
+   if(document.fullscreenElement)await document.exitFullscreen()
+   else if(document.webkitFullscreenElement)await document.webkitExitFullscreen()
+   else if(root.requestFullscreen&&document.fullscreenEnabled!==false)await root.requestFullscreen({navigationUI:'hide'})
+   else if(root.webkitRequestFullscreen&&document.webkitFullscreenEnabled!==false)await root.webkitRequestFullscreen()
+   else unavailable()
+  }catch{unavailable()}
+ }
+ for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,syncScreen)
+ for(const event of ['fullscreenerror','webkitfullscreenerror'])document.addEventListener(event,unavailable)
+ document.addEventListener('pointerdown',()=>tip.hidden=true)
+ standalone.addEventListener('change',syncScreen)
+ syncScreen()
+}
 function diagnostic(){
  const list=$('results')
  list.replaceChildren()
@@ -91,6 +133,7 @@ function menu(){
  keys.clear();touches.clear()
  $('studio').hidden=canvas.hidden=$('intro').hidden=$('slow').hidden=true
  $('menu').hidden=false;document.body.style.overflow=''
+ if(phone)$('menu').querySelector('footer').prepend(screenButton)
  $('dock').replaceChildren();$('markers').replaceChildren();$('topBar').replaceChildren()
 }
 function fail(error){
@@ -290,6 +333,7 @@ async function play(kind,model){
  if(!loaded)return diagnostic()
  if(!device)return
  menu()
+ if(phone)document.body.append(screenButton)
  const serial=epoch,limit=Number($('grainCount').value)
  problem=''
  const cap=kind==='cat'?dropSlots*figureCount(limit):kind==='bottle'?bottleCapacity(limit):limit
@@ -475,6 +519,8 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyP'&&!e.repeat)pause(false)
   return
  }
+ if(e.code==='Escape'&&inFullscreen())return
+ if(e.target===screenButton&&['Enter','Space'].includes(e.code))return
  if(!$('intro').hidden&&e.target!==$('sound')&&['Enter','Space'].includes(e.code)){e.preventDefault();$('start').click();return}
  if(!active)return
  if(e.target.tagName==='OPTION'||(e.target.tagName==='SELECT'&&CSS.supports('selector(:open)')&&e.target.matches(':open')))return
