@@ -1,10 +1,15 @@
-import {loadFigure,figureCount} from './assets/figures/figures.js?v=13';
+import {loadFigure,figureCount} from './assets/figures/figures.js?v=21';
 import {add, mul, quat, turn, buf, clamp} from './render.js';
 
 export const coats = ['Ginger Tabby','Tuxedo','Calico','Siamese','Silver Tabby'];
 const names = [...coats,
-  'Christmas tree','Santa','Snowman','Reindeer','Candy cane','Cat poop'];
-const surprise = () => 1 + Math.floor(Math.random()*5);
+  'Christmas tree','Santa','Snowman','Reindeer','Candy cane','Cat poop','Kringle'];
+function greenCycle(){
+  // Lead with the tree and Kringle. Mix one surprise into the remaining pulls.
+  const order=[5,11,6,7,8,9];
+  order.splice(2+Math.floor(Math.random()*(order.length-1)),0,10);
+  return order;
+}
 export const dropSlots = 6;
 const preview = .68, depth = .075;
 
@@ -88,8 +93,8 @@ export class CatDrop {
     this.batch=figureCount(limit);
     this.cords=[new Cord(false),new Cord(true)];
     this.pulls=[];
-    this.coat=this.drops=this.greenTurn=this.flight=this.time=0;
-    this.surprise=surprise();
+    this.coat=this.drops=this.flight=this.time=0;
+    this.greenDrops=greenCycle();
     this.notice='';
     this.dead=false;
     this.preview=null;
@@ -120,9 +125,8 @@ export class CatDrop {
     if (this.dead) return;
     let kind;
     if (green) {
-      const n=this.greenTurn++;
-      kind=5+(n===this.surprise?5:n>this.surprise?n-1:n);
-      if (this.greenTurn===6) { this.greenTurn=0; this.surprise=surprise(); }
+      kind=this.greenDrops.shift();
+      if(!this.greenDrops.length)this.greenDrops=greenCycle();
     } else {
       kind=this.coat;
       this.coat=(this.coat+1)%coats.length;
