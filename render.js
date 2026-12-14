@@ -26,8 +26,8 @@ export const buf=(d,data,usage=GPUBufferUsage.STORAGE,label='Sift')=>{
 export function bindings(device,layout,resources){
  return device.createBindGroup({layout,entries:resources.map((val,binding)=>({binding,resource:val instanceof GPUBuffer?{buffer:val}:val}))})
 }
-export async function shader(device,name){
- const text=await (await fetch(new URL(name+'.wgsl?v=14',import.meta.url))).text()
+export async function shader(device,name,version=14){
+ const text=await (await fetch(new URL(name+'.wgsl?v='+version,import.meta.url))).text()
  const module=device.createShaderModule({label:name,code:text})
  if(module.getCompilationInfo){
  const errors=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error')

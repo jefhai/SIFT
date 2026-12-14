@@ -1,7 +1,7 @@
-import {opening} from './intro.js?v=14'
+import {opening} from './intro.js?v=18'
 import {binTarget,dishTarget} from './patrol-layout.js?v=14'
 import {compact,camera,sizeCamera} from './layout.js?v=14'
-import {createRenderer,center,attitude,clamp} from './render.js?v=17'
+import {createRenderer,center,attitude,clamp} from './render.js?v=18'
 import {loadBed,figureCount} from './assets/figures/figures.js?v=13'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=8'
 import {CatDrop,coats,dropSlots} from './cat.js?v=15'
@@ -130,17 +130,44 @@ async function probe(){
  return d
 }
 // Real-time animation. Only the initial shape, rig and materials are baked.
-const soundFiles=[0,1].map(k=>fetch(new URL('assets/mew'+k+'.wav',import.meta.url)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null))
-let audio,buffers,voice,soundOn=false,queued=0,meowStart=-10
-function silence(){
- voice?.stop();voice=null
+// Three calls from Luke100000's "Kitten meows" (CC0), kept at natural speed.
+// https://freesound.org/people/Luke100000/sounds/476918/
+let audio,voices,voice,soundOn=false,queued=0,nextVoice=0,lastCall=-10
+const mouthHz=50
+function prepareVoice(buffer){
+ // Use a short moving RMS window so individual harmonics don't shake the jaw.
+ const pcm=buffer.getChannelData(0),step=buffer.sampleRate/mouthHz
+ const shape=new Float32Array(Math.ceil(buffer.duration*mouthHz)+1)
+ for(let i=1;i<shape.length-1;i++){
+  let energy=0
+  const end=Math.min(pcm.length,Math.round((i+2)*step))
+  for(let j=Math.max(0,Math.round((i-2)*step));j<end;j++)energy+=pcm[j]*pcm[j]
+  shape[i]=Math.sqrt(energy/(4*step))
+ }
+ const peak=Math.max(...shape)||1
+ for(let i=0;i<shape.length;i++)shape[i]=Math.sqrt(Math.max(0,(shape[i]/peak-.04)/.96))
+ return {buffer,shape}
 }
-function playVoice(index,offset=0){
- if(!audio||!soundOn||!buffers||offset>=buffers[index].duration)return
+function silence(){
+ voice?.source.stop();voice=null
+}
+function playVoice(){
  silence()
- voice=audio.createBufferSource()
- voice.buffer=buffers[index];voice.connect(audio.destination)
- voice.start(0,offset)
+ const {buffer,shape}=voices[nextVoice]
+ nextVoice=(nextVoice+1)%voices.length
+ const source=audio.createBufferSource()
+ source.buffer=buffer;source.connect(audio.destination)
+ voice={source,shape,start:audio.currentTime}
+ lastCall=sceneTime
+ source.start(voice.start)
+}
+function mouthOpening(){
+ if(!soundOn)return undefined
+ if(!voice)return 0
+ const frame=(audio.currentTime-voice.start)*mouthHz
+ const i=Math.floor(frame),curve=voice.shape
+ if(i<0||i+1>=curve.length)return 0
+ return curve[i]+(curve[i+1]-curve[i])*(frame-i)
 }
 function closeOpening(){
  intro?.destroy();intro=null
@@ -157,10 +184,14 @@ $('sound').onclick=async()=>{
   try{
    audio??=new AudioContext()
    await audio.resume()
-   buffers??=await Promise.all(soundFiles.map(async file=>audio.decodeAudioData((await file).slice(0))))
+   voices??=await Promise.all([0,1,2].map(async i=>{
+    const response=await fetch(new URL('assets/mew'+i+'.wav?v=18',import.meta.url))
+    if(!response.ok)throw Error('Meow unavailable')
+    return prepareVoice(await audio.decodeAudioData(await response.arrayBuffer()))
+   }))
    if(n!==queued||$('intro').hidden)return
-   soundOn=true;meowStart=sceneTime
-   text('sound','♪ Mute');playVoice(0)
+   soundOn=true
+   text('sound','♪ Mute');playVoice()
   }catch(e){
    if(!$('intro').hidden)text('sound','Retry sound')
    return
@@ -182,7 +213,7 @@ async function useAlternative(){
  const other=document.createElement('canvas');other.id='glview'
  $('intro').prepend(other)
  try{
-  const {fallback}=await import('./gl-intro.js?v=14')
+  const {fallback}=await import('./gl-intro.js?v=18')
   const scene=await fallback(other)
   if($('intro').hidden){scene.destroy();return}
   alternative=scene;checks.set('Opening renderer','WebGL 2')
@@ -511,17 +542,14 @@ function frame(now){
    const prior=sceneTime%10
    sceneTime+=Math.min(seconds,.2);pan+=Math.min(seconds,.12)
    const tick=sceneTime%10
-   if(soundOn&&sceneTime-meowStart>=.94){
-    const before=prior>tick?-1:prior
-    if(before<.10&&tick>=.10)playVoice(0,tick-.10)
-    if(before<8.75&&tick>=8.75)playVoice(1,tick-8.75)
-   }
+   // Leave a quiet gap after the first tap and across the animation loop.
+   if(soundOn&&sceneTime-lastCall>=5&&prior<8.75&&tick>=8.75)playVoice()
    if(alternative){
-    alternative.draw(sceneTime,$('intro').clientWidth,$('intro').clientHeight,meowStart);reveal();return
+    alternative.draw(sceneTime,$('intro').clientWidth,$('intro').clientHeight,mouthOpening());reveal();return
    }
   }
   const encoder=device.createCommandEncoder()
-  if(intro)intro.draw(renderer,encoder,sceneTime,canvas.clientWidth,canvas.clientHeight,stillCamera.matches?0:pan,meowStart)
+  if(intro)intro.draw(renderer,encoder,sceneTime,canvas.clientWidth,canvas.clientHeight,stillCamera.matches?0:pan,mouthOpening())
   else update(a,dt,encoder)
   device.queue.submit([encoder.finish()]);pending++
   device.queue.onSubmittedWorkDone().then(()=>{

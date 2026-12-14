@@ -1,14 +1,14 @@
 // WebGL2 presentation path for the opening only. It uses the complete SIFT
 // point volume. All skeletal posing and facial paint run in the vertex stage.
-import {Camera,euler} from './render.js?v=14'
-import {scatter,restingScoop,openingPose} from './intro.js?v=14'
+import {Camera,euler} from './render.js?v=18'
+import {scatter,restingScoop,openingPose} from './intro.js?v=18'
 import {loadMeshes} from './assets/meshes/meshes.js'
 
 const shared=`#version 300 es
 precision highp float;
 precision highp int;
 uniform vec3 eye, side, up, front;
-uniform vec4 timing; // local seconds, meow time, viewport width and height
+uniform vec4 timing; // local seconds, mouth opening, viewport width and height
 uniform vec2 ball;
 uniform vec4 spin, swat, cues;
 uniform bool casting;
@@ -89,12 +89,8 @@ vec4 pose(vec3 p,float radius,uint part,inout uint color){
      if(dist>opening){color=(dist<opening+1.55?0xff231922u:0xff4b9deeu);}
    }
    // Paint the aperture and the pink tongue on the existing muzzle points.
-   // The chirp's two formant peaks are followed by a brief soft tail.
    if(part==1u && abs(p.x)<14. && p.z>52.){
-     float elapsed=timing.y;
-     float vowels=smoothstep(.097,.321,elapsed)*(1.-smoothstep(.492,.654,elapsed));
-     float openingTail=.25*smoothstep(.53,.69,elapsed)*(1.-smoothstep(.737,.864,elapsed));
-     float open=vowels*(.926+.074*cos(44.88*(elapsed-.48)))+openingTail;
+     float open=timing.y;
      if(open>.015){
        float u=abs(p.x)/1.285;
        float v=.9396926*(p.y/1.175-107.)-.3420201*(p.z/1.335-16.);
@@ -362,13 +358,13 @@ export async function fallback(canvas){
    gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE)
    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('WebGL2 shadow map unavailable')
    gl.bindFramebuffer(gl.FRAMEBUFFER,null)
-   function draw(time,w,h,meowStart){
+   function draw(time,w,h,speaking){
      if(dead||!w||!h)return
      const tall=w<.96*h,dpr=Math.min(devicePixelRatio||1,tall?1.45:1.8,2100/Math.max(w,h))
      const width=Math.max(1,Math.round(w*dpr)),height=Math.max(1,Math.round(h*dpr))
      if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
      const phase=reduced.matches?0:time
-     const {t,x,z,elapsed,rotation,swat,cues}=openingPose(time,w/h,meowStart)
+     const {t,x,z,mouth,rotation,swat,cues}=openingPose(time,w/h,speaking)
      cam.az=-.065+.078*Math.sin(Math.PI*.1*phase+.33)
      cam.el=.356+.010*Math.sin(Math.PI*.1*phase-.17)
      cam.dist=1.14*Math.max(1,1.56/(w/h))
@@ -381,7 +377,7 @@ export async function fallback(canvas){
        gl.uniform3fv(u.side,cam.side);gl.uniform3fv(u.up,cam.up)
        gl.uniform2f(u.ball,x,z);gl.uniform4fv(u.spin,rotation)
        gl.uniform4fv(u.swat,swat);gl.uniform4fv(u.cues,cues)
-       gl.uniform4f(u.timing,t,elapsed,width,height);gl.uniform1i(u.casting,cast)
+       gl.uniform4f(u.timing,t,mouth,width,height);gl.uniform1i(u.casting,cast)
        gl.uniform1i(u.shadowMap,1);gl.uniform1i(u.room,0)
      }
      for(let cast=1;cast>=0;cast--){

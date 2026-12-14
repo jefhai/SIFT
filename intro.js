@@ -1,4 +1,4 @@
-import {buf,bindings,shader,Camera,euler,turn,quat,clamp,smooth} from './render.js?v=14'
+import {buf,bindings,shader,Camera,euler,turn,quat,clamp,smooth} from './render.js?v=18'
 // Keep the ten scattered placements in sync across both opening renderers.
 // Mesh, x/z in bed-local metres, size, Euler angles and centre height above
 // the local litter surface in mm. Roll tips the long axis into the bed.
@@ -68,17 +68,19 @@ export function ballMotion(time,aspect=1.78){
 }
 // Sample the rig once per frame. WebGPU and WebGL share the same cues,
 // including shadow position, head tracking and the fast contact stroke.
-export function openingPose(time,aspect,meowStart=-10){
+export function openingPose(time,aspect,speaking){
  const {x,z,rotation,swat,dt}=ballMotion(time,aspect),t=time%10
  const groom=smooth(t-.24)*(1-smooth((t-2.76)/.73))
  const track=smooth((t-3.30)/.72)*(1-smooth((t-8.32)/.75))
  const bat=smooth((dt+.48)/.45)*(1-smooth((dt-.07)/.68))
  const recover=smooth((dt-.07)/.4)*(1-smooth((dt-.62)/.66))
- const elapsed=time-meowStart<.94?time-meowStart:t-(t>6?8.75:.10)
- return {t,x,z,elapsed,rotation,swat,cues:[groom,track,bat,recover]}
+ // Muted playback keeps a silent mouth cue. Audio uses the recorded envelope.
+ const age=t-(t>6?8.75:.10)
+ const mouth=speaking??(smooth(age/.18)*(1-smooth((age-.31)/.22)))
+ return {t,x,z,mouth,rotation,swat,cues:[groom,track,bat,recover]}
 }
 export async function opening(device){
- const [module,data]=await Promise.all([shader(device,'intro'),fetch(new URL('assets/intro.sgz?v=10',import.meta.url)).then(r=>{
+ const [module,data]=await Promise.all([shader(device,'intro',18),fetch(new URL('assets/intro.sgz?v=10',import.meta.url)).then(r=>{
    if(!r.ok)throw Error('Opening asset unavailable')
    return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
  })])
@@ -91,9 +93,9 @@ export async function opening(device){
  const rig=bindings(device,pipe.getBindGroupLayout(0),[src,xyz,color,tick])
  const cam=new Camera([-.147,.083,-.055],1,.37,0),pieces=[...scatter(),restingScoop()]
  let baked=false
- return {draw(r,encoder,time,w,h,panTime=time,meowStart){
-  const {t,x,z,elapsed,rotation,swat,cues}=openingPose(time,w/h,meowStart)
-  device.queue.writeBuffer(tick,0,new Float32Array([t,x,z,elapsed,...rotation,...swat,...cues]))
+ return {draw(r,encoder,time,w,h,panTime=time,speaking){
+  const {t,x,z,mouth,rotation,swat,cues}=openingPose(time,w/h,speaking)
+  device.queue.writeBuffer(tick,0,new Float32Array([t,x,z,mouth,...rotation,...swat,...cues]))
   const pass=encoder.beginComputePass();pass.setPipeline(pipe);pass.setBindGroup(0,rig)
   pass.dispatchWorkgroups(Math.ceil((baked?cat:count)/128));pass.end()
   if(!baked){encoder.copyBufferToBuffer(xyz,cat*16,bed,0,(count-cat)*16);baked=true}

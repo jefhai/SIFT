@@ -62,12 +62,8 @@ fn animate(@builtin(global_invocation_id) tid:vec3u){
      if(dist>opening){color=select(0xff4b9deeu,0xff231922u,dist<opening+1.55);}
    }
    // Paint the aperture and the pink tongue on the existing muzzle points.
-   // The chirp's two formant peaks are followed by a brief soft tail.
    if(part==1u && abs(p.x)<14. && p.z>52.){
-     let elapsed=motion.clock.w;
-     let vowels=smoothstep(.097,.321,elapsed)*(1.-smoothstep(.492,.654,elapsed));
-     let openingTail=.25*smoothstep(.53,.69,elapsed)*(1.-smoothstep(.737,.864,elapsed));
-     let open=vowels*(.926+.074*cos(44.88*(elapsed-.48)))+openingTail;
+     let open=motion.clock.w;
      if(open>.015){
        let u=abs(p.x)/1.285;
        let v=.9396926*(p.y/1.175-107.)-.3420201*(p.z/1.335-16.);
