@@ -1,0 +1,60 @@
+{
+  "dim": 2,
+  "tracks": 256,
+  "samples": 8192,
+  "teacher_hidden": {
+    "rmse": 0.14603978395462036,
+    "first4": 0.18590925633907318,
+    "last8": 0.13756977021694183
+  },
+  "zero_history_hidden": {
+    "rmse": 0.5474908947944641,
+    "first4": 0.5924117565155029,
+    "last8": 0.5297533273696899
+  },
+  "words": {
+    "gru": 16,
+    "examm": 19
+  },
+  "coefficients": {
+    "gru": 13152,
+    "examm": 4206
+  },
+  "cpu_cell": {
+    "batch": 8192,
+    "samples": 22,
+    "median_ms": {
+      "gru": 1.2808000028599054,
+      "examm": 1.4188500063028187
+    },
+    "speedup": 0.9027028911938068
+  },
+  "forecast": {
+    "dim": 2,
+    "case": 8,
+    "steps": 64,
+    "particles": 273,
+    "threads": 2,
+    "trace": {
+      "rmse": 0.006698682764797289,
+      "future_rmse": 0.006803349682997247,
+      "final_rmse": 0.014470526284011426,
+      "ms_per_frame": 19.61327187518691,
+      "speedup_vs_trace": 1.0
+    },
+    "examm15": {
+      "rmse": 0.018879014511647203,
+      "future_rmse": 0.019173999113391692,
+      "final_rmse": 0.04381369491584989,
+      "ms_per_frame": 16.280518750136252,
+      "speedup_vs_trace": 1.2047080425507182
+    },
+    "reset": {
+      "rmse": 0.015930691349133264,
+      "future_rmse": 0.01617960840146347,
+      "final_rmse": 0.04271824572695707,
+      "ms_per_frame": 21.730946874868096,
+      "speedup_vs_trace": 0.9025502656706468
+    }
+  }
+}

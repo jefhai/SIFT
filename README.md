@@ -8,6 +8,10 @@
 > - **EXAMM** scenes are experiments. A fast model can still let grains overlap, enter the tray floor or stop in midair. The networks have no established real-world accuracy.
 > - **Testing is under development.** The chart uses one GPU, one bed and one scripted scoop path that we also used during development. Six runs per solver measure variation for the four latest comparisons. The eleven older rows use three archived runs each. They cannot establish general performance or physical accuracy.
 
+**EXAMM - 15** · [Replacing TRACE’s edge GRU](Approaches/18-EXAMM-15/README.md) · [Results](Approaches/18-EXAMM-15/Results/comparison.csv) · [Reproduction](Approaches/18-EXAMM-15/Reproduce.md)
+
+This offline Sand experiment keeps the authors’ graph, spatial attention and decoder fixed. We extracted 2,048 pair histories from recorded particle positions and held out 512 for evaluation. The compact cell used 9–10 stored values per edge versus 16 for the GRU. TRACE had lower position error on both short validation forecasts. The interactive scene comparison below is a separate experiment.
+
 **EXAMM - 14** · [Results](Approaches/17-EXAMM-14/README.md) · [Sand experiments](Approaches/17-EXAMM-14/Sand/README.md) · [Training dashboard and motion replays](Approaches/17-EXAMM-14/Sand/Training.html)
 
 The Sand model averaged 0.09559 position RMSE in 3D versus 0.09891 for published TRACE. The paired interval includes a tie. In 2D it averaged 0.13669 versus 0.09326. The separate **F7** litter model improved controlled lift error by 5.15% over version 13 and increased GPU time by 9.56%. The historical scoop chart below runs through version 13. Open the dashboard from a local checkout to load its replay files.

@@ -1,0 +1,48 @@
+{
+  "2": {
+    "distilled": {
+      "rank": 8,
+      "hidden_rmse": 0.1775747835636139,
+      "oracle_readout_rmse": 0.11755739152431488,
+      "oracle_feedback_rmse": 0.1850488781929016,
+      "irreducible_mse_fraction": 0.43826544284820557
+    },
+    "calibrated": {
+      "rank": 8,
+      "hidden_rmse": 0.23761409521102905,
+      "oracle_readout_rmse": 0.11701671034097672,
+      "oracle_feedback_rmse": 0.22414037585258484,
+      "irreducible_mse_fraction": 0.24252213537693024
+    },
+    "full": {
+      "rank": 16,
+      "hidden_rmse": 0.14603978395462036,
+      "oracle_readout_rmse": 6.392421028067474e-07,
+      "oracle_feedback_rmse": 0.5870827436447144,
+      "irreducible_mse_fraction": 1.915968599053297e-11
+    }
+  },
+  "3": {
+    "distilled": {
+      "rank": 8,
+      "hidden_rmse": 0.19567787647247314,
+      "oracle_readout_rmse": 0.13401931524276733,
+      "oracle_feedback_rmse": 0.2115209698677063,
+      "irreducible_mse_fraction": 0.46908482909202576
+    },
+    "calibrated": {
+      "rank": 8,
+      "hidden_rmse": 0.3154051899909973,
+      "oracle_readout_rmse": 0.13411560654640198,
+      "oracle_feedback_rmse": 0.2288883477449417,
+      "irreducible_mse_fraction": 0.18080934882164001
+    },
+    "full": {
+      "rank": 16,
+      "hidden_rmse": 0.15708820521831512,
+      "oracle_readout_rmse": 4.3379088765505003e-07,
+      "oracle_feedback_rmse": 0.6587010025978088,
+      "irreducible_mse_fraction": 7.625593732851765e-12
+    }
+  }
+}
