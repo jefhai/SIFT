@@ -1,7 +1,7 @@
 // WebGL2 presentation path for the opening only. It uses the complete SIFT
 // point volume. All skeletal posing and facial paint run in the vertex stage.
 import {Camera,euler} from './render.js?v=18'
-import {scatter,restingScoop,openingPose} from './intro.js?v=18'
+import {scatter,restingScoop,openingPose} from './intro.js?v=24'
 import {loadMeshes} from './assets/meshes/meshes.js'
 
 const shared=`#version 300 es
@@ -10,7 +10,7 @@ precision highp int;
 uniform vec3 eye, side, up, front;
 uniform vec4 timing; // local seconds, mouth opening, viewport width and height
 uniform vec2 ball;
-uniform vec4 spin, swat, cues;
+uniform vec4 spin, swat, cues, lids;
 uniform bool casting;
 const float focal=3.07768354;
 const vec3 sun=normalize(vec3(.61,.94,.38));
@@ -69,8 +69,6 @@ vec4 pose(vec3 p,float radius,uint part,inout uint color){
  float beat=sin(1.8849556*t);
  float groom=cues.x,track=cues.y,bat=cues.z,recover=cues.w;
  float lick=.5-.5*cos((t-1.14)*6.7);
- float blink=max(max(1.-smoothstep(.074,.215,abs(t-1.87)),1.-smoothstep(.064,.193,abs(t-4.28))),
-                1.-smoothstep(.082,.213,abs(t-7.27)));
  float pitch=.06+beat*.023+groom*(.37+.21*lick)+track*.54+bat*.14;
  float yaw=.065*sin(t*1.256637)+groom*.20+track*swat.w;
  vec3 breathe=vec3(0,1.2*beat,.53*beat);
@@ -80,12 +78,12 @@ vec4 pose(vec3 p,float radius,uint part,inout uint color){
  vec3 paw=mix(raised,swat.xyz,bat);
  float roll=-.63*groom+track*(-.29+.36*bat);
  if(part==1u||part==8u){
-   if(part==8u&&blink>0.){
+   if(part==8u&&lids.x<14.){
      float u=abs(p.x)/1.285-17.;
      float yy=p.y/1.175-107.;float zz=p.z/1.335-16.;
      float v=.9396926*yy-.3420201*zz-4.-.08*u;
-     float dist=abs(v-1.5+.048*u*u);
-     float opening=(1.-blink)*14.;
+     float dist=abs(v-lids.y+lids.z*u*u);
+     float opening=max(0.,lids.x-lids.w*u*u);
      if(dist>opening){color=(dist<opening+1.55?0xff231922u:0xff4b9deeu);}
    }
    // Paint the aperture and the pink tongue on the existing muzzle points.
@@ -293,7 +291,7 @@ export async function fallback(canvas){
    gl.linkProgram(pipeline)
    if(!gl.getProgramParameter(pipeline,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pipeline))
    const u={pipeline}
-   for(const name of ['eye','front','side','up','casting','timing','ball','spin','swat','cues','shadowMap','room','rotation','transform'])
+   for(const name of ['eye','front','side','up','casting','timing','ball','spin','swat','cues','lids','shadowMap','room','rotation','transform'])
      u[name]=gl.getUniformLocation(pipeline,name)
    return u
  }
@@ -364,7 +362,7 @@ export async function fallback(canvas){
      const width=Math.max(1,Math.round(w*dpr)),height=Math.max(1,Math.round(h*dpr))
      if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
      const phase=reduced.matches?0:time
-     const {t,x,z,mouth,rotation,swat,cues}=openingPose(time,w/h,speaking)
+     const {t,x,z,mouth,rotation,swat,cues,lids}=openingPose(time,w/h,speaking)
      cam.az=-.065+.078*Math.sin(Math.PI*.1*phase+.33)
      cam.el=.356+.010*Math.sin(Math.PI*.1*phase-.17)
      cam.dist=1.14*Math.max(1,1.56/(w/h))
@@ -376,7 +374,7 @@ export async function fallback(canvas){
        gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.front,cam.front)
        gl.uniform3fv(u.side,cam.side);gl.uniform3fv(u.up,cam.up)
        gl.uniform2f(u.ball,x,z);gl.uniform4fv(u.spin,rotation)
-       gl.uniform4fv(u.swat,swat);gl.uniform4fv(u.cues,cues)
+       gl.uniform4fv(u.swat,swat);gl.uniform4fv(u.cues,cues);gl.uniform4fv(u.lids,lids)
        gl.uniform4f(u.timing,t,mouth,width,height);gl.uniform1i(u.casting,cast)
        gl.uniform1i(u.shadowMap,1);gl.uniform1i(u.room,0)
      }

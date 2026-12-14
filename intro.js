@@ -66,6 +66,20 @@ export function ballMotion(time,aspect=1.78){
  const yaw=clamp(.83*Math.atan2(x+.362,-z-.061),-.83,.83)*smooth(Math.abs(t-6.14)/.42)
  return {x,z,rotation,dt,swat:[px+stroke*nx,22,pz+stroke*nz,yaw]}
 }
+// Match the baked eye coordinates in both renderers. Blinks close quickly.
+// The last lick and the look back at the viewer get slower, arched squints.
+function eyelids(t){
+ const blink=Math.max(
+   1-smooth((Math.abs(t-1.87)-.074)/.141),
+   1-smooth((Math.abs(t-4.28)-.064)/.129),
+   1-smooth((Math.abs(t-7.27)-.082)/.131))
+ const lick=smooth((t-2.20)/.32)*(1-smooth((t-2.84)/.47))
+ const look=smooth((t-8.82)/.36)*(1-smooth((t-9.56)/.43))
+ const squint=Math.max(.82*lick,look)
+ // Half opening, centre height, arch and taper towards the eye corners.
+ return [Math.min(14*(1-blink),14-12.6*squint),1.5+.25*squint,
+         .048+.016*squint,.018*squint]
+}
 // Sample the rig once per frame. WebGPU and WebGL share the same cues,
 // including shadow position, head tracking and the fast contact stroke.
 export function openingPose(time,aspect,speaking){
@@ -77,10 +91,10 @@ export function openingPose(time,aspect,speaking){
  // Muted playback keeps a silent mouth cue. Audio uses the recorded envelope.
  const age=t-(t>6?8.75:.10)
  const mouth=speaking??(smooth(age/.18)*(1-smooth((age-.31)/.22)))
- return {t,x,z,mouth,rotation,swat,cues:[groom,track,bat,recover]}
+ return {t,x,z,mouth,rotation,swat,cues:[groom,track,bat,recover],lids:eyelids(t)}
 }
 export async function opening(device){
- const [module,data]=await Promise.all([shader(device,'intro',18),fetch(new URL('assets/intro.sgz?v=10',import.meta.url)).then(r=>{
+ const [module,data]=await Promise.all([shader(device,'intro',24),fetch(new URL('assets/intro.sgz?v=10',import.meta.url)).then(r=>{
    if(!r.ok)throw Error('Opening asset unavailable')
    return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
  })])
@@ -88,14 +102,14 @@ export async function opening(device){
  let cat=count
  while(cat && cloud[3*cat-2]>>>24===7)cat--
  const pipe=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'animate'}})
- const src=buf(device,cloud), xyz=buf(device,count*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC), color=buf(device,count*4), tick=buf(device,64,GPUBufferUsage.UNIFORM)
+ const src=buf(device,cloud), xyz=buf(device,count*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC), color=buf(device,count*4), tick=buf(device,80,GPUBufferUsage.UNIFORM)
  const bed=buf(device,(count-cat)*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST)
  const rig=bindings(device,pipe.getBindGroupLayout(0),[src,xyz,color,tick])
  const cam=new Camera([-.147,.083,-.055],1,.37,0),pieces=[...scatter(),restingScoop()]
  let baked=false
  return {draw(r,encoder,time,w,h,panTime=time,speaking){
-  const {t,x,z,mouth,rotation,swat,cues}=openingPose(time,w/h,speaking)
-  device.queue.writeBuffer(tick,0,new Float32Array([t,x,z,mouth,...rotation,...swat,...cues]))
+  const {t,x,z,mouth,rotation,swat,cues,lids}=openingPose(time,w/h,speaking)
+  device.queue.writeBuffer(tick,0,new Float32Array([t,x,z,mouth,...rotation,...swat,...cues,...lids]))
   const pass=encoder.beginComputePass();pass.setPipeline(pipe);pass.setBindGroup(0,rig)
   pass.dispatchWorkgroups(Math.ceil((baked?cat:count)/128));pass.end()
   if(!baked){encoder.copyBufferToBuffer(xyz,cat*16,bed,0,(count-cat)*16);baked=true}

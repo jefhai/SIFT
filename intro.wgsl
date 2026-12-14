@@ -2,7 +2,7 @@
 @group(0) @binding(0) var<storage,read> model:array<u32>;
 @group(0) @binding(1) var<storage,read_write> points:array<vec4f>;
 @group(0) @binding(2) var<storage,read_write> paint:array<u32>;
-struct Motion {clock:vec4f,spin:vec4f,swat:vec4f,cues:vec4f}
+struct Motion {clock:vec4f,spin:vec4f,swat:vec4f,cues:vec4f,lids:vec4f}
 @group(0) @binding(3) var<uniform> motion:Motion;
 fn turn(a:vec2f,t:f32)->vec2f{
  return vec2f(a.x*cos(t)-a.y*sin(t),a.x*sin(t)+a.y*cos(t));
@@ -42,8 +42,6 @@ fn animate(@builtin(global_invocation_id) tid:vec3u){
  let beat=sin(1.8849556*t);
  let groom=motion.cues.x;let track=motion.cues.y;let bat=motion.cues.z;let recover=motion.cues.w;
  let lick=.5-.5*cos((t-1.14)*6.7);
- let blink=max(max(1.-smoothstep(.074,.215,abs(t-1.87)),1.-smoothstep(.064,.193,abs(t-4.28))),
-                1.-smoothstep(.082,.213,abs(t-7.27)));
  let pitch=.06+beat*.023+groom*(.37+.21*lick)+track*.54+bat*.14;
  let yaw=.065*sin(t*1.256637)+groom*.20+track*motion.swat.w;
  let breathe=vec3f(0,1.2*beat,.53*beat);
@@ -53,12 +51,13 @@ fn animate(@builtin(global_invocation_id) tid:vec3u){
  let paw=mix(raised,motion.swat.xyz,bat);
  let roll=-.63*groom+track*(-.29+.36*bat);
  if(part==1u||part==8u){
-   if(part==8u&&blink>0.){
+   let lids=motion.lids;
+   if(part==8u&&lids.x<14.){
      let u=abs(p.x)/1.285-17.;
      let yy=p.y/1.175-107.;let zz=p.z/1.335-16.;
      let v=.9396926*yy-.3420201*zz-4.-.08*u;
-     let dist=abs(v-1.5+.048*u*u);
-     let opening=(1.-blink)*14.;
+     let dist=abs(v-lids.y+lids.z*u*u);
+     let opening=max(0.,lids.x-lids.w*u*u);
      if(dist>opening){color=select(0xff4b9deeu,0xff231922u,dist<opening+1.55);}
    }
    // Paint the aperture and the pink tongue on the existing muzzle points.
