@@ -5,7 +5,7 @@ async function bytes(name) {
     const fs = await import('node:fs/promises');
     return fs.readFile(url);
   }
-  if (name.endsWith('.wasm')) url.search = name === 'figures.wasm' ? '?v=21' : '?v=13';
+  if (name.endsWith('.wasm')) url.search = name === 'figures.wasm' ? '?v=22' : '?v=13';
   const response = await fetch(url);
   if (!response.ok) throw new Error(name + ' failed with HTTP ' + response.status);
   return new Uint8Array(await response.arrayBuffer());
@@ -35,10 +35,10 @@ async function openFigures() {
   }
 }
 
-// IDs 0–4 are cat coats. IDs 5–11 are tree, Santa, snowman, reindeer, candy cane, poop and Kringle.
+// IDs 0–4 are cat coats. IDs 5–12 are tree, Santa, snowman, reindeer, candy cane, poop, Kringle and Nari.
 // Arrays are independent of WASM memory so callers can queue or transfer multiple figures.
 export async function loadFigure(id, limit) {
-  if (!Number.isInteger(id) || id < 0 || id > 11) throw new RangeError('Unknown SIFT figure');
+  if (!Number.isInteger(id) || id < 0 || id > 12) throw new RangeError('Unknown SIFT figure');
   const grains = grainLimit(limit);
   const count = figureCount(grains);
   const wasm = await (packer ??= openFigures());

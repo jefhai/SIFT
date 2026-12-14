@@ -1,14 +1,14 @@
-import {loadFigure,figureCount} from './assets/figures/figures.js?v=21';
+import {loadFigure,figureCount} from './assets/figures/figures.js?v=22';
 import {add, mul, quat, turn, buf, clamp} from './render.js';
 
 export const coats = ['Ginger Tabby','Tuxedo','Calico','Siamese','Silver Tabby'];
 const names = [...coats,
-  'Christmas tree','Santa','Snowman','Reindeer','Candy cane','Cat poop','Kringle'];
+  'Christmas tree','Santa','Snowman','Reindeer','Candy cane','Cat poop','Kringle','Nari'];
 function greenCycle(){
-  // Lead with the tree and Kringle. Mix one surprise into the remaining pulls.
-  const order=[5,11,6,7,8,9];
-  order.splice(2+Math.floor(Math.random()*(order.length-1)),0,10);
-  return order;
+  // Keep the first three easy to find and mix one surprise into the rest.
+  const tail=[6,7,8,9];
+  tail.splice(Math.floor(Math.random()*(tail.length+1)),0,10);
+  return [5,11,12,...tail];
 }
 export const dropSlots = 6;
 const preview = .68, depth = .075;

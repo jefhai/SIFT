@@ -2,9 +2,9 @@ import {opening} from './intro.js?v=18'
 import {binTarget,dishTarget} from './patrol-layout.js?v=14'
 import {compact,camera,sizeCamera} from './layout.js?v=19'
 import {createRenderer,center,attitude,clamp} from './render.js?v=18'
-import {loadBed,figureCount} from './assets/figures/figures.js?v=21'
+import {loadBed,figureCount} from './assets/figures/figures.js?v=22'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=8'
-import {CatDrop,coats,dropSlots} from './cat.js?v=21'
+import {CatDrop,coats,dropSlots} from './cat.js?v=22'
 import {Cleanup} from './cleanup.js?v=14'
 import {Bottle,palette,bottleCapacity} from './bottle.js?v=13'
 import {Research} from './research.js?v=13'
@@ -313,7 +313,7 @@ function pause(value){
   text('pauseModel','AI Model · '+names[model])
   text('pauseStats',$('stats').textContent||num(solver.count)+' grains')
   text('help',kind==='cleanup'?'Tap a clump or treasure. Sift to save litter, then tap the bin or dish.':
-   kind==='cat'?'Pull red for cats. Pull green twice for Kringle. Drag to orbit.':
+   kind==='cat'?'Pull red for cats. Green drops the tree, Kringle, then Nari. Drag to orbit.':
    kind==='bottle'?'Choose a color. Hold the bulb to pour and tap Shake to settle the grains.':
    (game.mode==='scoop'?'Drag to scoop. ':'Tap to drop a sphere. ')+'Use two fingers to orbit or pinch to zoom.')
   if(!options.open)options.showModal()
