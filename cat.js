@@ -197,9 +197,9 @@ export class CatDrop {
       this.flight=Math.max(0,this.flight-ticks);
     }
   }
-  draw(renderer,cam) {
+  draw(renderer,cam,showCords=true) {
     renderer.drawMesh('tray');
-    for (const cord of this.cords) cord.draw(renderer,cam);
+    if(showCords)for (const cord of this.cords) cord.draw(renderer,cam);
     // The preview replaces the oldest slot on screen before the drop
     // updates the solver. Even a seventh pull stays within the draw budget.
     const visible=(first,count)=>{

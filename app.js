@@ -1,10 +1,11 @@
 import {opening} from './intro.js?v=24'
 import {binTarget,dishTarget} from './patrol-layout.js?v=14'
 import {compact,camera,sizeCamera,zoomBy} from './layout.js?v=25'
+import {FreeCamera,bindFlightPad} from './free-camera.js?v=27'
 import {createRenderer,center,attitude,clamp} from './render.js?v=26'
 import {loadBed,figureCount} from './assets/figures/figures.js?v=23'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=8'
-import {CatDrop,coats,dropSlots} from './cat.js?v=23'
+import {CatDrop,coats,dropSlots} from './cat.js?v=27'
 import {Cleanup} from './cleanup.js?v=14'
 import {Bottle,palette,bottleCapacity} from './bottle.js?v=13'
 import {Research} from './research.js?v=13'
@@ -127,6 +128,7 @@ function configure(){
 }
 function menu(){
  $('options').close()
+ if(active?.flight)setFreeCamera(false)
  epoch++
  const old=active;active=null
  old?.impact?.destroy();old?.game.destroy?.();old?.solver.destroy()
@@ -301,9 +303,29 @@ async function boot(){
  if(!intro&&!alternative)reveal()
  requestAnimationFrame(frame)
 }
+const flyPad=bindFlightPad($('flyStick'),$('flyUp'),$('flyDown'))
+const flyButton=$('freeCamera')
+$('flightTouch').hidden=!phone
+function clearInput(){
+ keys.clear();touches.clear();flyPad.clear()
+ active?.game.squeeze?.(false)
+ active?.game.pointer?.('cancel')
+ active?.game.mobile?.clear()
+}
+function setFreeCamera(on){
+ if(!active)return
+ clearInput()
+ active.flight=on?new FreeCamera(active.cam):null
+ $('studio').classList.toggle('flying',on)
+ flyButton.setAttribute('aria-pressed',String(on))
+ flyButton.title=on?'Exit free camera (F)':'Free camera (F)'
+ $('flightControls').hidden=!on||paused
+}
+flyButton.onclick=()=>{if(!paused)setFreeCamera(!active?.flight)}
 function pause(value){
- paused=value;last=0;keys.clear();touches.clear()
- if(value&&active){active.game.squeeze?.(false);active.game.pointer?.('cancel');active.game.mobile?.clear()}
+ paused=value;last=0;clearInput()
+ flyButton.disabled=value
+ $('flightControls').hidden=value||!active?.flight
  const options=$('options')
  $('pauseNote').hidden=!value||compact.matches
  text('pause',value?'▶':'Ⅱ')
@@ -313,7 +335,8 @@ function pause(value){
   text('pauseTitle',titles[kind]+' paused')
   text('pauseModel','AI Model · '+names[model])
   text('pauseStats',$('stats').textContent||num(solver.count)+' grains')
-  text('help',kind==='cleanup'?'Tap a clump or treasure. Sift to save litter, then tap the bin or dish.':
+  text('help',active.flight?(phone?'Move with the thumbstick. Drag to look and use the arrows for height.':'Move with WASD. Drag to look and use Q or E for height.'):
+   kind==='cleanup'?'Tap a clump or treasure. Sift to save litter, then tap the bin or dish.':
    kind==='cat'?'Pull red for cats. Green drops the tree, Kringle, then Nari. Drag to orbit.':
    kind==='bottle'?'Choose a color. Hold the bulb to pour and tap Shake to settle the grains.':
    (game.mode==='scoop'?'Drag to scoop. ':'Tap to drop a sphere. ')+'Use two fingers to orbit or pinch to zoom.')
@@ -321,7 +344,13 @@ function pause(value){
  }else options.close()
 }
 $('back').onclick=$('cancel').onclick=$('leave').onclick=menu
-$('home').onclick=$('centerView').onclick=()=>{if(active){active.cam=camera(active.kind);if($('options').open)pause(false)}}
+$('home').onclick=$('centerView').onclick=()=>{
+ if(!active)return
+ if(active.flight)setFreeCamera(false)
+ active.cam=camera(active.kind)
+ sizeCamera(active,canvas.clientWidth,canvas.clientHeight)
+ if($('options').open)pause(false)
+}
 $('pause').onclick=()=>pause(!paused)
 // Resume on click so the gesture finishes before exposing a control underneath.
 $('pauseNote').onclick=()=>pause(false)
@@ -483,13 +512,19 @@ function orbit(a,dx,dy){
  a.cam.az-=dx*.006;a.cam.el=clamp(a.cam.el+dy*.005,.12,1.53)
 }
 canvas.oncontextmenu=e=>e.preventDefault()
-canvas.onwheel=e=>{if(active&&!paused){e.preventDefault();zoomBy(active.cam,Math.exp(e.deltaY*.0008),phone)}}
+canvas.onwheel=e=>{
+ if(!active||paused)return
+ e.preventDefault()
+ if(active.flight)active.flight.move(0,1,0,clamp(-e.deltaY*.00025,-.12,.12))
+ else zoomBy(active.cam,Math.exp(e.deltaY*.0008),phone)
+}
 canvas.onpointerdown=e=>{
  if(!active||paused)return
  const {cam,game,kind}=active,x=e.clientX,y=e.clientY
  e.preventDefault();canvas.setPointerCapture(e.pointerId)
  const drag={x,y,action:'orbit'}
  touches.set(e.pointerId,drag)
+ if(active.flight)return
  if(touches.size>1){game.pointer?.('cancel');for(const t of touches.values())t.action='orbit';return}
  if(e.button!==0||e.altKey)return
  if(kind==='cat'&&game.pointer('down',x,y,cam))drag.action='cord'
@@ -501,6 +536,11 @@ canvas.onpointermove=e=>{
  const t=touches.get(e.pointerId);if(!t||paused||!active)return
  const {cam,game}=active,x=e.clientX,y=e.clientY,dx=x-t.x,dy=y-t.y
  const old=touches.size>1?gesture():null;t.x=x;t.y=y
+ if(active.flight){
+  if(old)active.flight.move(0,1,0,.16*Math.log(gesture().d/old.d))
+  else active.flight.turn(dx,dy)
+  return
+ }
  if(old){
   const now=gesture();zoomBy(cam,old.d/now.d,phone);orbit(active,now.x-old.x,now.y-old.y)
  }else if(t.action==='cord')game.pointer('move',x,y,cam)
@@ -525,10 +565,19 @@ window.addEventListener('keydown',e=>{
  if(!$('intro').hidden&&e.target!==$('sound')&&['Enter','Space'].includes(e.code)){e.preventDefault();$('start').click();return}
  if(!active)return
  if(e.target.tagName==='OPTION'||(e.target.tagName==='SELECT'&&CSS.supports('selector(:open)')&&e.target.matches(':open')))return
- if(e.code==='Escape'){menu();return}
+ if(e.code==='Escape'){if(active.flight)setFreeCamera(false);else menu();return}
  if(e.target.tagName==='SELECT'||e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible')&&['Enter','Space'].includes(e.code))return
  if(e.code==='KeyP'&&!e.repeat){pause(!paused);return}
  if(paused)return
+ if(e.code==='KeyF'){
+  if(!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey)setFreeCamera(!active.flight)
+  return
+ }
+ if(active.flight){
+  if(e.code==='Space')e.preventDefault()
+  keys.add(e.code)
+  return
+ }
  if(e.code==='Space')e.preventDefault()
  const g=active.game;keys.add(e.code)
  if(e.repeat)return
@@ -537,20 +586,21 @@ window.addEventListener('keydown',e=>{
  if(active.kind==='bottle'){if(e.code==='Space')g.squeeze(true);if(e.code==='KeyS')g.shake()}
 })
 window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space')active?.game.squeeze?.(false)})
-window.addEventListener('blur',()=>{keys.clear();active?.game.squeeze?.(false);active?.game.mobile?.clear()})
+window.addEventListener('blur',clearInput)
 document.addEventListener('visibilitychange',()=>{
  last=frames=elapsed=slowSec=0
  if(document.hidden&&active)pause(true)
  if(soundOn&&audio)(document.hidden?audio.suspend():audio.resume()).catch(()=>{})
 })
 function update(a,dt,encoder){
- const {cam,kind,game:g,solver}=a
- sizeCamera(a,canvas.clientWidth,canvas.clientHeight)
+ const {kind,game:g,solver,flight}=a,cam=flight||a.cam
+ if(flight)flight.step(dt,keys,flyPad,canvas.clientWidth,canvas.clientHeight)
+ else sizeCamera(a,canvas.clientWidth,canvas.clientHeight)
  a.balance=Math.min(a.balance+480*dt,a.maxTicks+.99)
  const ticks=Math.floor(a.balance);a.balance-=ticks
  if(kind==='research'){
-  g.azimuth=cam.az;g.centerRay=cam.ray(cam.w/2,cam.h/2)
-  g.step(ticks/480,keys)
+  if(!flight){g.azimuth=cam.az;g.centerRay=cam.ray(cam.w/2,cam.h/2)}
+  g.step(ticks/480,flight?undefined:keys)
   if(g.disturbed&&ticks){
    if(g.mode==='sphere')a.impact.step(encoder,g.sphere,ticks)
    else solver.step(encoder,g.pose,ticks)
@@ -561,10 +611,10 @@ function update(a,dt,encoder){
   renderer.grain(solver.positions,solver.count)
  }else{
   g.step(encoder,dt,ticks)
-  g.draw(renderer,cam)
+  g.draw(renderer,cam,!flight)
  }
  renderer.render(encoder,cam,kind==='cleanup'?1:kind==='bottle'?3:0,grainShadows)
- hud(a)
+ if(!flight)hud(a)
 }
 function performanceSample(a,seconds){
  frames++;elapsed+=seconds

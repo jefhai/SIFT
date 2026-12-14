@@ -67,7 +67,7 @@ footer label{font-weight:650;color:var(--ink);cursor:pointer}
 .panel button.primary,.panel button.active,#retry{background:var(--dark);color:white}
 .panel button.primary:hover,.panel button.active:hover{background:#16605f}
 .hud{top:max(14px,env(safe-area-inset-top));left:50%;translate:-50% 0;width:min(94%,1040px)}
-.hud>button:not(#back){font-size:21px;padding:4px;min-width:43px}
+.hud>button:not(#back,#freeCamera){font-size:21px;padding:4px;min-width:43px}
 .sceneName{display:grid;line-height:1.2;margin-left:6px}
 .sceneName small{color:var(--dull);margin-top:3px}
 #topBar{margin-left:auto;gap:9px;font-variant-numeric:tabular-nums;font-size:14px}
@@ -464,4 +464,69 @@ body:has(> #fullscreen:not([hidden])) #stats{left:calc(64px + env(safe-area-inse
  .compact #dock.bottle{gap:5px;padding:5px}
  .compact #dock.bottle #shake{padding-inline:8px}
  .compact #dock.bottle .swatches{gap:4px}
+}
+
+/* Keep the camera switch accessible while the scene controls are stowed. */
+.hud #freeCamera{
+ display:flex;align-items:center;justify-content:center;gap:7px;min-width:43px;
+ font-size:14px;line-height:1;white-space:nowrap;padding:5px 12px
+}
+#freeCamera[aria-pressed=true]{background:var(--dark);color:#fff}
+#studio.flying :is(#markers,#dock,#topBar){display:none}
+.flying #freeCamera{margin-left:auto}
+body:has(.flying) #view{cursor:grab}
+body:has(.flying) #view:active{cursor:grabbing}
+.flightKeys,.flightHelp{
+ position:absolute;left:50%;translate:-50% 0;bottom:max(19px,env(safe-area-inset-bottom));
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 20px;
+ width:max-content;max-width:94%;border-radius:20px;background:#fffdf5f2;
+ box-shadow:0 2px 12px #45240c28;padding:12px 20px;font-weight:600;font-size:14px
+}
+.flightKeys kbd{
+ display:inline-block;letter-spacing:1px;background:#e2ece5;border-radius:6px;
+ border-bottom:2px solid #acc4be;font:700 13px system-ui;padding:3px 6px;margin-right:3px
+}
+@media(max-width:1000px){
+ .hud #freeCamera{padding:4px}
+ #freeCamera span{display:none}
+}
+.compact .hud #freeCamera{order:-1;width:42px;min-width:42px;height:42px;flex:none;padding:0}
+.compact #freeCamera span{display:none}
+.compact #back{order:-2}
+.compact .flying #freeCamera{width:auto;margin:0 auto;padding:0 14px;font-size:14px}
+.compact .flying #freeCamera span{display:inline}
+.compact .flightKeys{padding:9px 14px;font-size:12px;gap:6px 12px}
+@media(max-width:440px){
+ .compact #studio:not(.flying) #freeCamera{position:absolute;left:0;top:50px}
+}
+#flightControls:has(#flightTouch:not([hidden])) .flightKeys{display:none}
+#flightTouch{
+ --padEdge:max(18px,env(safe-area-inset-left),env(safe-area-inset-right));
+ --padBottom:calc(58px + max(8px,env(safe-area-inset-bottom)));
+ --stick:clamp(96px,26vmin,116px)
+}
+#flyStick,.flightHeight button{
+ pointer-events:auto;touch-action:none;display:grid;place-items:center;cursor:pointer;
+ padding:0;border-radius:50%;background:#103e42ab;color:#fffef2;
+ border:2px solid #fffdf5df;box-shadow:0 2px 9px #22191038
+}
+#flyStick{
+ position:absolute;left:var(--padEdge);bottom:var(--padBottom);
+ width:var(--stick);height:var(--stick)
+}
+#flyStick svg{width:100%;opacity:.8;pointer-events:none}
+#flyStick span{
+ position:absolute;width:38%;aspect-ratio:1;border-radius:50%;background:#fffdf5;
+ box-shadow:0 2px 7px #13232366;pointer-events:none
+}
+#flyStick.held span{background:#ffb78e}
+.flightHeight{
+ position:absolute;right:var(--padEdge);bottom:var(--padBottom);display:grid;gap:9px
+}
+.flightHeight button{width:48px;height:48px}
+.flightHeight button.held{background:#176868}
+.flightHeight svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.flightHelp{bottom:max(13px,env(safe-area-inset-bottom));font-size:13px;padding:8px 14px}
+@media(max-height:360px){
+ #flightTouch{--padBottom:calc(48px + max(8px,env(safe-area-inset-bottom)))}
 }
