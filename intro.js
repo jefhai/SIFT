@@ -93,14 +93,22 @@ export function openingPose(time,aspect,speaking){
  const mouth=speaking??(smooth(age/.18)*(1-smooth((age-.31)/.22)))
  return {t,x,z,mouth,rotation,swat,cues:[groom,track,bat,recover],lids:eyelids(t)}
 }
+export const openingAsset=new URL('assets/intro.sgz?v=11',import.meta.url)
+// Static grains (part 7) follow the animated parts. The final run is below
+// tray zero on the floor. Only that small run needs to cast grain shadows.
+export function openingRanges(cloud){
+ const count=cloud.length/3
+ let moving=count,spillStart=count
+ while(moving && cloud[3*moving-2]>>>24===7) moving--
+ while(spillStart>moving && (cloud[3*spillStart-3]>>16)<0) spillStart--
+ return {count,moving,spillStart}
+}
 export async function opening(device){
- const [module,data]=await Promise.all([shader(device,'intro',24),fetch(new URL('assets/intro.sgz?v=10',import.meta.url)).then(r=>{
+ const [module,data]=await Promise.all([shader(device,'intro',24),fetch(openingAsset).then(r=>{
    if(!r.ok)throw Error('Opening asset unavailable')
    return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
  })])
- const cloud=new Uint32Array(data), count=cloud.length/3
- let cat=count
- while(cat && cloud[3*cat-2]>>>24===7)cat--
+ const cloud=new Uint32Array(data),{count,moving:cat,spillStart}=openingRanges(cloud)
  const pipe=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'animate'}})
  const src=buf(device,cloud), xyz=buf(device,count*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC), color=buf(device,count*4), tick=buf(device,80,GPUBufferUsage.UNIFORM)
  const bed=buf(device,(count-cat)*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST)
@@ -119,7 +127,9 @@ export async function opening(device){
   cam.dist=1.14*Math.max(1,1.56/aspect)
   cam.look[1]=.107+Math.min(.073,Math.max(0,1-aspect)*.13)
   cam.contactX=x;cam.contactZ=z;cam.update(w,h)
-  r.grain(xyz,cat,color,undefined,1.04,true);r.grain(bed,count-cat,null,undefined,1.13)
+  r.grain(xyz,cat,color,undefined,1.04,true)
+  r.grain(bed,spillStart-cat,null,undefined,1.13)
+  r.grain(bed,count-spillStart,null,undefined,1.13,true,spillStart-cat)
   r.drawMesh('tray',[.045,0,.024])
   for(const p of pieces)r.drawMesh(p.mesh,p.position,p.rotation,p.scale)
   r.render(encoder,cam,2)

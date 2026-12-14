@@ -1,7 +1,7 @@
 // WebGL2 presentation path for the opening only. It uses the complete SIFT
 // point volume. All skeletal posing and facial paint run in the vertex stage.
 import {Camera,euler} from './render.js?v=18'
-import {scatter,restingScoop,openingPose} from './intro.js?v=24'
+import {scatter,restingScoop,openingPose,openingAsset,openingRanges} from './intro.js?v=28'
 import {loadMeshes} from './assets/meshes/meshes.js'
 
 const shared=`#version 300 es
@@ -152,7 +152,8 @@ void main(){
    col=mix(mix(vec3(.55,.51,.46),vec3(.875,.84,.77),b),vec3(.61,.59,.58),.38*a);
    vec2 local=abs(world.xz-vec2(.045,.024));
    float gap=.032-length(max(local-vec2(.218,.143),vec2(0.)));
-   col*=.78+.22*sqrt(clamp(gap*40.,0.,1.));
+   if(world.y<0.)col*=vec3(1.08,1.02,.96);
+   else col*=.78+.22*sqrt(clamp(gap*40.,0.,1.));
  }
  tint=vec4(col*(h<.06?.72:1.),h);
  shape=vec3(.96+.10*b,.91+.15*a,(a-.5)*.21);
@@ -255,7 +256,7 @@ void main(){
 }`
 
 async function grains(){
- const response=await fetch(new URL('./assets/intro.sgz?v=10',import.meta.url))
+ const response=await fetch(openingAsset)
  if(!response.ok)throw Error('Opening grains unavailable')
  const data=await response.arrayBuffer(),bytes=new Uint8Array(data)
  if(bytes[0]!==31||bytes[1]!==139)return new Uint32Array(data)
@@ -332,9 +333,7 @@ export async function fallback(canvas){
    const sprites=own('VertexArray')
    gl.bindVertexArray(sprites);buffer(gl.ARRAY_BUFFER,cloud)
    gl.enableVertexAttribArray(0);gl.vertexAttribIPointer(0,3,gl.UNSIGNED_INT,12,0)
-   const count=cloud.length/3
-   let castCount=count
-   while(castCount&&cloud[3*castCount-2]>>>24===7)castCount--
+   const {count,moving,spillStart}=openingRanges(cloud)
    const items=[{mesh:'tray',position:[.045,0,.024],rotation:euler(),scale:1},...scatter(),restingScoop()]
    const shapes={}
    for(const {mesh:name} of items){
@@ -396,7 +395,8 @@ export async function fallback(canvas){
          gl.bindVertexArray(shapes[name].vao);gl.drawElements(gl.TRIANGLES,shapes[name].n,gl.UNSIGNED_INT,0)
        }
        use(cast?pointDepth:points,cast)
-       gl.bindVertexArray(sprites);gl.drawArrays(gl.POINTS,0,cast?castCount:count)
+       gl.bindVertexArray(sprites);gl.drawArrays(gl.POINTS,0,cast?moving:count)
+       if(cast)gl.drawArrays(gl.POINTS,spillStart,count-spillStart)
      }
    }
    return {draw,destroy}

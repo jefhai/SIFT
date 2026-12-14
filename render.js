@@ -74,7 +74,7 @@ export async function createRenderer(device,canvas,phone){
   }
   return rooms.get(tall)
  }
- const [module,models,initial]=await Promise.all([shader(device,'renderer',26),loadMeshes(),background(innerWidth<.96*innerHeight).ready])
+ const [module,models,initial]=await Promise.all([shader(device,'renderer',28),loadMeshes(),background(innerWidth<.96*innerHeight).ready])
  models.sphere=makeSphere();models.glass=makeGlass()
  const context=canvas.getContext('webgpu')
  const format=navigator.gpu.getPreferredCanvasFormat()
