@@ -45,8 +45,8 @@ fn animate(@builtin(global_invocation_id) tid:vec3u){
  let bat=smoothstep(5.90,6.35,t)*(1.-smoothstep(6.45,7.13,t));
  let swipe=smoothstep(6.24,6.57,t);
  let recover=smoothstep(6.45,6.85,t)*(1.-smoothstep(7.,7.88,t));
- let blink=max(max(1.-smoothstep(.03,.16,abs(t-1.87)),1.-smoothstep(.035,.17,abs(t-4.28))),
-                1.-smoothstep(.03,.156,abs(t-7.27)));
+ let blink=max(max(1.-smoothstep(.074,.215,abs(t-1.87)),1.-smoothstep(.064,.193,abs(t-4.28))),
+                1.-smoothstep(.082,.213,abs(t-7.27)));
  let pitch=.06+beat*.023+groom*(.37+.21*lick)+track*.54+bat*.14;
  let yaw=.065*sin(t*1.256637)+groom*.20+track*(.68-.52*smoothstep(5.35,6.33,t)+.56*smoothstep(6.5,7.6,t));
  let breathe=vec3f(0,1.2*beat,.53*beat);
@@ -63,6 +63,28 @@ fn animate(@builtin(global_invocation_id) tid:vec3u){
      let dist=abs(v-1.5+.048*u*u);
      let opening=(1.-blink)*14.;
      if(dist>opening){color=select(0xff4b9deeu,0xff231922u,dist<opening+1.55);}
+   }
+   // Paint the aperture and the pink tongue on the existing muzzle points.
+   // The chirp's two formant peaks are followed by a brief soft tail.
+   if(part==1u && abs(p.x)<14. && p.z>52.){
+     let elapsed=select(t-.10,t-8.75,t>6.);
+     let vowels=smoothstep(.097,.321,elapsed)*(1.-smoothstep(.492,.654,elapsed));
+     let openingTail=.25*smoothstep(.53,.69,elapsed)*(1.-smoothstep(.737,.864,elapsed));
+     let open=vowels*(.926+.074*cos(44.88*(elapsed-.48)))+openingTail;
+     if(open>.015){
+       let u=abs(p.x)/1.285;
+       let v=.9396926*(p.y/1.175-107.)-.3420201*(p.z/1.335-16.);
+       let top=-14.6+.123*(u-4.6)*(u-4.6);
+       let halfWidth=5.9+2.3*open;
+       let depth=10.2*open*sqrt(max(0.,1.-pow(u/halfWidth,2.)));
+       let delta=top-v;
+       if(u<halfWidth && delta>-.4 && delta<depth){
+         color=0xff2e1b46u;
+         if(delta>depth*.47+.077*u*u && delta<depth-.96 && u<5.7){
+           color=select(0xff8681ffu,0xff6466e5u,u<.72);
+         }
+       }
+     }
    }
    p=nod(p,pitch,yaw)+breathe;
  }else if(part==5u){

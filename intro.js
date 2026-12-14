@@ -37,9 +37,9 @@ export async function opening(device){
   pass.dispatchWorkgroups(Math.ceil((baked?cat:count)/128));pass.end()
   if(!baked){encoder.copyBufferToBuffer(xyz,cat*16,bed,0,(count-cat)*16);baked=true}
   const aspect=w/h
-  cam.az=-.08+.295*Math.sin(.39*time+.33)
-  cam.el=.356+.044*Math.sin(.63*time-.17)
-  cam.dist=1.14*Math.max(1,1.60/aspect)
+  cam.az=-.08+.295*Math.sin(Math.PI*.2*time+.33)
+  cam.el=.356+.044*Math.sin(Math.PI*.2*time-.17)
+  cam.dist=1.14*Math.max(1,1.56/aspect)
   cam.look[1]=.107+Math.min(.073,Math.max(0,1-aspect)*.13)
   cam.ballX=x;cam.update(w,h)
   r.grain(xyz,cat,color,undefined,1.04,true);r.grain(bed,count-cat,null,undefined,1.13)

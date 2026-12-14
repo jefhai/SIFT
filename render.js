@@ -27,7 +27,7 @@ export function bindings(device,layout,resources){
  return device.createBindGroup({layout,entries:resources.map((val,binding)=>({binding,resource:val instanceof GPUBuffer?{buffer:val}:val}))})
 }
 export async function shader(device,name){
- const text=await (await fetch(new URL(name+'.wgsl',import.meta.url))).text()
+ const text=await (await fetch(new URL(name+'.wgsl?v=7',import.meta.url))).text()
  const module=device.createShaderModule({label:name,code:text})
  if(module.getCompilationInfo){
  const errors=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error')
@@ -52,11 +52,28 @@ export class Camera{
  }
 }
 export async function createRenderer(device,canvas,phone){
- const [module,models,backdrop]=await Promise.all([shader(device,'renderer'),loadMeshes(),
-  fetch(new URL('assets/bedroom.png',import.meta.url)).then(r=>r.blob()).then(blob=>createImageBitmap(blob))])
- const room=device.createTexture({size:[backdrop.width,backdrop.height],format:'rgba8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.RENDER_ATTACHMENT})
- device.queue.copyExternalImageToTexture({source:backdrop},{texture:room},[backdrop.width,backdrop.height])
- backdrop.close()
+ const rooms=new Map()
+ // Fetch only the appropriate composition. Cache both if the device rotates.
+ function background(tall){
+  if(!rooms.has(tall)){
+   const entry={}
+   entry.ready=(async()=>{
+    const art=new URL(tall?'assets/bedroom-tall.png':'assets/bedroom.png',import.meta.url)
+    const response=await fetch(art)
+    if(!response.ok)throw Error('Bedroom image unavailable')
+    const bitmap=await createImageBitmap(await response.blob())
+    const texture=device.createTexture({size:[bitmap.width,bitmap.height],format:'rgba8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.RENDER_ATTACHMENT})
+    device.queue.copyExternalImageToTexture({source:bitmap},{texture},[bitmap.width,bitmap.height])
+    bitmap.close()
+    entry.view=texture.createView()
+    return entry
+   })()
+   entry.ready.catch(e=>console.warn(e.message))
+   rooms.set(tall,entry)
+  }
+  return rooms.get(tall)
+ }
+ const [module,models,initial]=await Promise.all([shader(device,'renderer'),loadMeshes(),background(innerWidth<.96*innerHeight).ready])
  models.sphere=makeSphere();models.glass=makeGlass()
  const context=canvas.getContext('webgpu')
  const format=navigator.gpu.getPreferredCanvasFormat()
@@ -72,7 +89,13 @@ export async function createRenderer(device,canvas,phone){
  const transform=buf(device,144,GPUBufferUsage.UNIFORM),slots=buf(device,48*128),blank=buf(device,16)
  const scene=bindings(device,globals,[transform,slots]),empty=bindings(device,particles,[blank,blank])
  const shadow=device.createTexture({size:[phone?1024:1536,phone?1024:1536],format:'depth24plus',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING})
- const lit=bindings(device,lighting,[shadow.createView(),device.createSampler({compare:'less-equal',minFilter:'linear',magFilter:'linear'}),room.createView(),device.createSampler({minFilter:'linear',magFilter:'linear',addressModeU:'mirror-repeat'})])
+ const shadowView=shadow.createView(),compare=device.createSampler({compare:'less-equal',minFilter:'linear',magFilter:'linear'})
+ const sample=device.createSampler({minFilter:'linear',magFilter:'linear',addressModeU:'mirror-repeat'})
+ function lightingFor(tall){
+  let entry=background(tall)
+  if(!entry.view)entry=initial
+  return entry.bind??=bindings(device,lighting,[shadowView,compare,entry.view,sample])
+ }
  const buffers=[{arrayStride:36,attributes:[0,1,2].map(i=>({shaderLocation:i,offset:i*12,format:'float32x3'}))}]
  function pipeline(vs,fs,mesh=false,cull="none"){
   const layout=device.createPipelineLayout({bindGroupLayouts:fs?[globals,particles,lighting]:[globals,particles]})
@@ -82,7 +105,7 @@ export async function createRenderer(device,canvas,phone){
    depthStencil:{format:'depth24plus',depthCompare:'less',depthWriteEnabled:vs!=='table'&&vs!=='bottle'}})
  }
  const [back,solid,chips,cast,castP,glassBack,glassFront]=await Promise.all([pipeline('table','surface'),pipeline('mesh','plastic',true),pipeline('grain','rock'),pipeline('shadowMesh',null,true),pipeline('castChip'),pipeline('bottle','windowGlass',true,'front'),pipeline('bottle','windowGlass',true,'back')])
- const cache={}, light=normalize([-.42,1,-.33]), across=normalize(cross([0,0,1],light)), above=cross(light,across)
+ const cache={}, light=normalize([.61,.94,.38]), across=normalize(cross([0,0,1],light)), above=cross(light,across)
  let depth, targetView, glassId=-1
  const objects=[],batches=[],matrices=new Float32Array(12*128)
  const groups=new WeakMap()
@@ -122,15 +145,14 @@ export async function createRenderer(device,canvas,phone){
    depth=device.createTexture({size:[w,h],format:'depth24plus',usage:GPUTextureUsage.RENDER_ATTACHMENT})
    targetView=depth.createView()
   }
-  const ax=clean===2?normalize(cross([0,0,1],[.61,.94,.38])):across,ay=clean===2?cross(normalize([.61,.94,.38]),ax):above
   device.queue.writeBuffer(transform,0,new Float32Array([...cam.eye,1,...cam.side,cam.focal*2/cam.w,...cam.up,cam.focal*2/cam.h,
-   ...cam.front,1,...(clean===2?normalize([.61,.94,.38]):light),0,...ax,1.7,...ay,2.05,.02,.06,0,0,+clean,cam.ballX||0,0,0]))
+   ...cam.front,1,...light,0,...across,1.7,...above,2.05,.02,.06,0,0,+clean,cam.ballX||0,0,0]))
   device.queue.writeBuffer(slots,0,matrices)
   for(const depthOnly of [true,false]){
    const pass=encoder.beginRenderPass({colorAttachments:depthOnly?[]:[{view:context.getCurrentTexture().createView(),loadOp:'clear',clearValue:[.9,.9,.87,1],storeOp:'store'}],
     depthStencilAttachment:{view:depthOnly?shadow.createView():targetView,depthLoadOp:'clear',depthClearValue:1,depthStoreOp:depthOnly?'store':'discard'}})
    pass.setBindGroup(0,scene);pass.setBindGroup(1,empty)
-   if(!depthOnly){pass.setBindGroup(2,lit);pass.setPipeline(back);pass.draw(6)}
+   if(!depthOnly){pass.setBindGroup(2,lightingFor(cam.w<.96*cam.h));pass.setPipeline(back);pass.draw(6)}
    pass.setPipeline(depthOnly?cast:solid)
    for(const {i,mesh:[verts,indices,count]} of objects){
     pass.setVertexBuffer(0,verts);pass.setIndexBuffer(indices,'uint32');pass.drawIndexed(count,1,0,0,i)

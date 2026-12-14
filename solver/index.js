@@ -1,8 +1,13 @@
 // Browser hosts for the archived SIFT scenes. The caller owns the device,
 // command encoder and rendering. All data passed to reset/drop are metres.
+import {createSubstepSolver} from './attention.js';
+export {supportsSubsteps} from './attention.js';
+
 const parked = Object.freeze({x:0, y:.85, z:0, pitch:0, yaw:0, slats:12});
 const kernels = ['IndexGrains','StepGrains','IndexEdges','Message','Finish'];
 const pairKernels = ['IndexNodes','Encode','Memory','Advance','Neighbours','Project'];
+const assistKernels = ['Predict','Solve','Observe','Decide','Nearby','Refine'];
+const assistIDs = new Set(['examm1','examm2','examm4']);
 const sources = new Map();
 const pipelines = new WeakMap();
 
@@ -11,9 +16,12 @@ export function supportsTrace(device) {
     Math.min(device.limits.maxStorageBufferBindingSize,device.limits.maxBufferSize) >= 128*1024*1024;
 }
 
+// The spring banks have the same minimum binding requirements as compact TRACE.
+export const supportsEarly = supportsTrace;
+
 async function source(file) {
   if (!sources.has(file)) {
-    const pending = fetch(new URL(file + '.wgsl', import.meta.url)).then(r => {
+    const pending = fetch(new URL(file + '.wgsl?v=7', import.meta.url)).then(r => {
       if (!r.ok) throw Error('SIFT shader ' + file + ': HTTP ' + r.status);
       return r.text();
     });
@@ -24,10 +32,12 @@ async function source(file) {
 }
 
 async function compile(device, id, fields) {
-  const neural = id.startsWith('examm1') || id==='examm8' || id==='examm9';
+  const assisted = assistIDs.has(id);
+  const neural = !assisted && (id.startsWith('examm1') || id==='examm8' || id==='examm9');
   const pairs = id==='trace' || id==='examm3';
   const graph = id==='examm8' ? 'single' : ['examm12','examm13','examm14'].includes(id) ? 'graph' : 'early';
-  const files = neural ? ['common',graph,id] :
+  const files = assisted ? ['common','contact','forecast','assist',id,...(id==='examm1'?[]:['spring'])] :
+    neural ? ['common',graph,id] :
     pairs ? ['common','contact','pairs',id] : ['common','contact',id];
   const code = (await Promise.all(files.map(source))).join('\n');
   const module = device.createShaderModule({label:id,code});
@@ -41,7 +51,7 @@ async function compile(device, id, fields) {
   }));
   const bindLayout = device.createBindGroupLayout({entries});
   const layout = device.createPipelineLayout({bindGroupLayouts:[bindLayout]});
-  const names = id==='examm8' ? kernels.slice(0,2) : neural ? kernels : pairs ? pairKernels : ['Predict','Solve'];
+  const names = assisted ? assistKernels : id==='examm8' ? kernels.slice(0,2) : neural ? kernels : pairs ? pairKernels : ['Predict','Solve'];
   const shader = {};
   await Promise.all([...names,'BottleKick','BottleProject'].map(async entryPoint => {
     shader[entryPoint] = await device.createComputePipelineAsync({
@@ -75,25 +85,33 @@ function frame(data,i,p,w) {
 
 export async function createSolver(device,modelId='examm13',capacity=1850398,scale=1,{bottle=false}={}) {
   const id = modelId.toLowerCase().replace(/[-_ ]/g,'');
+  if (['examm5','examm6','examm7'].includes(id)) {
+    return createSubstepSolver(device,id,capacity,scale,{bottle});
+  }
+  const assisted=assistIDs.has(id);
+  const spring=assisted && id!=='examm1';
   const slow = id==='examm8' || id==='examm9';
   const neural = slow || ['examm10','examm10dem','examm10mpm','examm11','examm12','examm13','examm14'].includes(id);
   const hz=slow ? 120 : neural ? 400 : 480;
   const velocityScale=neural ? 1000/hz : 1;
   const dualBank=['examm12','examm13','examm14'].includes(id);
   const pairs = id==='trace' || id==='examm3';
-  if (pairs && !supportsTrace(device)) throw RangeError('Contact graph requires 11 storage bindings per shader stage');
-  if (!neural && !pairs && id!=='grain') throw RangeError('Unsupported solver ' + id);
+  if ((pairs || spring) && !supportsTrace(device)) throw RangeError('Contact graph requires 11 storage bindings per shader stage');
+  if (!neural && !pairs && !assisted && id!=='grain') throw RangeError('Unsupported solver ' + id);
   if (!Number.isInteger(capacity) || capacity<1 || capacity>1850398) throw RangeError('Invalid grain capacity');
   if (scale!==1) throw RangeError('Native SIFT kernels require metre coordinates and original radii');
   const n=capacity, cells=neural ? 2097152 : 164*116*104;
   const sizes=[16*n,16*n,4*cells,4*n,16*n,16*n,...(neural ? [dualBank ? 32*n : 16*n,4*cells] : [4*n])];
   let pages=0;
-  if (pairs) {
+  if (assisted) sizes.push(512); // occupancy bins and delayed scoop forecast
+  if (pairs || spring) {
     const maxBank=Math.min(device.limits.maxStorageBufferBindingSize,device.limits.maxBufferSize);
-    const blocks=Math.min(Math.max(32,Math.ceil(1280*n/1850398)),Math.floor(maxBank/(2048*96)));
+    const pageSize=spring ? 128 : 96;
+    const blocks=Math.min(Math.max(32,Math.ceil(1280*n/1850398)),Math.floor(maxBank/(2048*pageSize)));
     pages=2048*blocks;
     sizes[6]+=4*(2048+1); // 2048 free-list counters and one overflow counter
-    sizes.push(48*n,96*pages,96*pages,64*pages);
+    if (spring) sizes.push((id==='examm4'?48:16)*n,128*pages,128*pages);
+    else sizes.push(48*n,96*pages,96*pages,64*pages);
   }
   const {bindLayout,shader}=await ready(device,id,sizes.length);
   const usage=GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST;
@@ -110,7 +128,8 @@ export async function createSolver(device,modelId='examm13',capacity=1850398,sca
     ...buffers.map((buffer,i)=>({binding:i+1,resource:{buffer}}))
   ]});
   const bind=group(fields);
-  const alternate=pairs ? group([...fields.slice(0,8),fields[9],fields[8],fields[10]]) : null;
+  const alternate=spring ? group([...fields.slice(0,9),fields[10],fields[9]]) :
+    pairs ? group([...fields.slice(0,8),fields[9],fields[8],fields[10]]) : null;
   const params=new Float32Array((pairs?960:480)*stride/4), words=new Uint32Array(params.buffer);
   let count=0, phase=0, tick=0, offset=0, previous=null, command=null;
 
@@ -122,6 +141,7 @@ export async function createSolver(device,modelId='examm13',capacity=1850398,sca
     if (restart) {
       count=phase=tick=0;
       previous=command=null;
+      if (assisted) device.queue.writeBuffer(fields[7],0,new Uint32Array(128));
     }
     if (!len) return;
     const v=new Float32Array(points.length);
@@ -141,8 +161,9 @@ export async function createSolver(device,modelId='examm13',capacity=1850398,sca
       if(dualBank) encoder.clearBuffer(state,16*(n+at),16*len);
     } else {
       encoder.clearBuffer(state,4*at,4*len);
-      if (pairs) {
-        for (let slot=0;slot<3;slot++) encoder.clearBuffer(fields[7],16*(slot*n+at),16*len);
+      if (pairs || spring) {
+        for (let slot=0;slot<(id==='examm2'?1:3);slot++)
+          encoder.clearBuffer(fields[spring?8:7],16*(slot*n+at),16*len);
         if (restart) encoder.clearBuffer(state,4*(n+2048),4);
       }
       // Replacing a drop can remove a support anywhere in the scene.
@@ -205,7 +226,7 @@ export async function createSolver(device,modelId='examm13',capacity=1850398,sca
       const pass=encoder.beginComputePass();
       pass.setBindGroup(0,group,[slot*stride]);
       pass.setPipeline(first);
-      pass.dispatchWorkgroups(groups256);
+      pass.dispatchWorkgroups(spring && first===shader.Predict ? Math.max(8,groups256) : groups256);
       pass.setPipeline(second);
       pass.dispatchWorkgroups(groups128);
       pass.end();
@@ -241,6 +262,25 @@ export async function createSolver(device,modelId='examm13',capacity=1850398,sca
           pass.end();
         }
         pair(offset,shader.Neighbours,shader.Project,group);
+      } else if (assisted) {
+        const i=k*stride/4, sample=words[i+33]+1;
+        const group=spring && sample%2===0 ? alternate : bind;
+        pair(offset,shader.Predict,shader.Solve,group);
+        if (!bottle) {
+          const scooping=params[i+1]<.45;
+          if (scooping && sample%2===0) pair(offset,shader.Nearby,shader.Refine,group);
+          if (sample%8===0) {
+            const pass=encoder.beginComputePass();
+            pass.setBindGroup(0,group,[offset*stride]);
+            if (scooping) {
+              pass.setPipeline(shader.Observe);
+              pass.dispatchWorkgroups(groups256);
+            }
+            pass.setPipeline(shader.Decide);
+            pass.dispatchWorkgroups(1);
+            pass.end();
+          }
+        }
       } else {
         pair(offset,shader.Predict,shader.Solve);
       }

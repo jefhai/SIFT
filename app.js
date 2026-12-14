@@ -1,23 +1,22 @@
-import {Camera,createRenderer,center,attitude,clamp} from './render.js'
-import {opening} from './intro.js'
-import {loadBed} from './assets/figures/figures.js'
-import {createSolver,supportsTrace} from './solver/index.js'
-import {CatDrop} from './cat.js'
-import {Cleanup} from './cleanup.js'
-import {Bottle,palette} from './bottle.js'
-import {Research} from './research.js'
-import {Impact} from './impact.js'
+import {Camera,createRenderer,center,attitude,clamp} from './render.js?v=7'
+import {loadBed} from './assets/figures/figures.js?v=7'
+import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=7'
+import {CatDrop} from './cat.js?v=7'
+import {Cleanup} from './cleanup.js?v=7'
+import {Bottle,palette} from './bottle.js?v=7'
+import {Research} from './research.js?v=7'
+import {Impact} from './impact.js?v=7'
 
 const $=id=>document.getElementById(id), canvas=$('view')
 const phone=matchMedia('(pointer:coarse)').matches||navigator.userAgentData?.mobile||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
-const names={grain:'GPU',trace:'Compact TRACE',examm3:'EXAMM-3',examm8:'EXAMM-8',examm9:'EXAMM-9',examm10:'EXAMM-10 Hybrid',
+const names={grain:'GPU',trace:'Compact TRACE',examm1:'EXAMM-1',examm2:'EXAMM-2',examm3:'EXAMM-3',examm4:'EXAMM-4',examm5:'EXAMM-5',examm6:'EXAMM-6',examm7:'EXAMM-7',examm8:'EXAMM-8',examm9:'EXAMM-9',examm10:'EXAMM-10 Hybrid',
  examm10dem:'EXAMM-10 DEM',examm10mpm:'EXAMM-10 MPM',examm11:'EXAMM-11',examm12:'EXAMM-12',examm13:'EXAMM-13',examm14:'EXAMM-14'}
 const titles={cat:'Cat Drop',cleanup:'Poop Patrol',bottle:'Bottle',research:'Research'}
 const notes={examm8:'Research only. Dropped shapes can stall.',examm10mpm:'Research only. Dropped shapes can stall.'}
 const keys=new Set(), touches=new Map(), checks=new Map()
-const motion=matchMedia('(prefers-reduced-motion: reduce)')
+const film=$('film')
 const warningKey='sift.hideSlow.v1'
-let device,renderer,intro,active,problem='',loaded=false,epoch=0,paused=false,ignored=false,clock=0,last=0,frames=0,elapsed=0,slowSec=0,pending=0
+let device,renderer,active,problem='',loaded=false,epoch=0,paused=false,ignored=false,last=0,frames=0,elapsed=0,slowSec=0,pending=0
 try{ignored=localStorage.getItem(warningKey)==='yes'}catch{}
 $('dismiss').onclick=()=>{ignored=true;$('slow').hidden=true;try{localStorage.setItem(warningKey,'yes')}catch{}}
 const num=n=>n.toLocaleString('en-US')
@@ -36,11 +35,16 @@ function diagnostic(){
 }
 $('status').onclick=diagnostic
 $('retry').onclick=()=>location.reload()
+function supported(id,capacity){
+ if(id==='trace'||id==='examm3')return supportsTrace(device)
+ if(id==='examm2'||id==='examm4')return supportsEarly(device)
+ if(['examm5','examm6','examm7'].includes(id))return supportsSubsteps(device,capacity)
+ return true
+}
 function configure(){
  const pick=$('model')
  for(const [id,name] of Object.entries(names)){
-  const pair=id==='trace'||id==='examm3'
-  const ok=!pair||!!device&&supportsTrace(device)
+  const ok=!device || supported(id,600000)
   const btn=document.createElement('button')
   btn.textContent=name;btn.dataset.scene='research';btn.dataset.model=id
   if(!ok&&loaded){btn.disabled=true;btn.title='This adapter has too few storage bindings.'}
@@ -52,6 +56,9 @@ function configure(){
  $('reduced').onchange=()=>{
   const small=$('reduced').checked
   text('grainCount',small?'600,000 grains':'1,850,398 grains')
+  for(const btn of document.querySelectorAll('[data-model]'))btn.disabled=!!device&&!supported(btn.dataset.model,small?600000:1850398)
+  for(const opt of pick.options)opt.disabled=!!device&&!supported(opt.value,small?600000:1850398)
+  if(pick.selectedOptions[0]?.disabled)pick.value='examm13'
   text('scaleInfo',small?'Smaller figures and a shallower bed':'Full size · higher memory use')
  }
  for(const el of document.querySelectorAll('[data-scene]'))el.onclick=()=>play(el.dataset.scene,el.dataset.model||pick.value)
@@ -60,7 +67,7 @@ function menu(){
  epoch++
  const old=active;active=null
  old?.impact?.destroy();old?.game.destroy?.();old?.solver.destroy()
- intro?.destroy();intro=null;renderer?.clear()
+ film.pause();renderer?.clear()
  keys.clear();touches.clear()
  $('studio').hidden=canvas.hidden=$('intro').hidden=$('slow').hidden=true
  $('menu').hidden=false;document.body.style.overflow=''
@@ -68,7 +75,7 @@ function menu(){
 }
 function fail(error){
  console.error(error);problem=error.message||String(error)
- if(intro){intro.destroy();intro=null}
+ if(!$('intro').hidden)return
  menu();diagnostic()
 }
 async function probe(){
@@ -102,29 +109,81 @@ async function probe(){
  checks.set('TRACE graph bindings',supportsTrace(d))
  return d
 }
+// One aspect-matched, ten-second bake. Let the browser decode it independently
+// from WebGPU so even unsupported adapters can play the complete opening.
+let composition='',revealed=false,waitingForGesture=false
+function selectFilm(){
+ if($('intro').hidden)return
+ const aspect=innerWidth/innerHeight
+ const id=aspect<.69?'phone':aspect<1.07?'tablet':aspect<1.52?'laptop':'wide'
+ if(id===composition)return
+ const at=film.currentTime||0
+ composition=id
+ film.onloadedmetadata=()=>{if(at&&Number.isFinite(film.duration))film.currentTime=at%film.duration}
+ film.src=new URL('assets/opening-'+id+'.mp4',import.meta.url)
+ resumeFilm()
+}
+function resumeFilm(){
+ film.play().then(()=>{waitingForGesture=false}).catch(e=>{
+  if(e.name==='AbortError'||$('intro').hidden)return
+  waitingForGesture=true;text('sound','▶ Play animation');reveal()
+ })
+}
+function reveal(){
+ if(revealed)return
+ revealed=true
+ $('loading').hidden=true;$('start').hidden=$('sound').hidden=false
+}
+film.onplaying=reveal
+film.onprogress=()=>{
+ if(!revealed&&film.buffered.length&&film.duration)progress(Math.min(96,30+65*film.buffered.end(0)/film.duration),'Waking the tabby…')
+}
+film.onerror=()=>{
+ $('intro').classList.add('fallback')
+ film.hidden=true;reveal();$('sound').hidden=true
+}
+function setSound(on){
+ film.muted=!on
+ text('sound',on?'♪ Mute':'♪ Hear meow')
+ $('sound').setAttribute('aria-label',on?'Mute':'Play meow')
+ $('sound').setAttribute('aria-pressed',String(on))
+}
+$('sound').onclick=()=>{
+ const on=film.muted||waitingForGesture
+ setSound(on)
+ if(on&&film.readyState>=1)film.currentTime=.09
+ resumeFilm()
+}
+window.addEventListener('resize',selectFilm)
+document.addEventListener('visibilitychange',()=>{
+ if($('intro').hidden)return
+ if(document.hidden)film.pause()
+ else if(!waitingForGesture)resumeFilm()
+})
+let checked
 async function boot(){
- try{
-  device=await probe()
-  progress(36,'Preparing the tray…')
-  renderer=await createRenderer(device,canvas,phone)
-  progress(75,'Waking the tabby…')
-  intro=await opening(device)
-  device.onuncapturederror=e=>{if(!problem)fail(e.error)}
-  device.lost.then(info=>{
-   loaded=false;text('statusText','Device lost');$('status').classList.remove('ok')
-   fail(Error('Graphics device disconnected. Reload to reconnect. '+info.message))
-  })
-  loaded=true
-  text('statusText','WebGPU + WASM');$('status').classList.add('ok')
-  progress(100,'Ready')
-  await $('start').querySelector('img').decode().catch(()=>{})
- }catch(e){
-  problem=e.message;console.warn(e);canvas.hidden=true
-  $('intro').classList.add('fallback');text('statusText','Browser check')
+ film.muted=true
+ selectFilm()
+ checked=(async()=>{
+  try{
+   device=await probe()
+   device.onuncapturederror=e=>{if(!problem)fail(e.error)}
+   device.lost.then(info=>{
+    loaded=false;text('statusText','Device lost');$('status').classList.remove('ok')
+    fail(Error('Graphics device disconnected. Reload to reconnect. '+info.message))
+   })
+   loaded=true
+   text('statusText','WebGPU + WASM');$('status').classList.add('ok')
+  }catch(e){
+   problem=e.message;console.warn(e);text('statusText','Browser check')
+  }
+  configure()
+ })()
+ $('start').onclick=async()=>{
+  $('start').disabled=true
+  await checked
+  menu();if(!loaded)diagnostic()
  }
- configure()
- $('start').onclick=()=>{menu();if(!loaded)diagnostic()}
- $('loading').hidden=true;$('start').hidden=false
  requestAnimationFrame(frame)
 }
 function pause(value){
@@ -171,6 +230,8 @@ async function play(kind,model){
  text('stats','');pause(false)
  let game,solver,impact
  try{
+  renderer??=await createRenderer(device,canvas,phone)
+  if(serial!==epoch)return
   solver=await createSolver(device,model,cap,1,{bottle:kind==='bottle'})
   if(serial!==epoch)return
   if(kind==='cleanup'||kind==='research'){
@@ -328,7 +389,7 @@ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
 }
 window.addEventListener('keydown',e=>{
  if($('diagnostics').open)return
- if(intro&&['Enter','Space'].includes(e.code)){e.preventDefault();$('start').click();return}
+ if(!$('intro').hidden&&e.target!==$('sound')&&['Enter','Space'].includes(e.code)){e.preventDefault();$('start').click();return}
  if(!active)return
  if(e.code==='Escape'){menu();return}
  if(e.target.tagName==='SELECT'||e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible')&&['Enter','Space'].includes(e.code))return
@@ -380,16 +441,12 @@ function performanceSample(a,seconds){
 }
 function frame(now){
  requestAnimationFrame(frame)
- if(document.hidden||paused||(!intro&&!active)||pending>=2)return
+ if(document.hidden||paused||!active||pending>=2)return
  const a=active
- if(intro&&last&&now-last<(motion.matches?1000:1000/45)&&canvas.clientWidth===intro.w&&canvas.clientHeight===intro.h)return
  const seconds=last?Math.max(0,(now-last)*.001):1/60,dt=Math.min(.06,seconds);last=now
  try{
   const encoder=device.createCommandEncoder()
-  if(intro){
-   clock+=dt;intro.w=innerWidth;intro.h=innerHeight
-   intro.draw(renderer,encoder,motion.matches?5.55:clock,innerWidth,innerHeight)
-  }else update(a,dt,encoder)
+  update(a,dt,encoder)
   device.queue.submit([encoder.finish()]);pending++
   device.queue.onSubmittedWorkDone().finally(()=>pending--)
   if(a){

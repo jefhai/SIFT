@@ -51,7 +51,15 @@ fn solidWorld(a:Mesh)->vec3f {
  let spec=.12*pow(max(0.,dot(N,normalize(L+V))),88.)*visibility+.18*pow(max(0.,dot(N,normalize(rim+V))),110.);
  let ao=mix(.72,1.,smoothstep(-.013,.075,i.world.y));
  let lights=vec3f(soft)+vec3f(.57,.54,.49)*max(0.,dot(N,L))*visibility+.19*max(0.,dot(N,rim));
- return vec4f(i.color*sqrt(ao*lights)+spec+(.029+.095*panels)*f+.046*panels,1.);
+ {
+   // Diffuse key on the camera side of the set, plus warm floor bounce.
+   let key=normalize(vec3f(-.32,.61,-.88));
+   let wrap=clamp(.24+.76*dot(N,key),0.,1.);
+   let fill=vec3f(.685,.602,.52)*wrap+vec3f(.091,.062,.031)*(1.-max(N.y,0.));
+   let shine=.082*pow(max(0.,dot(N,normalize(key+V))),18.);
+   let sheen=vec3f(1.,.945,.85)*(shine+spec+.039*panels);
+   return vec4f(i.color*sqrt(ao*(lights+fill))+sheen+f*.084,1.);
+ }
 }
 fn hash(id:u32)->f32{
  var n=id;n^=n>>16u;n*=0x7feb352du;n^=n>>15u;n*=0x846ca68bu;n^=n>>16u;return f32(n)*2.32830643654e-10;
@@ -94,8 +102,19 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
  let z=sqrt(max(0.,1.-rr));
  let n=a.x*v.side.xyz+a.y*v.up.xyz-z*v.front.xyz;
  let shadeLevel=shadow(i.world,.00155);
- let brightness=(.74+.4*max(0.,dot(n,v.light.xyz))+.08*select(0.,1.,v.settings.x==2.))*(.81+.19*z)*(.74+.26*shadeLevel);
- return vec4f(i.color.rgb*brightness,1.);
+ {
+   // Feather a large warm source across each grain. Keep the sun's occlusion
+   // separate so a grain in the window shadow still receives front light.
+   let softbox=normalize(vec3f(-.32,.61,-.88));
+   let diffuse=clamp(.11+.89*dot(n,softbox),0.,1.);
+   let key=vec3f(.42,.397,.36)*diffuse;
+   let sun=vec3f(.42,.373,.284)*max(0.,dot(n,v.light.xyz))*shadeLevel;
+   let indirect=vec3f(.737,.729,.724)*(.9+.10*shadeLevel);
+   let glitter=.058*pow(max(0.,dot(n,normalize(softbox-v.front.xyz))),21.);
+   let radiance=i.color.rgb*(indirect+key+sun)*(.81+.19*z)+glitter;
+   let tail=max(vec3f(0),radiance-.88);
+   return vec4f(min(radiance,vec3f(.88))+tail/(1.+6.3*tail),1.);
+ }
 }
 @vertex fn table(@builtin(vertex_index) id:u32)->Solid{
  let p=corner[id];
@@ -104,40 +123,45 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
 @fragment fn surface(i:Solid)->@location(0) vec4f{
  let d=v.front.xyz+v.side.xyz*i.world.x/v.side.w+v.up.xyz*i.world.y/v.up.w;
  let p=v.eye.xyz+d*((-.011-v.eye.y)/min(d.y,-.01));
- let base=mix(vec3f(.976,.955,.904),vec3f(.815,.837,.806),clamp(.4+.21*i.world.x+.22*i.world.y+.09*length(i.world),0.,1.));
- let q=abs(p.xz)-vec2f(.219,.144);
- let dist=max(0.,min(max(q.x,q.y),0.)+length(max(q,vec2f(0)))-.032);
- var ao=1.-.23*exp(-dist*48.)-.07*exp(-dist*12.);
  let occlusion=shadow(p,.001);
- if(v.settings.x>2.5){
-    let centered=length(p.xz);
-    let desk=mix(vec3f(.94,.925,.875),vec3f(.76,.861,.856),clamp(.45+.45*i.world.y+.13*i.world.x,0.,1.));
-    return vec4f(desk*(1.-.26*exp(-max(0.,centered-.063)*76.)),1.);
+ let screen=i.world.xy*vec2f(.5,-.5)+.5;
+ let aspect=v.up.w/v.side.w;
+ let pixels=vec2f(textureDimensions(room));
+ let ratio=pixels.x/pixels.y;
+ let tall=ratio<1.;
+ let intro=v.settings.x==2.;
+ let bottleScene=v.settings.x==3.;
+ // Aspect-preserving cover fit. The upper room is a distant plate, with
+ // a world-space maple floor for the panning camera and contact shadows.
+ let desktopH=select(clamp(.41-.19*abs(v.front.y),.18,.395),.385,intro);
+ let horizon=select(desktopH,.26,tall);
+ let span=min(.93,aspect*.684/(ratio*desktopH));
+ let pan=clamp(v.front.x*.105,-.5*(1.-span),.5*(1.-span));
+ let uv=vec2f(.5+(screen.x-.5)*span+pan,.695+(screen.y-desktopH)*ratio*span/aspect);
+ let scale=.957*min(vec2f(1.),vec2f(aspect/ratio,ratio/aspect));
+ let mobileUV=vec2f(.5,.0)+(screen-vec2f(.5,0.))*scale+vec2f(.046*v.front.x,.006);
+ let plate=textureSampleLevel(room,roomSampler,select(uv,mobileUV,tall),0.).rgb;
+ let reach=clamp((.55-p.z)*.82,.0,1.);
+ let gx=.49+(p.x+.13)*(.33+.40*reach);
+ let bottleFloor=vec2f(uv.x,.705+.29*clamp((screen.y-desktopH)/(1.-desktopH),0.,1.));
+ let coord=select(vec2f(gx,.702+.27*reach),bottleFloor,bottleScene);
+ let maple=textureSampleLevel(room,roomSampler,coord,0.).rgb;
+ let floorBlend=select(smoothstep(.99,1.35,screen.y/desktopH),0.,tall);
+ let background=mix(plate,maple,floorBlend);
+ let trayCenter=select(vec2f(0.),vec2f(.045,.024),intro);
+ let tray=length(max(vec2f(0),abs(p.xz-trayCenter)-vec2f(.222,.143)));
+ var matte=1.-.31*exp(-max(0.,tray-.026)*38.);
+ if(intro){
+   let paw=length((p.xz-vec2f(-.372,-.076))*vec2f(1.,.93));
+   let under=length(p.xz-vec2f(v.settings.y,-.293));
+   matte*= (1.-.38*exp(-max(0.,paw-.081)*31.))*(1.-.27*exp(-under*under*1450.));
+ }else if(bottleScene){
+   matte=1.-.36*exp(-max(0.,length(p.xz)-.063)*76.);
+ }else if(v.settings.x==1.){
+   matte*=1.-.23*exp(-max(0.,length(p.xz-vec2f(.384,.063))-.073)*85.);
  }
- if(v.settings.x>1.5){
-    // Distant plate and ground projection share the same sunlit maple planks.
-    let screen=i.world.xy*vec2f(.5,-.5)+.5;
-    let aspect=v.up.w/v.side.w;
-    let portrait=1.-smoothstep(.55,1.3,aspect);
-    let span=mix(.93,.47,portrait);
-    let u=.5+(screen.x-.5)*span+.115*v.front.x;
-    let baseY=.385-.004*portrait;
-    let h=screen.y/baseY;
-    let uv=vec2f(u,mix(.06,.695,h));
-    let reach=clamp((.48-p.z)*.89,0.,1.);
-    let gx=.49+(p.x+.13)*(.33+.40*reach);
-    let coord=vec2f(gx,.702+.27*reach);
-    let distant=textureSampleLevel(room,roomSampler,uv,0.).rgb;
-    let maple=textureSampleLevel(room,roomSampler,coord,0.).rgb;
-    let ground=smoothstep(.98,1.36,h);
-    let background=mix(distant,maple,ground);
-    let paw=length((p.xz-vec2f(-.372,-.076))*vec2f(1.,.93));
-    let tray=length(max(vec2f(0),abs(p.xz-vec2f(.045,.024))-vec2f(.222,.143)));
-    let matte=1.-.38*exp(-max(0.,paw-.081)*31.)-.31*exp(-max(0.,tray-.026)*38.);
-    let under=length(p.xz-vec2f(v.settings.y,-.293));
-    let cushion=1.-.27*exp(-under*under*1450.);
-    var softShadow=occlusion;
-    if(screen.y>.30){
+ var softShadow=occlusion;
+    if(screen.y>horizon-.08){
      let sm=litSpace(p);
      let uv2=sm.xy*vec2f(.5,-.5)+.5;
      if(all(abs(sm.xy)<vec2f(.989))){
@@ -148,13 +172,8 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
        textureSampleCompareLevel(shade,comparison,uv2+vec2f(off.y,-off.x),sm.z-.001))*.2;
      }
     }
-    let ambient=mix(1.,cushion*matte*(.785+.215*softShadow),smoothstep(.30,.43,screen.y));
-    return vec4f(background*vec3f(1.,1.015,1.04)*ambient,1.);
- }
- if(v.settings.x>.5){
-    ao*=1.-.23*exp(-max(0.,length(p.xz-vec2f(.384,.063))-.073)*85.);
- }
- return vec4f(base*ao*(.89+.11*occlusion),1.);
+ let ambient=mix(1.,matte*(.785+.215*softShadow),smoothstep(horizon-.08,horizon+.04,screen.y));
+ return vec4f(background*vec3f(1.,1.015,1.04)*ambient,1.);
 }
 @vertex fn bottle(a:Mesh)->Solid{
  let m=instances[a.id];

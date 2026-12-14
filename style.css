@@ -142,3 +142,29 @@ dialog::backdrop{background:#172f3270}
 @media(max-width:620px){#stats{padding:3px 6px;left:8px;top:111px}.bottle~#stats{top:95px}}
 @media(max-width:380px){#topBar{flex-wrap:wrap;font-size:12px}.sceneName{font-size:13px}.hud>button:not(#back){min-width:33px}#back{font-size:13px}}
 @media(max-width:340px){#back span{display:none}}
+body:has(#menu:not([hidden])){
+ background:#f4d8ae url(assets/bedroom.png) center center/cover fixed no-repeat;
+ min-height:100dvh;padding:clamp(12px,2vw,26px) 0;
+}
+#menu{
+ width:min(1160px,94%);padding:22px 26px;
+ background:rgba(252,250,241,.966);border-radius:26px;
+ box-shadow:0 12px 55px #40251430,0 0 0 1px #ffffffa3 inset;
+}
+@media(max-aspect-ratio:96/100){
+ body:has(#menu:not([hidden])){background-image:url(assets/bedroom-tall.png)}
+}
+@media(max-width:760px){
+ #menu{padding:14px;width:95%;border-radius:20px}
+ body:has(#menu:not([hidden])){padding:max(8px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom))}
+}
+#film{width:100%;height:100%;display:block;position:absolute;inset:0;object-fit:cover;object-position:center;pointer-events:none}
+#sound{z-index:1;position:absolute;top:max(17px,env(safe-area-inset-top));right:max(17px,env(safe-area-inset-right));background:#fffcf0ed;box-shadow:0 3px 12px #33220e29;border:1px solid #fff9f0;border-radius:30px;min-height:42px;font-size:14px}
+#sound:hover{background:white}
+#intro.live{pointer-events:none}#intro.live button{pointer-events:auto}
+@media(min-aspect-ratio:2/1){#film{object-position:50% 53%}#start{bottom:1%;width:40vh}}
+@media(min-aspect-ratio:24/10){#film{object-fit:contain}#intro{background:#764421}}
+@media(min-width:1070px){#models{grid-template-columns:repeat(6,minmax(0,1fr))}#models button{padding:12px 11px;font-size:14px}}
+@media(max-width:395px){#models button{font-size:13px;padding:10px 8px}}
+@media(max-width:370px){#models button:after{display:none}.caption strong{font-size:18px}.hardware{gap:5px}.caption small{font-size:12px}}
+@media(max-aspect-ratio:69/100){#start{bottom:12%}}
