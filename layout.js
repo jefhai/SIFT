@@ -58,12 +58,14 @@ export function sizeCamera(a,w,h){
  // user's orbit and pinch. Rotating the phone always restores a usable view.
  if(c.w!==w||c.h!==h||c.compact!==small||c.refit){
   const fresh=camera(kind)
-  if(c.vertical!==undefined && c.vertical!==vertical){
+  // Recenter can be followed by rotation before the camera's first frame.
+  // Always use the current layout on first fit and when its angle changes.
+  if(c.vertical!==vertical||c.defaultAz!==fresh.az){
    c.az=fresh.az;c.el=fresh.el;c.zoom=1
   }
   const az=c.az,el=c.el
   c.look=fresh.look;c.az=fresh.az;c.el=fresh.el
-  c.compact=small;c.vertical=vertical;c.refit=false
+  c.compact=small;c.vertical=vertical;c.defaultAz=fresh.az;c.refit=false
   if(small||kind==='cleanup'){
    const insets=getComputedStyle(document.getElementById('studio'))
    const edge=k=>Math.max(8,parseFloat(insets['padding'+k])||0)
