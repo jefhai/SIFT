@@ -1,4 +1,4 @@
-import {buf,bindings,shader,Camera,euler} from './render.js'
+import {buf,bindings,shader,Camera,euler,turn,quat,clamp,smooth} from './render.js?v=12'
 // Keep the ten scattered placements in sync across both opening renderers.
 // Mesh, x/z in bed-local metres, size, Euler angles and centre height above
 // the local litter surface in mm. Roll tips the long axis into the bed.
@@ -28,6 +28,55 @@ export function restingScoop(){
  return {mesh:'scoop12',position:[.174,.080,.12432],
          rotation:euler(9*rad,152*rad,-74*rad),scale:1.16}
 }
+// The two passes share a ten-second grooming loop. Each kick leaves the
+// frame before the ball returns from the other side. Angles are measured
+// from the side of the room towards the viewer, in radians.
+const passes=[
+ // approach, exit, inbound and outbound speeds (m/s), paw centre at impact
+ [.26,.13,.29,.90,18,94],
+ [.34,.80,.23,.66,13,96],
+ [.10,.57,.32,.96,22,95],
+ [.74,.24,.25,.55,15,100],
+ [.44,.33,.30,.81,19,96],
+ [.17,.99,.24,.74,14,94]
+]
+export function ballMotion(time,aspect=1.78){
+ const t=time%10,second=t>=6.14
+ const index=(2*Math.floor(time/10)+Number(second))%passes.length
+ const [entry,exit,slow,fast,px,pz]=passes[index]
+ const dt=t-(second?7.72:4.86), side=second?-1:1
+ const direction=dt<0?entry:exit
+ const dx=side*Math.cos(direction),dz=-Math.sin(direction)
+ // Align the paw sweep with the change of momentum. The oval toes reach
+ // farther forwards than sideways, so the contact radius varies with angle.
+ const normal=Math.atan2(slow*Math.sin(entry)+fast*Math.sin(exit),
+                         slow*Math.cos(entry)+fast*Math.cos(exit))
+ const nx=side*Math.cos(normal),nz=Math.sin(normal)
+ const reach=.07185+.0175*nz*nz
+ const hitX=-.362+.00185*px+nx*reach
+ const hitZ=-.061-.00185*pz-nz*reach
+ // Constant rolling resistance on the wood. Widen the run-in and run-out
+ // on ultrawide views to keep each change of side beyond the camera.
+ const stretch=1+Math.max(0,aspect-1.85)*(second?1.1:.63)
+ const distance=(dt<0?-slow*dt+.039*dt*dt:fast*dt-.052*dt*dt)*stretch
+ const x=hitX+dx*distance,z=hitZ+dz*distance
+ // No slip. Spin about up x travel and share the orientation at contact.
+ const rotation=quat(turn([dz,0,-dx],distance/.035),euler(.28*index,.65*index,.43*index))
+ const stroke=36*(smooth((dt+.165)/.33)-.5)
+ const yaw=clamp(.83*Math.atan2(x+.362,-z-.061),-.83,.83)*smooth(Math.abs(t-6.14)/.42)
+ return {x,z,rotation,dt,swat:[px+stroke*nx,22,pz+stroke*nz,yaw]}
+}
+// Sample the rig once per frame. WebGPU and WebGL share the same cues,
+// including shadow position, head tracking and the fast contact stroke.
+export function openingPose(time,aspect,meowStart=-10){
+ const {x,z,rotation,swat,dt}=ballMotion(time,aspect),t=time%10
+ const groom=smooth(t-.24)*(1-smooth((t-2.76)/.73))
+ const track=smooth((t-3.30)/.72)*(1-smooth((t-8.32)/.75))
+ const bat=smooth((dt+.48)/.45)*(1-smooth((dt-.07)/.68))
+ const recover=smooth((dt-.07)/.4)*(1-smooth((dt-.62)/.66))
+ const elapsed=time-meowStart<.94?time-meowStart:t-(t>6?8.75:.10)
+ return {t,x,z,elapsed,rotation,swat,cues:[groom,track,bat,recover]}
+}
 export async function opening(device){
  const [module,data]=await Promise.all([shader(device,'intro'),fetch(new URL('assets/intro.sgz?v=10',import.meta.url)).then(r=>{
    if(!r.ok)throw Error('Opening asset unavailable')
@@ -37,15 +86,14 @@ export async function opening(device){
  let cat=count
  while(cat && cloud[3*cat-2]>>>24===7)cat--
  const pipe=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'animate'}})
- const src=buf(device,cloud), xyz=buf(device,count*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC), color=buf(device,count*4), tick=buf(device,16,GPUBufferUsage.UNIFORM)
+ const src=buf(device,cloud), xyz=buf(device,count*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC), color=buf(device,count*4), tick=buf(device,64,GPUBufferUsage.UNIFORM)
  const bed=buf(device,(count-cat)*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST)
  const rig=bindings(device,pipe.getBindGroupLayout(0),[src,xyz,color,tick])
  const cam=new Camera([-.147,.083,-.055],1,.37,0),pieces=[...scatter(),restingScoop()]
  let baked=false
- return {draw(r,encoder,time,w,h,panTime=time){
-  const t=time%10
-  const x=t<6.38?1.001-.31*(t-2.23):-.2855+.67*(t-6.38)-.046*(t-6.38)**2
-  device.queue.writeBuffer(tick,0,new Float32Array([t,x,0,0]))
+ return {draw(r,encoder,time,w,h,panTime=time,meowStart){
+  const {t,x,z,elapsed,rotation,swat,cues}=openingPose(time,w/h,meowStart)
+  device.queue.writeBuffer(tick,0,new Float32Array([t,x,z,elapsed,...rotation,...swat,...cues]))
   const pass=encoder.beginComputePass();pass.setPipeline(pipe);pass.setBindGroup(0,rig)
   pass.dispatchWorkgroups(Math.ceil((baked?cat:count)/128));pass.end()
   if(!baked){encoder.copyBufferToBuffer(xyz,cat*16,bed,0,(count-cat)*16);baked=true}
@@ -54,7 +102,7 @@ export async function opening(device){
   cam.el=.356+.010*Math.sin(Math.PI*.1*panTime-.17)
   cam.dist=1.14*Math.max(1,1.56/aspect)
   cam.look[1]=.107+Math.min(.073,Math.max(0,1-aspect)*.13)
-  cam.ballX=x;cam.update(w,h)
+  cam.ballX=x;cam.ballZ=z;cam.update(w,h)
   r.grain(xyz,cat,color,undefined,1.04,true);r.grain(bed,count-cat,null,undefined,1.13)
   r.drawMesh('tray',[.045,0,.024])
   for(const p of pieces)r.drawMesh(p.mesh,p.position,p.rotation,p.scale)

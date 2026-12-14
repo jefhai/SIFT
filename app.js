@@ -1,5 +1,5 @@
-import {opening} from './intro.js?v=11'
-import {Camera,createRenderer,center,attitude,clamp} from './render.js?v=10'
+import {opening} from './intro.js?v=12'
+import {Camera,createRenderer,center,attitude,clamp} from './render.js?v=12'
 import {loadBed} from './assets/figures/figures.js?v=8'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=8'
 import {CatDrop} from './cat.js?v=8'
@@ -113,7 +113,7 @@ async function probe(){
 }
 // Real-time animation. Only the initial shape, rig and materials are baked.
 const soundFiles=[0,1].map(k=>fetch(new URL('assets/mew'+k+'.wav',import.meta.url)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null))
-let audio,buffers,voice,soundOn=false,queued=0
+let audio,buffers,voice,soundOn=false,queued=0,meowStart=-10
 function silence(){
  voice?.stop();voice=null
 }
@@ -141,7 +141,7 @@ $('sound').onclick=async()=>{
    await audio.resume()
    buffers??=await Promise.all(soundFiles.map(async file=>audio.decodeAudioData((await file).slice(0))))
    if(n!==queued||$('intro').hidden)return
-   soundOn=true;sceneTime=.10;last=performance.now()
+   soundOn=true;meowStart=sceneTime
    text('sound','♪ Mute');playVoice(0)
   }catch(e){
    if(!$('intro').hidden)text('sound','Retry sound')
@@ -163,7 +163,7 @@ async function useAlternative(){
  const other=document.createElement('canvas');other.id='glview'
  $('intro').prepend(other)
  try{
-  const {fallback}=await import('./gl-intro.js?v=11')
+  const {fallback}=await import('./gl-intro.js?v=12')
   const scene=await fallback(other)
   if($('intro').hidden){scene.destroy();return}
   alternative=scene;checks.set('Opening renderer','WebGL 2')
@@ -260,7 +260,7 @@ async function play(kind,model){
   if(serial!==epoch)return
   if(kind==='research')impact=new Impact(device,solver)
   active={game,solver,kind,model,small,impact,cam:camera(kind),balance:0,maxTicks:phone?3:7}
-  sizeCamera(active,innerWidth,innerHeight)
+  sizeCamera(active,canvas.clientWidth,canvas.clientHeight)
   setup(active);$('wait').hidden=true;frames=elapsed=slowSec=last=0
   problem=''
  }catch(e){
@@ -425,7 +425,7 @@ document.addEventListener('visibilitychange',()=>{
 })
 function update(a,dt,encoder){
  const {cam,kind,game:g,solver}=a
- sizeCamera(a,innerWidth,innerHeight)
+ sizeCamera(a,canvas.clientWidth,canvas.clientHeight)
  a.balance=Math.min(a.balance+480*dt,a.maxTicks+.99)
  const ticks=Math.floor(a.balance);a.balance-=ticks
  if(kind==='research'){
@@ -469,17 +469,17 @@ function frame(now){
    const prior=sceneTime%10
    sceneTime+=Math.min(seconds,.2);pan+=Math.min(seconds,.12)
    const tick=sceneTime%10
-   if(soundOn){
+   if(soundOn&&sceneTime-meowStart>=.94){
     const before=prior>tick?-1:prior
     if(before<.10&&tick>=.10)playVoice(0,tick-.10)
     if(before<8.75&&tick>=8.75)playVoice(1,tick-8.75)
    }
    if(alternative){
-    alternative.draw(sceneTime,innerWidth,innerHeight);reveal();return
+    alternative.draw(sceneTime,$('intro').clientWidth,$('intro').clientHeight,meowStart);reveal();return
    }
   }
   const encoder=device.createCommandEncoder()
-  if(intro)intro.draw(renderer,encoder,sceneTime,innerWidth,innerHeight,stillCamera.matches?0:pan)
+  if(intro)intro.draw(renderer,encoder,sceneTime,canvas.clientWidth,canvas.clientHeight,stillCamera.matches?0:pan,meowStart)
   else update(a,dt,encoder)
   device.queue.submit([encoder.finish()]);pending++
   device.queue.onSubmittedWorkDone().then(()=>{if(openingNow)reveal()}).catch(fail).finally(()=>pending--)

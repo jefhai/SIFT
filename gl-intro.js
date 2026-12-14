@@ -1,14 +1,16 @@
 // WebGL2 presentation path for the opening only. It uses the complete SIFT
 // point volume. All skeletal posing and facial paint run in the vertex stage.
-import {Camera,euler} from './render.js'
-import {scatter,restingScoop} from './intro.js?v=11'
+import {Camera,euler} from './render.js?v=12'
+import {scatter,restingScoop,openingPose} from './intro.js?v=12'
 import {loadMeshes} from './assets/meshes/meshes.js'
 
 const shared=`#version 300 es
 precision highp float;
 precision highp int;
 uniform vec3 eye, side, up, front;
-uniform vec4 timing; // local seconds, ball x, viewport width and height
+uniform vec4 timing; // local seconds, meow time, viewport width and height
+uniform vec2 ball;
+uniform vec4 spin, swat, cues;
 uniform bool casting;
 const float focal=3.07768354;
 const vec3 sun=normalize(vec3(.61,.94,.38));
@@ -60,23 +62,22 @@ vec3 alignJoint(vec3 d,vec3 to){
 vec4 pose(vec3 p,float radius,uint part,inout uint color){
  float t=timing.x;
  if(part==7u)return vec4(p*.001+vec3(.045,0,.024),radius*.001*1.13);
- if(part==6u)return vec4(vec3(turn(p.xy,-timing.y/.035),p.z)*.001+vec3(timing.y,.024,-.293),radius*.001*1.04);
+ if(part==6u){
+   vec3 rolled=p+2.*cross(spin.xyz,cross(spin.xyz,p)+spin.w*p);
+   return vec4(rolled*.001+vec3(ball.x,.024,ball.y),radius*.001*1.04);
+ }
  float beat=sin(1.8849556*t);
- float groom=smoothstep(.24,1.24,t)*(1.-smoothstep(4.1,4.76,t));
+ float groom=cues.x,track=cues.y,bat=cues.z,recover=cues.w;
  float lick=.5-.5*cos((t-1.14)*6.7);
- float track=smoothstep(4.62,5.35,t)*(1.-smoothstep(7.65,8.65,t));
- float bat=smoothstep(5.90,6.35,t)*(1.-smoothstep(6.45,7.13,t));
- float swipe=smoothstep(6.24,6.57,t);
- float recover=smoothstep(6.45,6.85,t)*(1.-smoothstep(7.,7.88,t));
  float blink=max(max(1.-smoothstep(.074,.215,abs(t-1.87)),1.-smoothstep(.064,.193,abs(t-4.28))),
                 1.-smoothstep(.082,.213,abs(t-7.27)));
  float pitch=.06+beat*.023+groom*(.37+.21*lick)+track*.54+bat*.14;
- float yaw=.065*sin(t*1.256637)+groom*.20+track*(.68-.52*smoothstep(5.35,6.33,t)+.56*smoothstep(6.5,7.6,t));
+ float yaw=.065*sin(t*1.256637)+groom*.20+track*swat.w;
  vec3 breathe=vec3(0,1.2*beat,.53*beat);
  vec3 rest=vec3(21.2,11.75,64.08);
  vec3 wash=vec3(23,61.+2.*lick,84);
  vec3 raised=mix(mix(rest,wash,groom),vec3(37,58,72)+vec3(21,9,6)*recover,track);
- vec3 paw=mix(raised,vec3(-.30+31.*swipe,22,93),bat);
+ vec3 paw=mix(raised,swat.xyz,bat);
  float roll=-.63*groom+track*(-.29+.36*bat);
  if(part==1u||part==8u){
    if(part==8u&&blink>0.){
@@ -90,7 +91,7 @@ vec4 pose(vec3 p,float radius,uint part,inout uint color){
    // Paint the aperture and the pink tongue on the existing muzzle points.
    // The chirp's two formant peaks are followed by a brief soft tail.
    if(part==1u && abs(p.x)<14. && p.z>52.){
-     float elapsed=(t>6.?t-8.75:t-.10);
+     float elapsed=timing.y;
      float vowels=smoothstep(.097,.321,elapsed)*(1.-smoothstep(.492,.654,elapsed));
      float openingTail=.25*smoothstep(.53,.69,elapsed)*(1.-smoothstep(.737,.864,elapsed));
      float open=vowels*(.926+.074*cos(44.88*(elapsed-.48)))+openingTail;
@@ -245,7 +246,7 @@ void main(){
  vec3 bg=mix(plate,maple,tall?0.:smoothstep(.99,1.35,screen.y/.385));
  float tray=length(max(vec2(0),abs(p.xz-vec2(.045,.024))-vec2(.222,.143)));
  float paw=length((p.xz-vec2(-.372,-.076))*vec2(1,.93));
- float under=length(p.xz-vec2(timing.y,-.293));
+ float under=length(p.xz-ball);
  float matte=(1.-.31*exp(-max(0.,tray-.026)*38.))*(1.-.38*exp(-max(0.,paw-.081)*31.))*(1.-.27*exp(-under*under*1450.));
  float shade=shadow(p,.001);
  vec3 s=.5+.5*lightSpace(p)-vec3(0,0,.001);
@@ -296,7 +297,7 @@ export async function fallback(canvas){
    gl.linkProgram(pipeline)
    if(!gl.getProgramParameter(pipeline,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pipeline))
    const u={pipeline}
-   for(const name of ['eye','front','side','up','casting','timing','shadowMap','room','rotation','transform'])
+   for(const name of ['eye','front','side','up','casting','timing','ball','spin','swat','cues','shadowMap','room','rotation','transform'])
      u[name]=gl.getUniformLocation(pipeline,name)
    return u
  }
@@ -361,13 +362,13 @@ export async function fallback(canvas){
    gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE)
    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('WebGL2 shadow map unavailable')
    gl.bindFramebuffer(gl.FRAMEBUFFER,null)
-   function draw(time,w,h){
+   function draw(time,w,h,meowStart){
      if(dead||!w||!h)return
      const tall=w<.96*h,dpr=Math.min(devicePixelRatio||1,tall?1.45:1.8,2100/Math.max(w,h))
      const width=Math.max(1,Math.round(w*dpr)),height=Math.max(1,Math.round(h*dpr))
      if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
-     const t=time%10,phase=reduced.matches?0:time
-     const dx=t<6.38?1.001-.31*(t-2.23):-.2855+.67*(t-6.38)-.046*(t-6.38)**2
+     const phase=reduced.matches?0:time
+     const {t,x,z,elapsed,rotation,swat,cues}=openingPose(time,w/h,meowStart)
      cam.az=-.065+.078*Math.sin(Math.PI*.1*phase+.33)
      cam.el=.356+.010*Math.sin(Math.PI*.1*phase-.17)
      cam.dist=1.14*Math.max(1,1.56/(w/h))
@@ -378,7 +379,9 @@ export async function fallback(canvas){
        gl.useProgram(u.pipeline)
        gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.front,cam.front)
        gl.uniform3fv(u.side,cam.side);gl.uniform3fv(u.up,cam.up)
-       gl.uniform4f(u.timing,t,dx,width,height);gl.uniform1i(u.casting,cast)
+       gl.uniform2f(u.ball,x,z);gl.uniform4fv(u.spin,rotation)
+       gl.uniform4fv(u.swat,swat);gl.uniform4fv(u.cues,cues)
+       gl.uniform4f(u.timing,t,elapsed,width,height);gl.uniform1i(u.casting,cast)
        gl.uniform1i(u.shadowMap,1);gl.uniform1i(u.room,0)
      }
      for(let cast=1;cast>=0;cast--){

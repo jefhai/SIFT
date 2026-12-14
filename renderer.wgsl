@@ -159,7 +159,7 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
  var matte=1.-.31*exp(-max(0.,tray-.026)*38.);
  if(intro){
    let paw=length((p.xz-vec2f(-.372,-.076))*vec2f(1.,.93));
-   let under=length(p.xz-vec2f(v.settings.y,-.293));
+   let under=length(p.xz-v.settings.yz);
    matte*= (1.-.38*exp(-max(0.,paw-.081)*31.))*(1.-.27*exp(-under*under*1450.));
  }else if(bottleScene){
    matte=1.-.36*exp(-max(0.,length(p.xz)-.063)*76.);

@@ -1,7 +1,7 @@
 :root{color-scheme:light;--paper:#f7f6f0;--ink:#133e41;--dull:#506b6a;--line:#d8dcd3;--dark:#11494b;--coral:#ff784b;font:16px/1.35 "Segoe UI Variable", "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}
 body,h1,h2,p{margin:0}
-body{overscroll-behavior:none}
+html,body{overscroll-behavior:none}
 button,select,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button,select{background:transparent;border:0;border-radius:12px;padding:.55em .78em;font-weight:650}
 button:disabled,select:disabled{cursor:default;opacity:.5}
@@ -9,10 +9,15 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible+sp
 button:active:not(:disabled){transform:scale(.975)}
 a{color:var(--dark);text-underline-offset:4px}
 [hidden]{display:none!important}
-#view,#studio,#intro,#wait{position:fixed;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+#view,#studio,#intro,#wait{position:fixed;inset:0;width:100%;height:100%;height:100dvh;user-select:none;-webkit-user-select:none}
+#view,#glview{object-fit:cover}
 #view{display:block;touch-action:none}
 #intro{display:grid;place-items:center;overflow:hidden}
-#intro.fallback{background:#c0ded5 url(assets/cover.webp) center 36% / min(145vw,1360px) auto no-repeat}
+/* A still is used only if neither live renderer is available. */
+#intro.fallback{background:#e5b274 url(assets/cover-tall.webp) center 36%/cover no-repeat}
+@media(min-aspect-ratio:22/25){#intro.fallback{background-image:url(assets/cover-square.webp);background-position:center}}
+@media(min-aspect-ratio:3/2){#intro.fallback{background-image:url(assets/cover-wide.webp)}}
+@media(min-aspect-ratio:5/2){#intro.fallback{background-image:url(assets/cover.webp)}}
 #loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#fff8e9,#c3e1d8);font-size:14px;color:var(--dull)}
 #loading img{width:68px}
 #loading b{font-size:50px;letter-spacing:-3px;color:var(--ink)}
@@ -20,7 +25,7 @@ progress{width:min(65vw,255px);height:9px;appearance:none;border:0;border-radius
 progress::-webkit-progress-bar{border-radius:9px;background:#c7d8d2}
 progress::-webkit-progress-value{border-radius:9px;background:var(--dark);transition:width .28s}
 progress::-moz-progress-bar{background:var(--dark)}
-#start{display:grid;place-items:center;position:absolute;bottom:max(3.7%,env(safe-area-inset-bottom));width:min(58vw,48vh,460px);padding:2px;filter:drop-shadow(0 .6vh .4vh #4a371126);transition:filter .2s}
+#start{display:grid;place-items:center;position:absolute;bottom:max(3.7%,env(safe-area-inset-bottom));width:min(58vw,48vh,460px);max-width:48dvh;padding:2px;filter:drop-shadow(0 .6vh .4vh #4a371126);transition:filter .2s}
 #start:hover{filter:brightness(1.18) drop-shadow(0 .9vh .5vh #4a371139)}
 #start img{animation:pulse 2.85s ease-in-out infinite;width:100%;pointer-events:none}
 @keyframes pulse{0%,100%{opacity:.72;scale:.964}50%{opacity:1;scale:1.025}}
@@ -131,9 +136,9 @@ dialog::backdrop{background:#172f3270}
  .hud>button:not(#back){min-width:39px}
 }
 @media(max-height:540px){
- .hud{top:4px}.panel button{min-height:34px}
+ .hud{top:max(4px,env(safe-area-inset-top))}.panel button{min-height:34px}
  #stats{display:none}#dock .hint{font-size:12px;padding:2px}
- #dock.bottle{right:max(12px,env(safe-area-inset-right));left:auto;translate:0 0;width:135px;bottom:6px}
+ #dock.bottle{right:max(12px,env(safe-area-inset-right));left:auto;translate:0 0;width:135px;bottom:max(6px,env(safe-area-inset-bottom))}
  .swatches{display:grid;grid-template-columns:repeat(2,auto)}
  #dock.bottle .hint{display:none}
 }
@@ -143,8 +148,12 @@ dialog::backdrop{background:#172f3270}
 @media(max-width:380px){#topBar{flex-wrap:wrap;font-size:12px}.sceneName{font-size:13px}.hud>button:not(#back){min-width:33px}#back{font-size:13px}}
 @media(max-width:340px){#back span{display:none}}
 body:has(#menu:not([hidden])){
- background:#f4d8ae url(assets/bedroom.png) center center/cover fixed no-repeat;
- min-height:100dvh;padding:clamp(12px,2vw,26px) 0;
+ min-height:100vh;min-height:100dvh;padding:clamp(12px,2vw,26px) 0;
+}
+/* Keep the room tied to the visible viewport as the menu scrolls on phones. */
+#menu:not([hidden])::before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:#f4d8ae url(assets/bedroom.png) center/cover no-repeat;
 }
 #menu{
  width:min(1160px,94%);padding:22px 26px;
@@ -152,19 +161,25 @@ body:has(#menu:not([hidden])){
  box-shadow:0 12px 55px #40251430,0 0 0 1px #ffffffa3 inset;
 }
 @media(max-aspect-ratio:96/100){
- body:has(#menu:not([hidden])){background-image:url(assets/bedroom-tall.png)}
+ #menu:not([hidden])::before{background-image:url(assets/bedroom-tall.png)}
 }
 @media(max-width:760px){
  #menu{padding:14px;width:95%;border-radius:20px}
  body:has(#menu:not([hidden])){padding:max(8px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom))}
 }
+/* Leave controls clear of a landscape cutout without insetting the scene. */
+@media(orientation:landscape){
+ :root{--safe-width:calc(100% - 2 * max(env(safe-area-inset-left),env(safe-area-inset-right)))}
+ #menu,.hud{max-width:var(--safe-width)}
+ #dock{max-width:min(96%,var(--safe-width))}
+}
 
 #sound{z-index:1;position:absolute;top:max(17px,env(safe-area-inset-top));right:max(17px,env(safe-area-inset-right));background:#fffcf0ed;box-shadow:0 3px 12px #33220e29;border:1px solid #fff9f0;border-radius:30px;min-height:42px;font-size:14px}
 #sound:hover{background:white}
 #glview{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-@media(min-aspect-ratio:2/1){#start{bottom:1%;width:40vh}}
+@media(min-aspect-ratio:2/1){#start{bottom:max(1%,env(safe-area-inset-bottom));width:40vh;width:40dvh}}
 
 @media(min-width:1070px){#models{grid-template-columns:repeat(6,minmax(0,1fr))}#models button{padding:12px 11px;font-size:14px}}
 @media(max-width:395px){#models button{font-size:13px;padding:10px 8px}}
 @media(max-width:370px){#models button:after{display:none}.caption strong{font-size:18px}.hardware{gap:5px}.caption small{font-size:12px}}
-@media(max-aspect-ratio:69/100){#start{bottom:12%}}
+@media(max-aspect-ratio:69/100){#start{bottom:max(12%,env(safe-area-inset-bottom))}}

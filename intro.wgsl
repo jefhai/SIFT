@@ -2,7 +2,8 @@
 @group(0) @binding(0) var<storage,read> model:array<u32>;
 @group(0) @binding(1) var<storage,read_write> points:array<vec4f>;
 @group(0) @binding(2) var<storage,read_write> paint:array<u32>;
-@group(0) @binding(3) var<uniform> clock:vec4f;
+struct Motion {clock:vec4f,spin:vec4f,swat:vec4f,cues:vec4f}
+@group(0) @binding(3) var<uniform> motion:Motion;
 fn turn(a:vec2f,t:f32)->vec2f{
  return vec2f(a.x*cos(t)-a.y*sin(t),a.x*sin(t)+a.y*cos(t));
 }
@@ -28,32 +29,28 @@ fn animate(@builtin(global_invocation_id) tid:vec3u){
  var p=vec3f(f32(i32(xy<<16)>>16),f32(i32(xy)>>16),f32(i32(zr<<16)>>16))*.05;
  let radius=f32((zr>>16)&255)*.02;
  let part=zr>>24;
- let t=clock.x;
+ let t=motion.clock.x;
  if(part==7u){
     points[id]=vec4f(p*.001+vec3f(.045,0,.024),radius*.001);paint[id]=0u;return;
  }
  if(part==6u){
-    let dx=clock.y;
-    let xy2=turn(p.xy,-dx/.035);
-    points[id]=vec4f(vec3f(xy2,p.z)*.001+vec3f(dx,.024,-.293),radius*.001);
+    let spin=motion.spin;
+    let rolled=p+2.*cross(spin.xyz,cross(spin.xyz,p)+spin.w*p);
+    points[id]=vec4f(rolled*.001+vec3f(motion.clock.y,.024,motion.clock.z),radius*.001);
     paint[id]=color;return;
  }
  let beat=sin(1.8849556*t);
- let groom=smoothstep(.24,1.24,t)*(1.-smoothstep(4.1,4.76,t));
+ let groom=motion.cues.x;let track=motion.cues.y;let bat=motion.cues.z;let recover=motion.cues.w;
  let lick=.5-.5*cos((t-1.14)*6.7);
- let track=smoothstep(4.62,5.35,t)*(1.-smoothstep(7.65,8.65,t));
- let bat=smoothstep(5.90,6.35,t)*(1.-smoothstep(6.45,7.13,t));
- let swipe=smoothstep(6.24,6.57,t);
- let recover=smoothstep(6.45,6.85,t)*(1.-smoothstep(7.,7.88,t));
  let blink=max(max(1.-smoothstep(.074,.215,abs(t-1.87)),1.-smoothstep(.064,.193,abs(t-4.28))),
                 1.-smoothstep(.082,.213,abs(t-7.27)));
  let pitch=.06+beat*.023+groom*(.37+.21*lick)+track*.54+bat*.14;
- let yaw=.065*sin(t*1.256637)+groom*.20+track*(.68-.52*smoothstep(5.35,6.33,t)+.56*smoothstep(6.5,7.6,t));
+ let yaw=.065*sin(t*1.256637)+groom*.20+track*motion.swat.w;
  let breathe=vec3f(0,1.2*beat,.53*beat);
  let rest=vec3f(21.2,11.75,64.08);
  let wash=vec3f(23,61+2*lick,84);
  let raised=mix(mix(rest,wash,groom),vec3f(37,58,72)+vec3f(21,9,6)*recover,track);
- let paw=mix(raised,vec3f(-.30+31.*swipe,22,93),bat);
+ let paw=mix(raised,motion.swat.xyz,bat);
  let roll=-.63*groom+track*(-.29+.36*bat);
  if(part==1u||part==8u){
    if(part==8u&&blink>0.){
@@ -67,7 +64,7 @@ fn animate(@builtin(global_invocation_id) tid:vec3u){
    // Paint the aperture and the pink tongue on the existing muzzle points.
    // The chirp's two formant peaks are followed by a brief soft tail.
    if(part==1u && abs(p.x)<14. && p.z>52.){
-     let elapsed=select(t-.10,t-8.75,t>6.);
+     let elapsed=motion.clock.w;
      let vowels=smoothstep(.097,.321,elapsed)*(1.-smoothstep(.492,.654,elapsed));
      let openingTail=.25*smoothstep(.53,.69,elapsed)*(1.-smoothstep(.737,.864,elapsed));
      let open=vowels*(.926+.074*cos(44.88*(elapsed-.48)))+openingTail;
