@@ -1,10 +1,10 @@
-import {Bed,bedProfile} from './bed.js?v=13';
-import {Pieces, multiply, interpolate} from './pieces.js';
+import {Bed,bedProfile} from './bed.js?v=14';
+import {Pieces, multiply, interpolate} from './pieces.js?v=14';
 
-const bin = [.384,-.011,.063], dish = [.385,-.011,-.11];
+import {bin,dish,rack} from './patrol-layout.js?v=14';
 const up = [0,1,0], unit = [0,0,0,1];
 const tool = (x,y,z,pitch=0,yaw=0) => ({x,y,z,pitch,yaw,slats:14});
-const rack = tool(-.342,-.0079,.109), parked = tool(0,.85,0);
+const parked = tool(0,.85,0);
 const lerp = (a,b,t) => a+(b-a)*t;
 function blend(time, duration) {
   const t = Math.min(1,time/duration);
@@ -193,7 +193,8 @@ export class Cleanup {
         break;
       case 'Carry': {
         const t=blend(time,.56);
-        const end=tool(this.landing[0],this.picked.treasure?.142:.235,this.landing[2]-.050,-.19);
+        // Turn toward the containers so the handle swings over the tray.
+        const end=tool(this.landing[0]-.050,this.picked.treasure?.153:.235,this.landing[2],-.19,Math.PI/2);
         this.pose=between(start,end,t);
         this.pose.y += .073*Math.sin(t*Math.PI);
         this.bed.move(encoder,this.pose,this.landing,this.picked.treasure,0);

@@ -182,3 +182,154 @@ body:has(#menu:not([hidden])){
 @media(max-width:395px){#models button{font-size:13px;padding:10px 8px}}
 @media(max-width:370px){#models button:after{display:none}.caption strong{font-size:18px}.hardware{gap:5px}.caption small{font-size:12px}}
 @media(max-aspect-ratio:69/100){#start{bottom:max(12%,env(safe-area-inset-bottom))}}
+/* Phone and tablet controls leave the middle of the canvas free for gestures. */
+#researchToggle,.metric svg{display:none}
+.metric{display:inline-flex;align-items:center;gap:3px}
+#back{display:flex;align-items:center;gap:3px}
+#options{pointer-events:auto;max-height:90dvh;overflow:auto;padding:20px;width:min(340px,91vw)}
+#options h2{font-size:23px;letter-spacing:-.6px}
+#pauseModel,#pauseStats,#help{font-size:14px;color:var(--dull)}
+#pauseModel{margin-top:6px}
+#help{margin:14px 0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.actions button{min-height:43px;background:#e4efe8;font-size:15px}
+#resume{background:var(--dark);color:white}
+@media(max-height:415px) and (orientation:landscape){
+ #options{width:min(460px,90vw);padding:14px 18px}
+ #help{margin:9px 0}
+ .actions{grid-template-columns:repeat(4,1fr)}
+ .actions button{padding:4px}
+}
+
+.compact #studio{
+ --edgeX:max(9px,env(safe-area-inset-left),env(safe-area-inset-right));
+ --top:max(8px,env(safe-area-inset-top));--bottom:max(8px,env(safe-area-inset-bottom));
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
+}
+.compact .hud{
+ width:auto;max-width:none;left:var(--edgeX);right:var(--edgeX);translate:none;top:var(--top);
+ background:none;box-shadow:none;border:none;padding:0;gap:4px;justify-content:space-between;
+ flex-wrap:nowrap;pointer-events:none
+}
+.compact .sceneName,.compact #home,.compact #reset,.compact #stats,.compact #back span{display:none}
+.compact .hud>button,.compact #topBar,.compact #dock{
+ pointer-events:auto;background:#fffdf5f5;box-shadow:0 2px 8px #45240c23;
+ border:1px solid #ffffffdb;border-radius:24px
+}
+.compact .hud>button:is(#back,#pause){width:42px;min-width:42px;height:42px;padding:0;justify-content:center}
+.compact #back svg{width:22px;height:22px}
+.compact #pause{font:800 17px/1 system-ui}
+.compact #pause[aria-label=Pause]{font-size:0}
+.compact #pause[aria-label=Pause]::before{content:"";display:inline-block;width:5px;height:16px;border-inline:4px solid var(--ink);border-radius:2px;box-sizing:content-box}
+.compact #topBar{
+ order:0;flex:0 1 auto;flex-wrap:nowrap;min-width:0;gap:9px;
+ margin:0 auto;padding:1px 9px;min-height:38px;font-size:13px;line-height:1.2;white-space:nowrap
+}
+.compact #topBar label{gap:4px;font-size:12px;font-weight:600}
+.compact #topBar select{min-height:36px;max-width:35vw;border:0;padding:4px;background:transparent;font-size:14px}
+.compact #topBar #slats{width:47px}
+.compact [data-scene=bottle] #topBar{padding:0 14px;min-height:34px}
+.compact .metric svg{width:16px;height:16px;display:block}
+.compact #score{font-weight:800;color:#116550}
+.compact #waste{color:var(--dull);font-size:12px}
+.compact #topBar:has(#score){gap:clamp(4px,2vw,9px);font-variant-numeric:tabular-nums}
+.compact #dock{
+ bottom:var(--bottom);max-width:calc(100% - 2 * var(--edgeX));gap:4px;
+ padding:4px;flex-wrap:nowrap;justify-content:center;width:max-content
+}
+.compact #dock button:not(.paint){
+ min-height:42px;font-size:14px;line-height:1.15;padding:6px 16px;border-radius:22px
+}
+.compact #dock .hint{display:none}
+.compact #dock.cat,.compact #dock.cleanup.choosing{background:#fffdf5ea;padding:6px 12px;pointer-events:none}
+.compact #dock.cat .hint,.compact #dock.cleanup:is(.choosing,.won) .hint{
+ display:block;padding:3px 5px;font-size:13px;font-weight:600;color:var(--ink)
+}
+.compact #dock.cleanup:is(.choosing,.won) #sift,.compact #dock.cleanup.choosing #dump{display:none}
+.compact #dock.cleanup button{min-width:94px}
+.compact #dock.research button{padding:5px 12px;font-size:13px}
+.compact #dock.research:not(:has(button)){display:none}
+.compact #dock.bottle{border-radius:22px;gap:7px;padding:6px}
+.compact #dock.bottle #shake{padding:8px 12px}
+.compact .swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.compact #dock button.paint{width:36px;height:36px}
+.compact #markers button.destination{font-size:13px;padding:8px 13px;min-height:42px;border-radius:22px;border:2px solid #fffc}
+.compact #slow{font-size:12px;top:calc(max(8px,env(safe-area-inset-top)) + 50px);padding:10px;width:min(320px,94%)}
+.compact #dismiss{min-height:36px}
+.compact #sound{top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));font-size:12px;min-height:40px}
+@media(max-width:360px){
+ .compact #topBar{gap:5px;font-size:12px;padding:1px 6px}
+ .compact #topBar select{font-size:13px}
+ .compact #dock button.paint{width:33px;height:33px}
+ .compact #dock.research button{padding:5px 9px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .compact #dock.research{left:auto;right:var(--edgeX);translate:0 50%;bottom:48%;flex-direction:column;border-radius:24px}
+ .compact #dock.research button{width:68px;padding-inline:6px}
+ .compact #dock.bottle{left:auto;right:var(--edgeX);translate:0 50%;bottom:48%;width:auto;flex-direction:column}
+ .compact .swatches{grid-template-columns:repeat(2,1fr)}
+ .compact #dock button.paint{width:clamp(27px,8.6dvh,37px);height:clamp(27px,8.6dvh,37px)}
+ .compact #dock.bottle #shake{font-size:13px;padding:5px 9px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .compact #dock.cat.idle{animation:hintFade .35s 4s forwards}
+ @keyframes hintFade{to{opacity:0}}
+}
+
+/* Keep the scene picker and grain budget together on a phone. */
+.compact:has(#menu:not([hidden])){display:flex;min-height:100dvh;padding:max(9px,env(safe-area-inset-top)) 0 max(9px,env(safe-area-inset-bottom))}
+.compact #menu{max-width:min(760px,var(--safe-width,100%));width:95%;padding:14px 15px;border-radius:21px}
+.compact h1{font-size:30px;gap:7px}
+.compact .mast{padding-bottom:9px}
+.compact .hardware{font-size:12px;gap:6px;min-height:37px}
+.compact .brand,.compact .arrow{display:none}
+.compact .heading{margin:10px 0}
+.compact #fun{font-size:20px}
+.compact .picker{display:flex;font-size:12px;gap:7px;white-space:nowrap}
+.compact #model,.compact #grainCount{font-size:14px;min-height:40px;padding:5px 8px}
+.compact #model{max-width:47vw}
+.compact .cards{gap:8px}
+.compact .cover{border-radius:15px}
+.compact .caption{padding:9px 10px}
+.compact .caption strong{font-size:17px;line-height:1.16}
+.compact .caption small{font-size:12px;line-height:1.28;display:block;margin-top:3px}
+.compact #research span{display:none}
+.compact #researchToggle{font-size:16px;font-weight:720;letter-spacing:-.2px;display:flex;gap:10px;align-items:center;padding:0;min-height:44px}
+#researchToggle:after{content:"";border:solid currentColor;border-width:0 2px 2px 0;width:6px;height:6px;rotate:45deg;margin-bottom:3px}
+#researchToggle[aria-expanded=true]:after{rotate:225deg;margin-bottom:-4px}
+.compact #library{border-top:1px solid var(--line);margin-top:12px}
+.compact #library .heading{margin:0;gap:6px;min-height:48px}
+.compact #library .heading a{font-size:12px;padding:9px 0}
+.compact #library:not(.open) #modelList{display:none}
+.compact .captionNote{margin:10px 0 14px;font-size:12px}
+.compact #models{gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(136px,48%),1fr))}
+.compact #models button{padding:8px 9px;min-height:40px;font-size:13px}
+.compact footer{padding-top:10px;gap:4px 10px;font-size:13px}
+.compact #scaleInfo{font-size:12px}
+@media(max-width:620px) and (orientation:portrait){
+ .compact .cover{grid-template-columns:37% 1fr}
+ .compact .shot{min-height:78px}
+ .compact #scaleInfo{margin-top:3px}
+}
+@media(max-width:365px){
+ .compact #menu{padding:12px}
+ .compact #researchToggle{font-size:14px;gap:6px}
+ .compact #library .heading a{font-size:11px}
+ .compact .caption small{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .compact #menu{padding:9px 14px;border-radius:16px}
+ .compact h1{font-size:26px}
+ .compact .mast{padding-bottom:4px}
+ .compact .heading{margin:4px 0}
+ .compact .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .compact .cover{display:block}
+ .compact .shot{min-height:0;height:clamp(48px,calc(100dvh - 272px),103px)}
+ .compact .caption{padding:6px 9px}
+ .compact .caption strong{font-size:15px}
+ .compact .caption small{display:none}
+ .compact #library{margin-top:6px}
+ .compact #library .heading{min-height:42px}
+ .compact footer{padding-top:6px}
+ .compact #scaleInfo{flex-basis:auto;margin-left:auto}
+}

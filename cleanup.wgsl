@@ -102,15 +102,15 @@ fn Pour(@builtin(global_invocation_id) id: vec3u) {
         let angle = noise(i+7285u)*6.2831853;
         let radial = sqrt(noise(i+107u))*(.72+.28*noise(i+41u));
         let extent = select(vec2f(.047,.041),vec2f(.038,.025),dish);
-        let lateral = radial*extent*vec2f(cos(angle),sin(angle)) + vec2f(q.x*.22,0.);
+        let lateral = radial*extent*vec2f(cos(angle),sin(angle)) + p.right.xz*(q.x*.22);
         let floorY = p.landing.y + q.w + min(.0055,f32(p.count)*.00000053)*noise(i+369u)*(1.-radial*radial);
         let y = max(floorY,world.y-.5*9.80665*flight*flight);
         var xz = mix(world.xz,p.landing.xz+lateral,min(1.,flight*6.5));
         if (dish) {
-            let offset = xz - vec2f(.385,-.11);
+            let offset = xz - vec2f(p.up.w,p.front.w);
             xz -= 2.*sign(offset)*max(vec2f(0.),abs(offset)-vec2f(.083,.044));
         } else {
-            let offset = xz - vec2f(.384,.063);
+            let offset = xz - vec2f(p.up.w,p.front.w);
             let dist = max(length(offset),1e-6);
             let inner = clamp(.063+.1*y,.063,.078)-q.w;
             xz -= offset*(1.45*max(0.,dist-inner)/dist);

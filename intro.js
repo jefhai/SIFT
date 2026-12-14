@@ -1,4 +1,4 @@
-import {buf,bindings,shader,Camera,euler,turn,quat,clamp,smooth} from './render.js?v=12'
+import {buf,bindings,shader,Camera,euler,turn,quat,clamp,smooth} from './render.js?v=14'
 // Keep the ten scattered placements in sync across both opening renderers.
 // Mesh, x/z in bed-local metres, size, Euler angles and centre height above
 // the local litter surface in mm. Roll tips the long axis into the bed.
@@ -102,7 +102,7 @@ export async function opening(device){
   cam.el=.356+.010*Math.sin(Math.PI*.1*panTime-.17)
   cam.dist=1.14*Math.max(1,1.56/aspect)
   cam.look[1]=.107+Math.min(.073,Math.max(0,1-aspect)*.13)
-  cam.ballX=x;cam.ballZ=z;cam.update(w,h)
+  cam.contactX=x;cam.contactZ=z;cam.update(w,h)
   r.grain(xyz,cat,color,undefined,1.04,true);r.grain(bed,count-cat,null,undefined,1.13)
   r.drawMesh('tray',[.045,0,.024])
   for(const p of pieces)r.drawMesh(p.mesh,p.position,p.rotation,p.scale)

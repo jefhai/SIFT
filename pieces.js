@@ -1,10 +1,11 @@
+import {dish} from './patrol-layout.js?v=14';
 // CleanupPieces.cs in Unity coordinates. Distances in metres, angular state
 // in radians and quaternions stored as [x, y, z, w]. The grain surface is read-only.
 const initial = [
-  [-.154, .081, 21], [.151, -.072, -29], [.159, .079, 37], [-.151, -.076, -16],
-  [-.051, .068, 0], [.054, .071, 18], [.002, -.066, -8]
+  [-.163, .079, 21], [.164, -.073, -29], [.157, .084, 37], [-.164, -.065, -16],
+  [-.063, .048, 0], [.048, .091, 18], [.006, -.081, -8]
 ];
-const up = [0, 1, 0], origin = [0, 0, 0], dish = [.385, -.003, -.11];
+const up = [0, 1, 0], origin = [0, 0, 0], dishFloor = [dish[0], dish[1]+.008, dish[2]];
 const g = 9.80665, lug = .0185, length = .009, links = 4;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
@@ -163,7 +164,7 @@ export class Pieces {
     const watch = this.items[6], carried = attachedIndex===6;
     for (const band of this.bands)
       band.step(watch,dtSeconds, carried||watch.saved ? null : surface,
-        carried ? supportPoint : dish, carried ? supportNormal : up);
+        carried ? supportPoint : dishFloor, carried ? supportNormal : up);
   }
   meshes() {
     for (const item of this.items) {

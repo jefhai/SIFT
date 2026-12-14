@@ -1,7 +1,7 @@
 // WebGL2 presentation path for the opening only. It uses the complete SIFT
 // point volume. All skeletal posing and facial paint run in the vertex stage.
-import {Camera,euler} from './render.js?v=12'
-import {scatter,restingScoop,openingPose} from './intro.js?v=12'
+import {Camera,euler} from './render.js?v=14'
+import {scatter,restingScoop,openingPose} from './intro.js?v=14'
 import {loadMeshes} from './assets/meshes/meshes.js'
 
 const shared=`#version 300 es

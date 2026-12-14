@@ -1,3 +1,4 @@
+import {bin as trash,dish as tray} from './patrol-layout.js?v=14';
 // GPU survey, authoritative basket transfer and the off-tray pour.
 // Nominal settled surface (metres), carried layer, and guided scoop poses
 // [base height in metres, pitch in radians]. Keep the lip above the tray.
@@ -16,7 +17,7 @@ const cells = 7000, reportBytes = 4*(cells+3);
 const cache = new WeakMap();
 
 async function compile(device) {
-  const response = await fetch(new URL('./cleanup.wgsl', import.meta.url));
+  const response = await fetch(new URL('./cleanup.wgsl?v=14', import.meta.url));
   if (!response.ok) throw Error('Cleanup shader HTTP ' + response.status);
   const module = device.createShaderModule({label:'Cleanup',code:await response.text()});
   if (module.getCompilationInfo) {
@@ -53,9 +54,10 @@ function dispatch(encoder,pipeline,group,count,threads=256) {
 function setPose(device,buffer,p,count,landing=[0,0,0],dish=false,time=0) {
   const cy=Math.cos(p.yaw??0), sy=Math.sin(p.yaw??0);
   const cx=Math.cos(p.pitch??0), sx=Math.sin(p.pitch??0);
+  const target=dish?tray:trash;
   const data = new Float32Array([
-    p.x,p.y,p.z,time, cy,0,-sy,dish?1:0, sx*sy,cx,sx*cy,0,
-    cx*sy,-sx,cx*cy,0, landing[0],landing[1],landing[2],0
+    p.x,p.y,p.z,time, cy,0,-sy,dish?1:0, sx*sy,cx,sx*cy,target[0],
+    cx*sy,-sx,cx*cy,target[2], landing[0],landing[1],landing[2],0
   ]);
   new Uint32Array(data.buffer)[19] = count;
   device.queue.writeBuffer(buffer,0,data);

@@ -27,7 +27,7 @@ export function bindings(device,layout,resources){
  return device.createBindGroup({layout,entries:resources.map((val,binding)=>({binding,resource:val instanceof GPUBuffer?{buffer:val}:val}))})
 }
 export async function shader(device,name){
- const text=await (await fetch(new URL(name+'.wgsl?v=12',import.meta.url))).text()
+ const text=await (await fetch(new URL(name+'.wgsl?v=14',import.meta.url))).text()
  const module=device.createShaderModule({label:name,code:text})
  if(module.getCompilationInfo){
  const errors=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error')
@@ -146,7 +146,7 @@ export async function createRenderer(device,canvas,phone){
    targetView=depth.createView()
   }
   device.queue.writeBuffer(transform,0,new Float32Array([...cam.eye,1,...cam.side,cam.focal*2/cam.w,...cam.up,cam.focal*2/cam.h,
-   ...cam.front,1,...light,0,...across,1.7,...above,2.05,.02,.06,0,0,+clean,cam.ballX||0,cam.ballZ||0,0]))
+   ...cam.front,1,...light,0,...across,1.7,...above,2.05,.02,.06,0,0,+clean,cam.contactX||0,cam.contactZ||0,0]))
   device.queue.writeBuffer(slots,0,matrices)
   for(const depthOnly of [true,false]){
    const pass=encoder.beginRenderPass({colorAttachments:depthOnly?[]:[{view:context.getCurrentTexture().createView(),loadOp:'clear',clearValue:[.9,.9,.87,1],storeOp:'store'}],

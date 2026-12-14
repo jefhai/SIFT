@@ -7,7 +7,7 @@
 <meta name="description" content="Play Cat Drop, Poop Patrol, and Bottle or explore SIFT’s experimental granular physics models in your browser.">
 <title>Sift · Granular physics</title>
 <link rel="icon" href="./mark.svg">
-<link rel="stylesheet" href="./style.css?v=10">
+<link rel="stylesheet" href="./style.css?v=11">
 </head>
 <body>
 <canvas id="view" aria-label="3D granular scene"></canvas>
@@ -29,11 +29,11 @@
  <div class="cards">
  <button class="cover cat" data-scene="cat">
   <img class="shot" loading="lazy" src="./assets/cat.webp" alt="" width="1400" height="900">
-  <span class="caption"><span><strong>Cat Drop</strong><small>Pull a cord. Watch the grains tumble.</small></span><span class="arrow">↗</span></span>
+  <span class="caption"><span><strong>Cat Drop</strong><small>Pull a cord to drop a cat.</small></span><span class="arrow">↗</span></span>
  </button>
  <button class="cover cleanup" data-scene="cleanup">
-  <img class="shot" loading="lazy" src="./assets/cleanup.webp" alt="" width="1400" height="900">
-  <span class="caption"><span><strong>Poop Patrol</strong><small>Rescue treasures and waste less litter.</small></span><span class="arrow">↗</span></span>
+  <img class="shot" loading="lazy" src="./assets/cleanup.webp?v=14" alt="" width="1400" height="900">
+  <span class="caption"><span><strong>Poop Patrol</strong><small>Sift litter and save treasures.</small></span><span class="arrow">↗</span></span>
  </button>
  <button class="cover bottle" data-scene="bottle">
   <img class="shot" loading="lazy" src="./assets/bottle.webp?v=8" alt="" width="1400" height="900">
@@ -41,10 +41,12 @@
  </button>
  </div>
 </section>
-<section aria-labelledby="research">
- <div class="heading"><h2 id="research">Research models</h2><a href="https://github.com/jefhai/SIFT" target="_blank" rel="noopener">Research notes ↗</a></div>
- <div id="models"></div>
- <p class="captionNote">Experimental physics. Compact TRACE is SIFT’s adaptation of the published model. Browser results are unvalidated.</p>
+<section aria-labelledby="research" id="library">
+ <div class="heading"><h2 id="research"><span>Research models</span><button id="researchToggle" aria-expanded="false" aria-controls="modelList">Research models</button></h2><a href="https://github.com/jefhai/SIFT" target="_blank" rel="noopener">Research notes ↗</a></div>
+ <div id="modelList">
+  <div id="models"></div>
+  <p class="captionNote">Experimental physics. Compact TRACE is SIFT’s adaptation of the published model. Browser results are unvalidated.</p>
+ </div>
 </section>
 <footer>
  <label for="grainCount">Max grain count</label>
@@ -60,7 +62,7 @@
 <div id="studio" hidden>
 
  <header class="hud panel">
-  <button id="back" aria-label="Return to menu">‹ <span>Menu</span></button>
+  <button id="back" aria-label="Return to menu"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Menu</span></button>
   <div class="sceneName"><strong id="title"></strong><small>AI Model · <span id="runningModel"></span></small></div>
   <div id="topBar"></div>
   <button id="home" aria-label="Recenter camera" title="Recenter camera">◎</button>
@@ -71,6 +73,17 @@
  <div id="dock" class="panel"></div>
  <div id="stats"></div>
  <div id="pauseNote" hidden>Paused</div>
+ <dialog id="options" aria-labelledby="pauseTitle">
+  <h2 id="pauseTitle"></h2>
+  <p id="pauseModel"></p><p id="pauseStats"></p>
+  <p id="help"></p>
+  <div class="actions">
+   <button id="resume" autofocus>Resume</button>
+   <button id="centerView">Recenter</button>
+   <button id="startOver">Restart</button>
+   <button id="leave">Menu</button>
+  </div>
+ </dialog>
  <div id="wait" hidden><div class="spinner"></div><b id="stage"></b><button id="cancel">Back to menu</button></div>
 </div>
 <aside id="slow" hidden role="status">
@@ -83,6 +96,6 @@
  <button id="retry">Check again</button>
 </dialog>
 <noscript>Enable JavaScript to run WebGPU and WebAssembly in this browser.</noscript>
-<script type="module" src="./app.js?v=13"></script>
+<script type="module" src="./app.js?v=14"></script>
 </body>
 </html>

@@ -1,9 +1,11 @@
-import {opening} from './intro.js?v=12'
-import {Camera,createRenderer,center,attitude,clamp} from './render.js?v=13'
+import {opening} from './intro.js?v=14'
+import {binTarget,dishTarget} from './patrol-layout.js?v=14'
+import {compact,camera,sizeCamera} from './layout.js?v=14'
+import {createRenderer,center,attitude,clamp} from './render.js?v=14'
 import {loadBed,figureCount} from './assets/figures/figures.js?v=13'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=8'
 import {CatDrop,dropSlots} from './cat.js?v=13'
-import {Cleanup} from './cleanup.js?v=13'
+import {Cleanup} from './cleanup.js?v=14'
 import {Bottle,palette,bottleCapacity} from './bottle.js?v=13'
 import {Research} from './research.js?v=13'
 import {Impact} from './impact.js?v=8'
@@ -43,6 +45,19 @@ function supported(id,capacity){
  if(['examm5','examm6','examm7'].includes(id))return supportsSubsteps(device,capacity)
  return true
 }
+function toggleResearch(){
+ const open=$('researchToggle').getAttribute('aria-expanded')!=='true'
+ $('researchToggle').setAttribute('aria-expanded',String(open))
+ $('library').classList.toggle('open',open)
+}
+$('researchToggle').onclick=toggleResearch
+function adapt(){
+ document.body.classList.toggle('compact',compact.matches)
+ if(active){active.cam.refit=true;if(paused)pause(true)}
+}
+compact.addEventListener('change',adapt)
+adapt()
+new ResizeObserver(()=>{if(active)active.cam.refit=true}).observe($('studio'))
 function configure(){
  const pick=$('model'), count=$('grainCount')
  for(const [id,name] of Object.entries(names)){
@@ -67,6 +82,7 @@ function configure(){
  for(const el of document.querySelectorAll('[data-scene]'))el.onclick=()=>play(el.dataset.scene,el.dataset.model||pick.value)
 }
 function menu(){
+ $('options').close()
  epoch++
  const old=active;active=null
  old?.impact?.destroy();old?.game.destroy?.();old?.solver.destroy()
@@ -164,7 +180,7 @@ async function useAlternative(){
  const other=document.createElement('canvas');other.id='glview'
  $('intro').prepend(other)
  try{
-  const {fallback}=await import('./gl-intro.js?v=12')
+  const {fallback}=await import('./gl-intro.js?v=14')
   const scene=await fallback(other)
   if($('intro').hidden){scene.destroy();return}
   alternative=scene;checks.set('Opening renderer','WebGL 2')
@@ -204,35 +220,28 @@ async function boot(){
 function pause(value){
  paused=value;last=0;keys.clear();touches.clear()
  if(value&&active){active.game.squeeze?.(false);active.game.pointer?.('cancel');active.game.mobile?.clear()}
- $('pauseNote').hidden=!value;text('pause',value?'▶':'Ⅱ')
+ const options=$('options')
+ $('pauseNote').hidden=!value||compact.matches
+ text('pause',value?'▶':'Ⅱ')
  $('pause').setAttribute('aria-label',value?'Resume':'Pause')
+ if(value&&compact.matches&&active){
+  const {kind,model,game,solver}=active
+  text('pauseTitle',titles[kind]+' paused')
+  text('pauseModel','AI Model · '+names[model])
+  text('pauseStats',$('stats').textContent||num(solver.count)+' grains')
+  text('help',kind==='cleanup'?'Tap a clump or treasure. Sift to save litter, then tap the bin or dish.':
+   kind==='cat'?'Pull red for a cat or green for a surprise. Drag to orbit.':
+   kind==='bottle'?'Choose a color. Hold the bulb to pour and tap Shake to settle the grains.':
+   (game.mode==='scoop'?'Drag to scoop. ':'Tap to drop a sphere. ')+'Use two fingers to orbit or pinch to zoom.')
+  if(!options.open)options.showModal()
+ }else options.close()
 }
-$('back').onclick=$('cancel').onclick=menu
-$('home').onclick=()=>{if(active)active.cam=camera(active.kind)}
+$('back').onclick=$('cancel').onclick=$('leave').onclick=menu
+$('home').onclick=$('centerView').onclick=()=>{if(active){active.cam=camera(active.kind);if($('options').open)pause(false)}}
 $('pause').onclick=()=>pause(!paused)
-$('reset').onclick=()=>{if(active)play(active.kind,active.model)}
-function camera(kind){
- const portrait=innerWidth/innerHeight<.77
- if(kind==='bottle')return new Camera([0,.199,0],1,.10)
- if(kind==='cleanup')return new Camera([.04,.052,-.006],1,1.05,portrait?-Math.PI/2:0)
- if(kind==='cat')return new Camera([0,.121,0],1,.54,.349)
- return new Camera([0,.049,0],1,.88,portrait?-Math.PI/2:.22)
-}
-function sizeCamera(a,w,h){
- const aspect=w/h,c=a.cam
- if(a.kind==='bottle'){
-  const reserved=h<540?146:aspect<.78?255:190
-  c.dist=Math.max(.88,.39/aspect,.668*h/Math.max(h*.49,h-reserved))
-  c.look[1]=aspect<.78?.191:.202
- }else if(a.kind==='cat')c.dist=1.02*Math.max(1,1.23/aspect)
- else{
-  const clean=a.kind==='cleanup'
-  const wbox=clean?.882:.626,dbox=.462
-  const across=Math.abs(Math.cos(c.az))*wbox+Math.abs(Math.sin(c.az))*dbox
-  c.dist=Math.max(clean?1.04:.906,(across+.126)/(.635*aspect),aspect<.77&&clean?1.76:1)
- }
- c.update(w,h)
-}
+$('resume').onclick=()=>pause(false)
+$('options').oncancel=e=>{e.preventDefault();pause(false)}
+$('reset').onclick=$('startOver').onclick=()=>{if(active)play(active.kind,active.model)}
 async function play(kind,model){
  if(!loaded)return diagnostic()
  if(!device)return
@@ -277,6 +286,7 @@ function hold(el,handler){
 }
 function setup(a){
  const {kind,game:g}=a,bar=$('topBar'),dock=$('dock'),markers=$('markers')
+ $('studio').dataset.scene=kind
  dock.className='panel '+kind
  const hint='<span class="hint" id="hint"></span>'
  function marker(label,css=''){
@@ -288,7 +298,10 @@ function setup(a){
   $('coat').onchange=e=>g.coat=+e.target.value
   dock.innerHTML=hint
  }else if(kind==='cleanup'){
-  bar.innerHTML='<b id="score"></b><span id="rescued"></span><span id="waste"></span>'
+  bar.innerHTML=`<b id="score"></b>
+   <span class="metric"><svg role="img" aria-label="Poops cleaned" viewBox="0 0 24 24"><path fill="#965037" d="M6 21a4 4 0 0 1-2-7.5 3.7 3.7 0 0 1 2.8-6C9 7.4 11 6 10 2c6 1 7.4 3.4 7.1 6a3.7 3.7 0 0 1 2.9 5.6A4 4 0 0 1 18 21Z"/><path d="M7 13h10M10 8h4" stroke="#d49b6e" stroke-width="1.6" stroke-linecap="round"/></svg><span id="cleaned"></span></span>
+   <span class="metric"><svg role="img" aria-label="Treasures saved" viewBox="0 0 24 24"><path fill="#1a9a8a" d="M1 9l5-6h12l5 6-11 13Z"/><path fill="none" stroke="#baf3dd" stroke-width="1.6" d="M2 9h20M12 3 8 9l4 12 4-12-4-6Z"/></svg><span id="rescued"></span></span>
+   <span id="waste" title="Litter lost"></span>`
   dock.innerHTML=hint+'<button id="sift">Sift</button><button class="primary" id="dump">Dump</button>'
   $('sift').onclick=()=>{if(!paused)g.sift()}
   $('dump').onclick=()=>{if(!paused)g.phase==='Won'?play(a.kind,a.model):g.dump()}
@@ -338,11 +351,18 @@ function hud(a){
  const {game:g,cam:c,kind}=a
  if(kind==='cat'){
   if(+$('coat').value!==g.coat)$('coat').value=g.coat
-  text('hint',g.notice||'Pull red for a cat or green for a surprise. Drag to orbit.')
+  text('hint',g.notice||(compact.matches?'Red for cats · Green for surprises':'Pull red for a cat or green for a surprise. Drag to orbit.'))
+  $('dock').classList.toggle('idle',!g.notice)
  }else if(kind==='cleanup'){
   const won=g.phase==='Won',treasure=g.picked?.treasure,can=g.canSend&&!g.sendWhenReady
-  text('score',g.points+' pts');text('rescued',g.cleaned+' / 4 cleaned · '+g.rescued+' / 3 saved');text('waste',g.lostGrams.toFixed(1)+' g lost')
-  text('hint',won?'All clear!':g.notice||(g.phase==='Aim'?'Choose an item to scoop.':g.phase==='Ready'?'Sift to save litter.':g.phase==='Sift'?'Sifting…':g.phase==='Extract'?'Gathering grains…':g.picked?.label||'Returning…'))
+  const mini=compact.matches
+  text('score',g.points+' pts')
+  text('cleaned',g.cleaned+(mini?'/4':' / 4 cleaned'))
+  text('rescued',g.rescued+(mini?'/3':' / 3 saved'))
+  text('waste',g.lostGrams.toFixed(1)+(mini?'g':' g lost'))
+  $('dock').classList.toggle('choosing',g.phase==='Aim'||g.phase==='Return')
+  $('dock').classList.toggle('won',won)
+  text('hint',won?'All clear!':g.notice||(g.phase==='Aim'?(mini?'Tap an item to scoop':'Choose an item to scoop.'):g.phase==='Ready'?'Sift to save litter.':g.phase==='Sift'?'Sifting…':g.phase==='Extract'?'Gathering grains…':g.picked?.label||'Returning…'))
   $('sift').disabled=!can||g.phase==='Sift'||g.sifting
   $('dump').disabled=!can&&!won;text('dump',won?'Again':treasure?'Save':'Dump')
   a.targets.forEach((b,i)=>{
@@ -353,7 +373,7 @@ function hud(a){
   a.goal.hidden=!can||paused
   if(can){
    a.goal.textContent=treasure?'Dish':'Bin'
-   place(a.goal,c,treasure?[.385,.032,-.11]:[.384,.15,.063])
+   place(a.goal,c,treasure?dishTarget:binTarget)
   }
  }else if(kind==='bottle'){
   const pos=[g.offset,.36-.005*g.strength,0],p=c.project(pos),q=c.project([pos[0]+.056,.36,0])
@@ -403,7 +423,7 @@ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
  if(t.action==='tool')active.game.pointer(action)
 }
 window.addEventListener('keydown',e=>{
- if($('diagnostics').open)return
+ if($('diagnostics').open||$('options').open)return
  if(!$('intro').hidden&&e.target!==$('sound')&&['Enter','Space'].includes(e.code)){e.preventDefault();$('start').click();return}
  if(!active)return
  if(e.code==='Escape'){menu();return}

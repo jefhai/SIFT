@@ -139,13 +139,14 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
  let bottleScene=v.settings.x==3.;
  // Aspect-preserving cover fit. The upper room is a distant plate, with
  // a world-space maple floor for the panning camera and contact shadows.
- let desktopH=select(clamp(.41-.19*abs(v.front.y),.18,.395),.385,intro);
- let horizon=select(desktopH,.26,tall);
+ let patrol=v.settings.x==1.;
+ let desktopH=select(select(clamp(.41-.19*abs(v.front.y),.18,.395),.137,patrol),.385,intro);
+ let horizon=select(desktopH,select(.26,.115,patrol),tall);
  let span=min(.93,aspect*.684/(ratio*desktopH));
  let pan=clamp(v.front.x*.105,-.5*(1.-span),.5*(1.-span));
  let uv=vec2f(.5+(screen.x-.5)*span+pan,.695+(screen.y-desktopH)*ratio*span/aspect);
- let scale=.957*min(vec2f(1.),vec2f(aspect/ratio,ratio/aspect));
- let mobileUV=vec2f(.5,.0)+(screen-vec2f(.5,0.))*scale+vec2f(.046*v.front.x,.006);
+ let scale=select(.957,.804,patrol)*min(vec2f(1.),vec2f(aspect/ratio,ratio/aspect));
+ let mobileUV=vec2f(.5,.0)+(screen-vec2f(.5,0.))*scale+vec2f(.046*v.front.x,select(.006,.162,patrol));
  let plate=textureSampleLevel(room,roomSampler,select(uv,mobileUV,tall),0.).rgb;
  let reach=clamp((.55-p.z)*.82,.0,1.);
  let gx=.49+(p.x+.13)*(.33+.40*reach);
@@ -163,8 +164,8 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
    matte*= (1.-.38*exp(-max(0.,paw-.081)*31.))*(1.-.27*exp(-under*under*1450.));
  }else if(bottleScene){
    matte=1.-.36*exp(-max(0.,length(p.xz)-.063)*76.);
- }else if(v.settings.x==1.){
-   matte*=1.-.23*exp(-max(0.,length(p.xz-vec2f(.384,.063))-.073)*85.);
+ }else if(patrol){
+   matte*=1.-.23*exp(-max(0.,length(p.xz-v.settings.yz)-.073)*85.);
  }
  var softShadow=occlusion;
     if(screen.y>horizon-.08){
