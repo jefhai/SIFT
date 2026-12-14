@@ -4,7 +4,7 @@ import {compact,camera,sizeCamera} from './layout.js?v=14'
 import {createRenderer,center,attitude,clamp} from './render.js?v=14'
 import {loadBed,figureCount} from './assets/figures/figures.js?v=13'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=8'
-import {CatDrop,dropSlots} from './cat.js?v=13'
+import {CatDrop,coats,dropSlots} from './cat.js?v=15'
 import {Cleanup} from './cleanup.js?v=14'
 import {Bottle,palette,bottleCapacity} from './bottle.js?v=13'
 import {Research} from './research.js?v=13'
@@ -294,7 +294,8 @@ function setup(a){
   b.className=css;b.setAttribute('aria-label',label);markers.append(b);return b
  }
  if(kind==='cat'){
-  bar.innerHTML='<label>Next cat <select id="coat">'+['Ginger Tabby','Tuxedo','Calico','Siamese','Silver Tabby'].map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></label>'
+  bar.innerHTML='<label class="nextCat"><span>Next cat</span><select id="coat"></select></label>'
+  coats.forEach((name,i)=>$('coat').add(new Option(name,i)))
   $('coat').onchange=e=>g.coat=+e.target.value
   dock.innerHTML=hint
  }else if(kind==='cleanup'){
@@ -426,6 +427,7 @@ window.addEventListener('keydown',e=>{
  if($('diagnostics').open||$('options').open)return
  if(!$('intro').hidden&&e.target!==$('sound')&&['Enter','Space'].includes(e.code)){e.preventDefault();$('start').click();return}
  if(!active)return
+ if(e.target.tagName==='OPTION'||(e.target.tagName==='SELECT'&&CSS.supports('selector(:open)')&&e.target.matches(':open')))return
  if(e.code==='Escape'){menu();return}
  if(e.target.tagName==='SELECT'||e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible')&&['Enter','Space'].includes(e.code))return
  if(e.code==='KeyP'&&!e.repeat){pause(!paused);return}

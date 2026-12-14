@@ -1,7 +1,8 @@
 import {loadFigure,figureCount} from './assets/figures/figures.js?v=13';
 import {add, mul, quat, turn, buf, clamp} from './render.js';
 
-const names = ['Ginger Tabby','Tuxedo','Calico','Siamese','Silver Tabby',
+export const coats = ['Ginger Tabby','Tuxedo','Calico','Siamese','Silver Tabby'];
+const names = [...coats,
   'Christmas tree','Santa','Snowman','Reindeer','Candy cane','Cat poop'];
 const surprise = () => 1 + Math.floor(Math.random()*5);
 export const dropSlots = 6;
@@ -124,7 +125,7 @@ export class CatDrop {
       if (this.greenTurn===6) { this.greenTurn=0; this.surprise=surprise(); }
     } else {
       kind=this.coat;
-      this.coat=(this.coat+1)%5;
+      this.coat=(this.coat+1)%coats.length;
     }
     this.pulls.push(kind);
     this.prepare();
