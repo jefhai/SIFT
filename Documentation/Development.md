@@ -1,6 +1,6 @@
 # Developing Sift
 
-The packaged simulator needs no editor or compiler. Development used Unity 6000.5.6f1, the built-in render pipeline, Mono x64 and LLVM-MinGW clang++ 23 with the MinGW-w64 Windows headers. Unity presents the tray, UI and camera. Each of the fifteen C++ DLLs owns its litter algorithm. The Unity host passes a kinematic pose and a rendering buffer. The grain contacts, integration, boundary constraints and sleep decisions all run in the native solvers.
+The packaged simulator needs no editor or compiler. Development used Unity 6000.5.6f1, the built-in render pipeline, Mono x64 and LLVM-MinGW clang++ 23 with the MinGW-w64 Windows headers. Unity presents the tray, UI and camera. Each of the sixteen C++ DLLs owns its litter algorithm. The Unity host passes a kinematic pose and a rendering buffer. The grain contacts, integration, boundary constraints and sleep decisions all run in the native solvers.
 
 ## Build
 
@@ -20,7 +20,9 @@ Build the thirteenth scene with `./Tools/Build-EXAMM10.ps1 -Compiler clang++.exe
 
 Build EXAMM - 11 with `./Tools/Build-EXAMM11.ps1 -Compiler clang++.exe`. Keep the version 10 source directory in place because the version 11 shader includes its evolved DEM core and observation map. Press F4 in the menu. See the [regression tests](../Approaches/14-EXAMM-11/Air/README.md), [timing procedure](../Approaches/14-EXAMM-11/Bench/README.md) and [independent TRACE replays](../Approaches/14-EXAMM-11/Authors/README.md).
 
-Build EXAMM - 12 with `./Tools/Build-EXAMM12.ps1 -Compiler clang++.exe`. Keep versions 10 and 11 in place for the shared observation map and previously trained layers. Press F5 to open the new scene. The [training guide](../Approaches/15-EXAMM-12/Train/README.md) covers the recurrent fit, contact replay and GPU counters. The [Sand model](../Approaches/15-EXAMM-12/Sand/README.md) has a separate CPU build and evaluation.
+Build EXAMM - 12 with `./Tools/Build-EXAMM12.ps1 -Compiler clang++.exe`. Keep versions 10 and 11 in place for the shared observation map and previously trained layers. Press F5 to open version 12. The [training guide](../Approaches/15-EXAMM-12/Train/README.md) covers the recurrent fit, contact replay and GPU counters. The [Sand model](../Approaches/15-EXAMM-12/Sand/README.md) has a separate CPU build and evaluation.
+
+Build EXAMM - 13 with `./Tools/Build-EXAMM13.ps1 -Compiler clang++.exe`. Keep versions 10 through 12 for shared inference code and the original Grain bed for initialization. Select F6 from the menu. See [training and measurements](../Approaches/16-EXAMM-13/README.md) for the frozen fit, compared checkpoints and limitations.
 
 Build the eleventh scene with `./Tools/Build-EXAMM8.ps1 -Compiler clang++.exe`. Its two GPU kernels run a learned 120 Hz displacement model with no subsequent contact correction. See [training, validation and shader checks](../Approaches/11-EXAMM-8/README.md) and the [ten-solver timing protocol](Media/Solvers/README.md).
 
@@ -50,7 +52,7 @@ To build only the two graph solvers use `./Tools/Build-Graph.ps1 -Compiler clang
 
 To build only EXAMM - 2, use `./Tools/Build-EXAMM2.ps1 -Compiler clang++.exe -Check`. Its tests check the frozen network on D3D11 and run both older EXAMM DLLs in one process. Run `./Approaches/04-EXAMM-2/Smoke.ps1 -Stroke -AlsoLegacy` for the scripted lift and hold. Rebuild SIFT in Unity after changing any DLL or compute shader.
 
-The following mode captures the 3D camera directly, drives the basket, reads back positions and checks the grain mass. It visits all fifteen scenes via the main menu, resets each and reloads the thirteen recurrent scenes. It checks controller activity, substeps or extra passes, retained contacts where available, sample loss and fresh state on reload. It exits automatically after a successful cycle. The on-screen telemetry is separate from these camera captures. The test runs eight nominal 480 Hz ticks per frame. EXAMM - 8 and EXAMM - 9 each consume those ticks in two learned intervals. EXAMM - 10, EXAMM - 11 and EXAMM - 12 carry the fractional interval forward, completing 6, 7 and 7 learned updates every three frames.
+The following mode captures the 3D camera directly, drives the basket, reads back positions and checks the grain mass. It visits all sixteen scenes via the main menu, resets each and reloads the fourteen recurrent scenes. It checks controller activity, substeps or extra passes, retained contacts where available, sample loss and fresh state on reload. It exits automatically after a successful cycle. The on-screen telemetry is separate from these camera captures. The test runs eight nominal 480 Hz ticks per frame. EXAMM - 8 and EXAMM - 9 each consume those ticks in two learned intervals. Versions 10 through 13 carry the fractional interval forward, completing 6, 7 and 7 learned updates every three frames.
 
 ```powershell
 $project = (Get-Location).Path

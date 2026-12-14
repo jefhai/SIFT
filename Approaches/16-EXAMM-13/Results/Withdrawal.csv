@@ -1,0 +1,13 @@
+model,fixture,slats,start,end,seconds,support_samples,motion_samples,frozen_detached,detached_exact,initially_connected,clear1_frozen,clear2_frozen,clear5_frozen,clear5_mass_g,offset_over_1mm,highest_detached_mm,detached_above75,end_detached
+EXAMM12,Withdraw,12,90,99,0.15,4,10,0,0,0,0,0,0,0,0,0,0,8614
+EXAMM12,Withdraw,12,102,123,0.35,5,22,0,0,0,0,0,0,0,0,0,0,3621
+EXAMM12,Withdraw,12,354,474,2,5,121,0,0,0,0,0,0,0,0,0,0,0
+EXAMM13,Withdraw,12,90,99,0.15,4,10,0,0,0,0,0,0,0,0,0,0,12903
+EXAMM13,Withdraw,12,102,123,0.35,5,22,0,0,0,0,0,0,0,0,0,0,8641
+EXAMM13,Withdraw,12,354,474,2,5,121,0,0,0,0,0,0,0,0,0,0,0
+EXAMM12,Shake,21,90,99,0.15,4,10,0,0,0,0,0,0,0,0,0,0,1232
+EXAMM12,Shake,21,102,123,0.35,5,22,0,0,0,0,0,0,0,0,0,0,1
+EXAMM12,Shake,21,354,474,2,5,121,0,0,0,0,0,0,0,0,0,0,0
+EXAMM13,Shake,21,90,99,0.15,4,10,0,0,0,0,0,0,0,0,0,0,8589
+EXAMM13,Shake,21,102,123,0.35,5,22,0,0,0,0,0,0,0,0,0,0,1715
+EXAMM13,Shake,21,354,474,2,5,121,0,0,0,0,0,0,0,0,0,0,0

@@ -1,0 +1,296 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="1250" viewBox="0 0 1520 1250" role="img" aria-labelledby="title desc">
+<title id="title">Equal-load stationary control in SIFT</title>
+<desc id="desc">Each column follows the same 144 original grain IDs. Top charts show the height of their 95th percentile above the deck. Middle charts show mass remaining over the deck. Lower charts show root mean square position error relative to an independently integrated reference.</desc>
+<rect width="1520" height="1250" fill="white"/>
+<g font-family="Segoe UI, Arial, sans-serif" font-variant-numeric="tabular-nums">
+<text x="52.00" y="43.00" font-size="18" font-weight="650" fill="#486071" text-anchor="start">SIFT    /    GRANULAR DYNAMICS      •      CONTROLLED TRANSPORT</text>
+<text x="52.00" y="99.00" font-size="44" font-weight="700" fill="#142c3c" text-anchor="start">Equal-load stationary control</text>
+<text x="52.00" y="140.00" font-size="22" font-weight="400" fill="#486071" text-anchor="start">The deck remains at 100 mm. Zero marks the matched comparison time.</text>
+<text x="1468.00" y="99.00" font-size="24" font-weight="600" fill="#142c3c" text-anchor="end">144 grains   ·   0.6482 g</text>
+<text x="1468.00" y="140.00" font-size="20" font-weight="400" fill="#486071" text-anchor="end">12.5 ms between samples</text>
+<path d="M56.00 189.00 L123.00 189.00" stroke="#142c3c" stroke-width="3.7" fill="none"/>
+<g transform="translate(89.00 189.00)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<text x="137.00" y="196.00" font-size="21" font-weight="650" fill="#142c3c" text-anchor="start">DEM reference</text>
+<path d="M359.00 189.00 L426.00 189.00" stroke="#3764bf" stroke-width="3.7" fill="none" stroke-dasharray="13 7"/>
+<g transform="translate(392.00 189.00)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<text x="440.00" y="196.00" font-size="21" font-weight="650" fill="#3764bf" text-anchor="start">Compact TRACE</text>
+<path d="M693.00 189.00 L760.00 189.00" stroke="#bd4b1c" stroke-width="3.7" fill="none" stroke-dasharray="4 6"/>
+<g transform="translate(726.00 189.00)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<text x="774.00" y="196.00" font-size="21" font-weight="650" fill="#bd4b1c" text-anchor="start">EXAMM-12</text>
+<path d="M974.00 189.00 L1041.00 189.00" stroke="#007762" stroke-width="3.7" fill="none"/>
+<g transform="translate(1007.00 189.00)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<text x="1055.00" y="196.00" font-size="21" font-weight="650" fill="#007762" text-anchor="start">EXAMM-13</text>
+<path d="M52.00 220.00 L1468.00 220.00" stroke="#aec0ca" stroke-width="1.6" fill="none"/>
+<text x="137.00" y="263.00" font-size="26" font-weight="700" fill="#142c3c" text-anchor="start">A    Six-grain stacks</text>
+<text x="727.00" y="263.00" font-size="19" font-weight="500" fill="#486071" text-anchor="end">24 columns</text>
+<text x="871.00" y="263.00" font-size="26" font-weight="700" fill="#142c3c" text-anchor="start">B    Three-grain stacks</text>
+<text x="1461.00" y="263.00" font-size="19" font-weight="500" fill="#486071" text-anchor="end">48 columns</text>
+<path d="M194.10 314.00 L194.10 527.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M270.23 314.00 L270.23 527.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M346.35 314.00 L346.35 527.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M422.48 314.00 L422.48 527.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M498.61 314.00 L498.61 527.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M574.74 314.00 L574.74 527.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M650.87 314.00 L650.87 527.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M727.00 314.00 L727.00 527.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M137.00 524.94 L727.00 524.94" stroke="#b4c6ce" stroke-width="1.4" fill="none"/>
+<text x="124.00" y="530.94" font-size="18" font-weight="400" fill="#486071" text-anchor="end">0</text>
+<path d="M137.00 473.49 L727.00 473.49" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="124.00" y="479.49" font-size="18" font-weight="400" fill="#486071" text-anchor="end">2.5</text>
+<path d="M137.00 422.04 L727.00 422.04" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="124.00" y="428.04" font-size="18" font-weight="400" fill="#486071" text-anchor="end">5</text>
+<path d="M137.00 370.59 L727.00 370.59" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="124.00" y="376.59" font-size="18" font-weight="400" fill="#486071" text-anchor="end">7.5</text>
+<path d="M137.00 319.14 L727.00 319.14" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="124.00" y="325.14" font-size="18" font-weight="400" fill="#486071" text-anchor="end">10</text>
+<g transform="translate(43 420.5) rotate(-90)">
+<text x="0.00" y="0.00" font-size="19" font-weight="600" fill="#142c3c" text-anchor="middle">P95 height (mm)</text>
+</g>
+<polyline points="137.00,334.42 156.03,334.42 175.06,334.42 194.10,334.42 213.13,334.42 232.16,334.42 251.19,334.42 270.23,334.42 289.26,334.42 308.29,334.42 327.32,334.42 346.35,334.42 365.39,334.42 384.42,334.42 403.45,334.42 422.48,334.42 441.52,334.42 460.55,334.42 479.58,334.42 498.61,334.42 517.65,334.42 536.68,334.42 555.71,334.42 574.74,334.42 593.77,334.42 612.81,334.42 631.84,334.42 650.87,334.42 669.90,334.42 688.94,334.42 707.97,334.42 727.00,334.42" fill="none" stroke="#142c3c" stroke-width="3.4" stroke-linejoin="round"><title>DEM reference · P95 height (mm)</title></polyline>
+<polyline points="137.00,334.42 156.03,334.42 175.06,334.42 194.10,334.42 213.13,334.42 232.16,334.42 251.19,334.42 270.23,334.42 289.26,334.42 308.29,334.42 327.32,334.42 346.35,334.42 365.39,334.42 384.42,334.42 403.45,334.42 422.48,334.42 441.52,334.42 460.55,334.42 479.58,334.42 498.61,334.42 517.65,334.42 536.68,334.42 555.71,334.42 574.74,334.42 593.77,334.42 612.81,334.42 631.84,334.42 650.87,334.42 669.90,334.42 688.94,334.42 707.97,334.42 727.00,334.42" fill="none" stroke="#3764bf" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="13 7"><title>Compact TRACE · P95 height (mm)</title></polyline>
+<polyline points="137.00,334.42 156.03,334.42 175.06,334.42 194.10,334.42 213.13,334.42 232.16,334.42 251.19,334.42 270.23,334.42 289.26,334.42 308.29,334.42 327.32,334.42 346.35,334.42 365.39,334.42 384.42,334.42 403.45,334.42 422.48,334.42 441.52,334.42 460.55,334.42 479.58,334.42 498.61,334.42 517.65,334.42 536.68,334.42 555.71,334.42 574.74,334.42 593.77,334.42 612.81,334.42 631.84,334.42 650.87,334.42 669.90,334.42 688.94,334.42 707.97,334.42 727.00,334.42" fill="none" stroke="#bd4b1c" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="4 6"><title>EXAMM-12 · P95 height (mm)</title></polyline>
+<polyline points="137.00,334.42 156.03,334.42 175.06,334.42 194.10,334.42 213.13,334.42 232.16,334.42 251.19,334.42 270.23,334.42 289.26,334.42 308.29,334.42 327.32,334.42 346.35,334.42 365.39,334.42 384.42,334.42 403.45,334.42 422.48,334.42 441.52,334.42 460.55,334.42 479.58,334.42 498.61,334.42 517.65,334.42 536.68,334.42 555.71,334.42 574.74,334.42 593.77,334.42 612.81,334.42 631.84,334.42 650.87,334.42 669.90,334.42 688.94,334.42 707.97,334.42 727.00,334.42" fill="none" stroke="#007762" stroke-width="3.4" stroke-linejoin="round"><title>EXAMM-13 · P95 height (mm)</title></polyline>
+<g transform="translate(156.03 334.42)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(308.29 334.42)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(460.55 334.42)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(612.81 334.42)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(194.10 334.42)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(346.35 334.42)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(498.61 334.42)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(650.87 334.42)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(232.16 334.42)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(384.42 334.42)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(536.68 334.42)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(688.94 334.42)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(270.23 334.42)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(422.48 334.42)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(574.74 334.42)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(727.00 334.42)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<path d="M928.10 314.00 L928.10 527.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M1004.23 314.00 L1004.23 527.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M1080.35 314.00 L1080.35 527.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M1156.48 314.00 L1156.48 527.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M1232.61 314.00 L1232.61 527.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M1308.74 314.00 L1308.74 527.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M1384.87 314.00 L1384.87 527.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M1461.00 314.00 L1461.00 527.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M871.00 524.94 L1461.00 524.94" stroke="#b4c6ce" stroke-width="1.4" fill="none"/>
+<text x="858.00" y="530.94" font-size="18" font-weight="400" fill="#486071" text-anchor="end">0</text>
+<path d="M871.00 473.49 L1461.00 473.49" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="858.00" y="479.49" font-size="18" font-weight="400" fill="#486071" text-anchor="end">2.5</text>
+<path d="M871.00 422.04 L1461.00 422.04" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="858.00" y="428.04" font-size="18" font-weight="400" fill="#486071" text-anchor="end">5</text>
+<path d="M871.00 370.59 L1461.00 370.59" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="858.00" y="376.59" font-size="18" font-weight="400" fill="#486071" text-anchor="end">7.5</text>
+<path d="M871.00 319.14 L1461.00 319.14" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="858.00" y="325.14" font-size="18" font-weight="400" fill="#486071" text-anchor="end">10</text>
+<g transform="translate(777 420.5) rotate(-90)">
+<text x="0.00" y="0.00" font-size="19" font-weight="600" fill="#142c3c" text-anchor="middle">P95 height (mm)</text>
+</g>
+<polyline points="871.00,423.95 890.03,423.95 909.06,423.95 928.10,423.95 947.13,423.95 966.16,423.95 985.19,423.95 1004.23,423.95 1023.26,423.95 1042.29,423.95 1061.32,423.95 1080.35,423.95 1099.39,423.95 1118.42,423.95 1137.45,423.95 1156.48,423.95 1175.52,423.95 1194.55,423.95 1213.58,423.95 1232.61,423.95 1251.65,423.95 1270.68,423.95 1289.71,423.95 1308.74,423.95 1327.77,423.95 1346.81,423.95 1365.84,423.95 1384.87,423.95 1403.90,423.95 1422.94,423.95 1441.97,423.95 1461.00,423.95" fill="none" stroke="#142c3c" stroke-width="3.4" stroke-linejoin="round"><title>DEM reference · P95 height (mm)</title></polyline>
+<polyline points="871.00,423.95 890.03,423.95 909.06,423.95 928.10,423.95 947.13,423.95 966.16,423.95 985.19,423.95 1004.23,423.95 1023.26,423.95 1042.29,423.95 1061.32,423.95 1080.35,423.95 1099.39,423.95 1118.42,423.95 1137.45,423.95 1156.48,423.95 1175.52,423.95 1194.55,423.95 1213.58,423.95 1232.61,423.95 1251.65,423.95 1270.68,423.95 1289.71,423.95 1308.74,423.95 1327.77,423.95 1346.81,423.95 1365.84,423.95 1384.87,423.95 1403.90,423.95 1422.94,423.95 1441.97,423.95 1461.00,423.95" fill="none" stroke="#3764bf" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="13 7"><title>Compact TRACE · P95 height (mm)</title></polyline>
+<polyline points="871.00,423.95 890.03,423.95 909.06,423.95 928.10,423.95 947.13,423.95 966.16,423.95 985.19,423.95 1004.23,423.95 1023.26,423.95 1042.29,423.95 1061.32,423.95 1080.35,423.95 1099.39,423.95 1118.42,423.95 1137.45,423.95 1156.48,423.95 1175.52,423.95 1194.55,423.95 1213.58,423.95 1232.61,423.95 1251.65,423.95 1270.68,423.95 1289.71,423.95 1308.74,423.95 1327.77,423.95 1346.81,423.95 1365.84,423.95 1384.87,423.95 1403.90,423.95 1422.94,423.95 1441.97,423.95 1461.00,423.95" fill="none" stroke="#bd4b1c" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="4 6"><title>EXAMM-12 · P95 height (mm)</title></polyline>
+<polyline points="871.00,423.95 890.03,423.95 909.06,423.95 928.10,423.95 947.13,423.95 966.16,423.95 985.19,423.95 1004.23,423.95 1023.26,423.95 1042.29,423.95 1061.32,423.95 1080.35,423.95 1099.39,423.95 1118.42,423.95 1137.45,423.95 1156.48,423.95 1175.52,423.95 1194.55,423.95 1213.58,423.95 1232.61,423.95 1251.65,423.95 1270.68,423.95 1289.71,423.95 1308.74,423.95 1327.77,423.95 1346.81,423.95 1365.84,423.95 1384.87,423.95 1403.90,423.95 1422.94,423.95 1441.97,423.95 1461.00,423.95" fill="none" stroke="#007762" stroke-width="3.4" stroke-linejoin="round"><title>EXAMM-13 · P95 height (mm)</title></polyline>
+<g transform="translate(890.03 423.95)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(1042.29 423.95)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(1194.55 423.95)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(1346.81 423.95)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(928.10 423.95)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(1080.35 423.95)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(1232.61 423.95)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(1384.87 423.95)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(966.16 423.95)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(1118.42 423.95)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(1270.68 423.95)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(1422.94 423.95)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(1004.23 423.95)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(1156.48 423.95)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(1308.74 423.95)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(1461.00 423.95)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<path d="M194.10 572.00 L194.10 743.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M270.23 572.00 L270.23 743.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M346.35 572.00 L346.35 743.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M422.48 572.00 L422.48 743.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M498.61 572.00 L498.61 743.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M574.74 572.00 L574.74 743.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M650.87 572.00 L650.87 743.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M727.00 572.00 L727.00 743.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M137.00 736.67 L727.00 736.67" stroke="#b4c6ce" stroke-width="1.4" fill="none"/>
+<text x="124.00" y="742.67" font-size="18" font-weight="400" fill="#486071" text-anchor="end">0</text>
+<path d="M137.00 697.08 L727.00 697.08" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="124.00" y="703.08" font-size="18" font-weight="400" fill="#486071" text-anchor="end">25</text>
+<path d="M137.00 657.50 L727.00 657.50" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="124.00" y="663.50" font-size="18" font-weight="400" fill="#486071" text-anchor="end">50</text>
+<path d="M137.00 617.92 L727.00 617.92" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="124.00" y="623.92" font-size="18" font-weight="400" fill="#486071" text-anchor="end">75</text>
+<path d="M137.00 578.33 L727.00 578.33" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="124.00" y="584.33" font-size="18" font-weight="400" fill="#486071" text-anchor="end">100</text>
+<g transform="translate(43 657.5) rotate(-90)">
+<text x="0.00" y="0.00" font-size="19" font-weight="600" fill="#142c3c" text-anchor="middle">Mass over deck (%)</text>
+</g>
+<polyline points="137.00,578.33 156.03,578.33 175.06,578.33 194.10,578.33 213.13,578.33 232.16,578.33 251.19,578.33 270.23,578.33 289.26,578.33 308.29,578.33 327.32,578.33 346.35,578.33 365.39,578.33 384.42,578.33 403.45,578.33 422.48,578.33 441.52,578.33 460.55,578.33 479.58,578.33 498.61,578.33 517.65,578.33 536.68,578.33 555.71,578.33 574.74,578.33 593.77,578.33 612.81,578.33 631.84,578.33 650.87,578.33 669.90,578.33 688.94,578.33 707.97,578.33 727.00,578.33" fill="none" stroke="#142c3c" stroke-width="3.4" stroke-linejoin="round"><title>DEM reference · Mass over deck (%)</title></polyline>
+<polyline points="137.00,578.33 156.03,578.33 175.06,578.33 194.10,578.33 213.13,578.33 232.16,578.33 251.19,578.33 270.23,578.33 289.26,578.33 308.29,578.33 327.32,578.33 346.35,578.33 365.39,578.33 384.42,578.33 403.45,578.33 422.48,578.33 441.52,578.33 460.55,578.33 479.58,578.33 498.61,578.33 517.65,578.33 536.68,578.33 555.71,578.33 574.74,578.33 593.77,578.33 612.81,578.33 631.84,578.33 650.87,578.33 669.90,578.33 688.94,578.33 707.97,578.33 727.00,578.33" fill="none" stroke="#3764bf" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="13 7"><title>Compact TRACE · Mass over deck (%)</title></polyline>
+<polyline points="137.00,578.33 156.03,578.33 175.06,578.33 194.10,578.33 213.13,578.33 232.16,578.33 251.19,578.33 270.23,578.33 289.26,578.33 308.29,578.33 327.32,578.33 346.35,578.33 365.39,578.33 384.42,578.33 403.45,578.33 422.48,578.33 441.52,578.33 460.55,578.33 479.58,578.33 498.61,578.33 517.65,578.33 536.68,578.33 555.71,578.33 574.74,578.33 593.77,578.33 612.81,578.33 631.84,578.33 650.87,578.33 669.90,578.33 688.94,578.33 707.97,578.33 727.00,578.33" fill="none" stroke="#bd4b1c" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="4 6"><title>EXAMM-12 · Mass over deck (%)</title></polyline>
+<polyline points="137.00,578.33 156.03,578.33 175.06,578.33 194.10,578.33 213.13,578.33 232.16,578.33 251.19,578.33 270.23,578.33 289.26,578.33 308.29,578.33 327.32,578.33 346.35,578.33 365.39,578.33 384.42,578.33 403.45,578.33 422.48,578.33 441.52,578.33 460.55,578.33 479.58,578.33 498.61,578.33 517.65,578.33 536.68,578.33 555.71,578.33 574.74,578.33 593.77,578.33 612.81,578.33 631.84,578.33 650.87,578.33 669.90,578.33 688.94,578.33 707.97,578.33 727.00,578.33" fill="none" stroke="#007762" stroke-width="3.4" stroke-linejoin="round"><title>EXAMM-13 · Mass over deck (%)</title></polyline>
+<g transform="translate(156.03 578.33)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(308.29 578.33)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(460.55 578.33)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(612.81 578.33)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(194.10 578.33)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(346.35 578.33)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(498.61 578.33)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(650.87 578.33)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(232.16 578.33)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(384.42 578.33)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(536.68 578.33)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(688.94 578.33)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(270.23 578.33)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(422.48 578.33)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(574.74 578.33)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(727.00 578.33)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<path d="M928.10 572.00 L928.10 743.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M1004.23 572.00 L1004.23 743.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M1080.35 572.00 L1080.35 743.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M1156.48 572.00 L1156.48 743.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M1232.61 572.00 L1232.61 743.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M1308.74 572.00 L1308.74 743.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M1384.87 572.00 L1384.87 743.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M1461.00 572.00 L1461.00 743.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<path d="M871.00 736.67 L1461.00 736.67" stroke="#b4c6ce" stroke-width="1.4" fill="none"/>
+<text x="858.00" y="742.67" font-size="18" font-weight="400" fill="#486071" text-anchor="end">0</text>
+<path d="M871.00 697.08 L1461.00 697.08" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="858.00" y="703.08" font-size="18" font-weight="400" fill="#486071" text-anchor="end">25</text>
+<path d="M871.00 657.50 L1461.00 657.50" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="858.00" y="663.50" font-size="18" font-weight="400" fill="#486071" text-anchor="end">50</text>
+<path d="M871.00 617.92 L1461.00 617.92" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="858.00" y="623.92" font-size="18" font-weight="400" fill="#486071" text-anchor="end">75</text>
+<path d="M871.00 578.33 L1461.00 578.33" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="858.00" y="584.33" font-size="18" font-weight="400" fill="#486071" text-anchor="end">100</text>
+<g transform="translate(777 657.5) rotate(-90)">
+<text x="0.00" y="0.00" font-size="19" font-weight="600" fill="#142c3c" text-anchor="middle">Mass over deck (%)</text>
+</g>
+<polyline points="871.00,578.33 890.03,578.33 909.06,578.33 928.10,578.33 947.13,578.33 966.16,578.33 985.19,578.33 1004.23,578.33 1023.26,578.33 1042.29,578.33 1061.32,578.33 1080.35,578.33 1099.39,578.33 1118.42,578.33 1137.45,578.33 1156.48,578.33 1175.52,578.33 1194.55,578.33 1213.58,578.33 1232.61,578.33 1251.65,578.33 1270.68,578.33 1289.71,578.33 1308.74,578.33 1327.77,578.33 1346.81,578.33 1365.84,578.33 1384.87,578.33 1403.90,578.33 1422.94,578.33 1441.97,578.33 1461.00,578.33" fill="none" stroke="#142c3c" stroke-width="3.4" stroke-linejoin="round"><title>DEM reference · Mass over deck (%)</title></polyline>
+<polyline points="871.00,578.33 890.03,578.33 909.06,578.33 928.10,578.33 947.13,578.33 966.16,578.33 985.19,578.33 1004.23,578.33 1023.26,578.33 1042.29,578.33 1061.32,578.33 1080.35,578.33 1099.39,578.33 1118.42,578.33 1137.45,578.33 1156.48,578.33 1175.52,578.33 1194.55,578.33 1213.58,578.33 1232.61,578.33 1251.65,578.33 1270.68,578.33 1289.71,578.33 1308.74,578.33 1327.77,578.33 1346.81,578.33 1365.84,578.33 1384.87,578.33 1403.90,578.33 1422.94,578.33 1441.97,578.33 1461.00,578.33" fill="none" stroke="#3764bf" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="13 7"><title>Compact TRACE · Mass over deck (%)</title></polyline>
+<polyline points="871.00,578.33 890.03,578.33 909.06,578.33 928.10,578.33 947.13,578.33 966.16,578.33 985.19,578.33 1004.23,578.33 1023.26,578.33 1042.29,578.33 1061.32,578.33 1080.35,578.33 1099.39,578.33 1118.42,578.33 1137.45,578.33 1156.48,578.33 1175.52,578.33 1194.55,578.33 1213.58,578.33 1232.61,578.33 1251.65,578.33 1270.68,578.33 1289.71,578.33 1308.74,578.33 1327.77,578.33 1346.81,578.33 1365.84,578.33 1384.87,578.33 1403.90,578.33 1422.94,578.33 1441.97,578.33 1461.00,578.33" fill="none" stroke="#bd4b1c" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="4 6"><title>EXAMM-12 · Mass over deck (%)</title></polyline>
+<polyline points="871.00,578.33 890.03,578.33 909.06,578.33 928.10,578.33 947.13,578.33 966.16,578.33 985.19,578.33 1004.23,578.33 1023.26,578.33 1042.29,578.33 1061.32,578.33 1080.35,578.33 1099.39,578.33 1118.42,578.33 1137.45,578.33 1156.48,578.33 1175.52,578.33 1194.55,578.33 1213.58,578.33 1232.61,578.33 1251.65,578.33 1270.68,578.33 1289.71,578.33 1308.74,578.33 1327.77,578.33 1346.81,578.33 1365.84,578.33 1384.87,578.33 1403.90,578.33 1422.94,578.33 1441.97,578.33 1461.00,578.33" fill="none" stroke="#007762" stroke-width="3.4" stroke-linejoin="round"><title>EXAMM-13 · Mass over deck (%)</title></polyline>
+<g transform="translate(890.03 578.33)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(1042.29 578.33)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(1194.55 578.33)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(1346.81 578.33)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(928.10 578.33)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(1080.35 578.33)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(1232.61 578.33)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(1384.87 578.33)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(966.16 578.33)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(1118.42 578.33)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(1270.68 578.33)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(1422.94 578.33)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(1004.23 578.33)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(1156.48 578.33)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(1308.74 578.33)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(1461.00 578.33)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<path d="M194.10 786.00 L194.10 991.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<text x="194.10" y="1023.00" font-size="18" font-weight="400" fill="#486071" text-anchor="middle">−250</text>
+<path d="M270.23 786.00 L270.23 991.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<text x="270.23" y="1023.00" font-size="18" font-weight="400" fill="#486071" text-anchor="middle">−200</text>
+<path d="M346.35 786.00 L346.35 991.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<text x="346.35" y="1023.00" font-size="18" font-weight="400" fill="#486071" text-anchor="middle">−150</text>
+<path d="M422.48 786.00 L422.48 991.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<text x="422.48" y="1023.00" font-size="18" font-weight="400" fill="#486071" text-anchor="middle">−100</text>
+<path d="M498.61 786.00 L498.61 991.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<text x="498.61" y="1023.00" font-size="18" font-weight="400" fill="#486071" text-anchor="middle">−50</text>
+<path d="M574.74 786.00 L574.74 991.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<text x="574.74" y="1023.00" font-size="18" font-weight="400" fill="#486071" text-anchor="middle">0</text>
+<path d="M650.87 786.00 L650.87 991.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<text x="650.87" y="1023.00" font-size="18" font-weight="400" fill="#486071" text-anchor="middle">50</text>
+<path d="M727.00 786.00 L727.00 991.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<text x="727.00" y="1023.00" font-size="18" font-weight="400" fill="#486071" text-anchor="middle">100</text>
+<path d="M137.00 989.02 L727.00 989.02" stroke="#b4c6ce" stroke-width="1.4" fill="none"/>
+<text x="124.00" y="995.02" font-size="18" font-weight="400" fill="#486071" text-anchor="end">0</text>
+<path d="M137.00 939.50 L727.00 939.50" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="124.00" y="945.50" font-size="18" font-weight="400" fill="#486071" text-anchor="end">0.00025</text>
+<path d="M137.00 889.99 L727.00 889.99" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="124.00" y="895.99" font-size="18" font-weight="400" fill="#486071" text-anchor="end">0.0005</text>
+<path d="M137.00 840.47 L727.00 840.47" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="124.00" y="846.47" font-size="18" font-weight="400" fill="#486071" text-anchor="end">0.00075</text>
+<path d="M137.00 790.95 L727.00 790.95" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="124.00" y="796.95" font-size="18" font-weight="400" fill="#486071" text-anchor="end">0.001</text>
+<g transform="translate(43 888.5) rotate(-90)">
+<text x="0.00" y="0.00" font-size="19" font-weight="600" fill="#142c3c" text-anchor="middle">Position RMSE (mm)</text>
+</g>
+<polyline points="137.00,989.02 156.03,989.02 175.06,989.02 194.10,989.02 213.13,989.02 232.16,989.02 251.19,989.02 270.23,989.02 289.26,989.02 308.29,989.02 327.32,989.02 346.35,989.02 365.39,989.02 384.42,989.02 403.45,989.02 422.48,989.02 441.52,989.02 460.55,989.02 479.58,989.02 498.61,989.02 517.65,989.02 536.68,989.02 555.71,989.02 574.74,989.02 593.77,989.02 612.81,989.02 631.84,989.02 650.87,989.02 669.90,989.02 688.94,989.02 707.97,989.02 727.00,989.02" fill="none" stroke="#142c3c" stroke-width="3.4" stroke-linejoin="round"><title>DEM reference · Position RMSE (mm)</title></polyline>
+<polyline points="137.00,989.02 156.03,972.91 175.06,961.38 194.10,957.06 213.13,960.04 232.16,969.36 251.19,977.11 270.23,973.30 289.26,967.44 308.29,963.19 327.32,962.68 346.35,967.19 365.39,972.03 384.42,972.17 403.45,969.54 422.48,966.36 441.52,964.79 460.55,966.54 479.58,969.46 498.61,970.62 517.65,969.82 536.68,967.98 555.71,966.44 574.74,966.74 593.77,968.25 612.81,969.50 631.84,969.50 650.87,968.58 669.90,967.51 688.94,967.25 707.97,967.95 727.00,968.78" fill="none" stroke="#3764bf" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="13 7"><title>Compact TRACE · Position RMSE (mm)</title></polyline>
+<polyline points="137.00,989.02 156.03,972.91 175.06,961.38 194.10,957.06 213.13,960.04 232.16,969.36 251.19,977.11 270.23,973.30 289.26,967.44 308.29,963.19 327.32,962.68 346.35,967.19 365.39,972.03 384.42,972.17 403.45,969.54 422.48,966.36 441.52,964.79 460.55,966.54 479.58,969.46 498.61,970.62 517.65,969.82 536.68,967.98 555.71,966.44 574.74,966.74 593.77,968.25 612.81,969.50 631.84,969.50 650.87,968.58 669.90,967.51 688.94,967.25 707.97,967.95 727.00,968.78" fill="none" stroke="#bd4b1c" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="4 6"><title>EXAMM-12 · Position RMSE (mm)</title></polyline>
+<polyline points="137.00,989.02 156.03,972.91 175.06,961.38 194.10,957.06 213.13,960.04 232.16,969.36 251.19,977.11 270.23,973.30 289.26,967.44 308.29,963.19 327.32,962.68 346.35,967.19 365.39,972.03 384.42,972.17 403.45,969.54 422.48,966.36 441.52,964.79 460.55,966.54 479.58,969.46 498.61,970.62 517.65,969.82 536.68,967.98 555.71,966.44 574.74,966.74 593.77,968.25 612.81,969.50 631.84,969.50 650.87,968.58 669.90,967.51 688.94,967.25 707.97,967.95 727.00,968.78" fill="none" stroke="#007762" stroke-width="3.4" stroke-linejoin="round"><title>EXAMM-13 · Position RMSE (mm)</title></polyline>
+<g transform="translate(156.03 989.02)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(308.29 989.02)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(460.55 989.02)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(612.81 989.02)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(194.10 957.06)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(346.35 967.19)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(498.61 970.62)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(650.87 968.58)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(232.16 969.36)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(384.42 972.17)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(536.68 967.98)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(688.94 967.25)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(270.23 973.30)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(422.48 966.36)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(574.74 966.74)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(727.00 968.78)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<text x="432.00" y="1060.00" font-size="21" font-weight="600" fill="#142c3c" text-anchor="middle">Matched time (ms)</text>
+<path d="M928.10 786.00 L928.10 991.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<text x="928.10" y="1023.00" font-size="18" font-weight="400" fill="#486071" text-anchor="middle">−250</text>
+<path d="M1004.23 786.00 L1004.23 991.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<text x="1004.23" y="1023.00" font-size="18" font-weight="400" fill="#486071" text-anchor="middle">−200</text>
+<path d="M1080.35 786.00 L1080.35 991.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<text x="1080.35" y="1023.00" font-size="18" font-weight="400" fill="#486071" text-anchor="middle">−150</text>
+<path d="M1156.48 786.00 L1156.48 991.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<text x="1156.48" y="1023.00" font-size="18" font-weight="400" fill="#486071" text-anchor="middle">−100</text>
+<path d="M1232.61 786.00 L1232.61 991.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<text x="1232.61" y="1023.00" font-size="18" font-weight="400" fill="#486071" text-anchor="middle">−50</text>
+<path d="M1308.74 786.00 L1308.74 991.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<text x="1308.74" y="1023.00" font-size="18" font-weight="400" fill="#486071" text-anchor="middle">0</text>
+<path d="M1384.87 786.00 L1384.87 991.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<text x="1384.87" y="1023.00" font-size="18" font-weight="400" fill="#486071" text-anchor="middle">50</text>
+<path d="M1461.00 786.00 L1461.00 991.00" stroke="#e3e9eb" stroke-width="1.15" fill="none"/>
+<text x="1461.00" y="1023.00" font-size="18" font-weight="400" fill="#486071" text-anchor="middle">100</text>
+<path d="M871.00 989.02 L1461.00 989.02" stroke="#b4c6ce" stroke-width="1.4" fill="none"/>
+<text x="858.00" y="995.02" font-size="18" font-weight="400" fill="#486071" text-anchor="end">0</text>
+<path d="M871.00 939.50 L1461.00 939.50" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="858.00" y="945.50" font-size="18" font-weight="400" fill="#486071" text-anchor="end">0.00025</text>
+<path d="M871.00 889.99 L1461.00 889.99" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="858.00" y="895.99" font-size="18" font-weight="400" fill="#486071" text-anchor="end">0.0005</text>
+<path d="M871.00 840.47 L1461.00 840.47" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="858.00" y="846.47" font-size="18" font-weight="400" fill="#486071" text-anchor="end">0.00075</text>
+<path d="M871.00 790.95 L1461.00 790.95" stroke="#dae3e7" stroke-width="1.4" fill="none"/>
+<text x="858.00" y="796.95" font-size="18" font-weight="400" fill="#486071" text-anchor="end">0.001</text>
+<g transform="translate(777 888.5) rotate(-90)">
+<text x="0.00" y="0.00" font-size="19" font-weight="600" fill="#142c3c" text-anchor="middle">Position RMSE (mm)</text>
+</g>
+<polyline points="871.00,989.02 890.03,989.02 909.06,989.02 928.10,989.02 947.13,989.02 966.16,989.02 985.19,989.02 1004.23,989.02 1023.26,989.02 1042.29,989.02 1061.32,989.02 1080.35,989.02 1099.39,989.02 1118.42,989.02 1137.45,989.02 1156.48,989.02 1175.52,989.02 1194.55,989.02 1213.58,989.02 1232.61,989.02 1251.65,989.02 1270.68,989.02 1289.71,989.02 1308.74,989.02 1327.77,989.02 1346.81,989.02 1365.84,989.02 1384.87,989.02 1403.90,989.02 1422.94,989.02 1441.97,989.02 1461.00,989.02" fill="none" stroke="#142c3c" stroke-width="3.4" stroke-linejoin="round"><title>DEM reference · Position RMSE (mm)</title></polyline>
+<polyline points="871.00,989.02 890.03,988.53 909.06,988.69 928.10,988.77 947.13,988.81 966.16,988.77 985.19,988.77 1004.23,988.77 1023.26,988.77 1042.29,988.77 1061.32,988.77 1080.35,988.77 1099.39,988.77 1118.42,988.77 1137.45,988.77 1156.48,988.77 1175.52,988.77 1194.55,988.77 1213.58,988.77 1232.61,988.77 1251.65,988.77 1270.68,988.77 1289.71,988.77 1308.74,988.77 1327.77,988.77 1346.81,988.77 1365.84,988.77 1384.87,988.77 1403.90,988.77 1422.94,988.77 1441.97,988.77 1461.00,988.77" fill="none" stroke="#3764bf" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="13 7"><title>Compact TRACE · Position RMSE (mm)</title></polyline>
+<polyline points="871.00,989.02 890.03,988.53 909.06,988.69 928.10,988.77 947.13,988.81 966.16,988.77 985.19,988.77 1004.23,988.77 1023.26,988.77 1042.29,988.77 1061.32,988.77 1080.35,988.77 1099.39,988.77 1118.42,988.77 1137.45,988.77 1156.48,988.77 1175.52,988.77 1194.55,988.77 1213.58,988.77 1232.61,988.77 1251.65,988.77 1270.68,988.77 1289.71,988.77 1308.74,988.77 1327.77,988.77 1346.81,988.77 1365.84,988.77 1384.87,988.77 1403.90,988.77 1422.94,988.77 1441.97,988.77 1461.00,988.77" fill="none" stroke="#bd4b1c" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="4 6"><title>EXAMM-12 · Position RMSE (mm)</title></polyline>
+<polyline points="871.00,989.02 890.03,988.53 909.06,988.69 928.10,988.77 947.13,988.81 966.16,988.77 985.19,988.77 1004.23,988.77 1023.26,988.77 1042.29,988.77 1061.32,988.77 1080.35,988.77 1099.39,988.77 1118.42,988.77 1137.45,988.77 1156.48,988.77 1175.52,988.77 1194.55,988.77 1213.58,988.77 1232.61,988.77 1251.65,988.77 1270.68,988.77 1289.71,988.77 1308.74,988.77 1327.77,988.77 1346.81,988.77 1365.84,988.77 1384.87,988.77 1403.90,988.77 1422.94,988.77 1441.97,988.77 1461.00,988.77" fill="none" stroke="#007762" stroke-width="3.4" stroke-linejoin="round"><title>EXAMM-13 · Position RMSE (mm)</title></polyline>
+<g transform="translate(890.03 989.02)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(1042.29 989.02)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(1194.55 989.02)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(1346.81 989.02)" fill="#142c3c" stroke="white" stroke-width="1.7"><circle r="5.3"/></g>
+<g transform="translate(928.10 988.77)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(1080.35 988.77)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(1232.61 988.77)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(1384.87 988.77)" fill="#3764bf" stroke="white" stroke-width="1.7"><path d="M0 -7L7 0L0 7L-7 0Z"/></g>
+<g transform="translate(966.16 988.77)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(1118.42 988.77)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(1270.68 988.77)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(1422.94 988.77)" fill="#bd4b1c" stroke="white" stroke-width="1.7"><rect x="-5.3" y="-5.3" width="10.6" height="10.6"/></g>
+<g transform="translate(1004.23 988.77)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(1156.48 988.77)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(1308.74 988.77)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<g transform="translate(1461.00 988.77)" fill="#007762" stroke="white" stroke-width="1.7"><path d="M0 -7.5L7 5.4L-7 5.4Z"/></g>
+<text x="1166.00" y="1060.00" font-size="21" font-weight="600" fill="#142c3c" text-anchor="middle">Matched time (ms)</text>
+<path d="M52.00 1094.00 L1468.00 1094.00" stroke="#aec0ca" stroke-width="1.6" fill="none"/>
+<text x="52.00" y="1133.00" font-size="19" font-weight="400" fill="#486071" text-anchor="start">P95 follows the original grain centres relative to the moving deck. Mass includes centres over the floor, even in flight.</text>
+<text x="52.00" y="1168.00" font-size="19" font-weight="400" fill="#486071" text-anchor="start">Position RMSE uses all 144 IDs in three dimensions against the DEM reference. Each curve connects 32 measured samples.</text>
+<text x="52.00" y="1203.00" font-size="19" font-weight="400" fill="#486071" text-anchor="start">Markers are staggered so that coincident curves remain visible. The columns are separate and the deck is solid beneath them.</text>
+</g></svg>

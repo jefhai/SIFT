@@ -41,3 +41,4 @@ try {
 & "$PSScriptRoot/Build-EXAMM10.ps1" -Compiler $Compiler
 & "$PSScriptRoot/Build-EXAMM11.ps1" -Compiler $Compiler
 & "$PSScriptRoot/Build-EXAMM12.ps1" -Compiler $Compiler
+& "$PSScriptRoot/Build-EXAMM13.ps1" -Compiler $Compiler

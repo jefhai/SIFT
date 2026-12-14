@@ -53,4 +53,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/EXAMM12.unity
     guid: 51a2206872353224eb9bebd7ec216fa0
+  - enabled: 1
+    path: Assets/Scenes/EXAMM13.unity
+    guid: 6f57b09f43c16d64caf50074d1c71f32
   m_configObjects: {}

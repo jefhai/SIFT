@@ -1,0 +1,12 @@
+width_mm 0.4666268229
+0.13 m/s  desired 0.325000  after bedHead 0.308275  difference 0.016725 mm/tick
+0.18 m/s  desired 0.450000  after bedHead 0.385077  difference 0.064923 mm/tick
+0.20 m/s  desired 0.500000  after bedHead 0.405209  difference 0.094791 mm/tick
+0.26 m/s  desired 0.650000  after bedHead 0.439942  difference 0.210058 mm/tick
+bed_radii_mm [0.545436 0.647669 0.769545 0.916515 1.086278 1.285302 1.531339]
+outside nominal training radius interval, count and mass percent 51.29355954772973 44.600069249184216
+contributing flat lift scenes 80
+unique near-face rising examples 27174
+mean old depth, single-count depth, measured depth, wall travel (mm) [0.52708945 0.00911247 0.00911248 0.5496461 ]
+excess penalty depth over 0.1 mm 25118
+max absolute single-count depth error (mm) 1.2498348955780614e-07
