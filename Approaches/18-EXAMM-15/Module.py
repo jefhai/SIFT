@@ -1,4 +1,4 @@
-"""Differentiable copy of a 20-to-8 or 28-to-16 EXAMM tanh proposal.
+"""Differentiable EXAMM tanh cell with 1–12 feature and 8 or 16 carry inputs.
 
 Run python Module.py path/to/winner.json to replay its adjacent native parity.bin.
 """
@@ -32,8 +32,8 @@ class Cell(nn.Module):
     def __init__(self, graph, *, dtype=None):
         super().__init__()
         width, rank = graph["inputs"], graph["outputs"]
-        if (width, rank) not in ((20, 8), (28, 16)) or graph["activation"] != "tanh":
-            raise ValueError("Expected an EXAMM 20-to-8 or 28-to-16 tanh core")
+        if rank not in (8, 16) or not 1 <= width - rank <= 12 or graph["activation"] != "tanh":
+            raise ValueError("Expected 1–12 projected features and 8 or 16 carry inputs")
         self.graph = deepcopy(graph)
         self.state = list(graph["state"])
         nodes, edges = graph["nodes"], graph["edges"]
@@ -86,12 +86,15 @@ class Cell(nn.Module):
         self.register_buffer("emit", torch.tensor([columns.index(i) for i in outputs]))
         self.register_buffer("keep", torch.tensor([columns.index(i) for i in self.state]))
 
-    def forward(self, x, prev):
-        """Map x[B,12+rank] and prev[B,K] to predictions[B,rank] and next state[B,K]."""
+    def forward(self, x, prev, mask=None):
+        """Map x[B,features+rank] and prev[B,K] to predictions[B,rank] and state[B,K]."""
         weights = F.pad(self.weight, (1, 0))
         offset = (self.bias[self.inputs] if self.input_feedback is None
                   else self.input_feedback(prev, weights, self.bias))
-        z = torch.cat((torch.tanh(x + offset), prev), dim=1)
+        inputs = torch.tanh(x + offset)
+        if mask is not None:  # Temporary scoring only, before structural removal.
+            inputs = inputs * mask
+        z = torch.cat((inputs, prev), dim=1)
         for level in self.levels:
             z = torch.cat((z, torch.tanh(level(z, weights, self.bias))), dim=1)
         return z.index_select(1, self.emit), z.index_select(1, self.keep)

@@ -1,0 +1,52 @@
+[
+  {
+    "device": "cpu",
+    "threads": 2,
+    "torch": "2.15.0+cpu",
+    "dim": 2,
+    "case": 8,
+    "particles": 273,
+    "steps": 64,
+    "trials": [
+      {
+        "frame_ms": 19.33507656258371,
+        "gru_ms": 0.26444374952916405,
+        "fraction": 0.013676891770933177,
+        "edges": 66716,
+        "zero_cost_ceiling": 1.013866542978487
+      },
+      {
+        "frame_ms": 19.30830156243246,
+        "gru_ms": 0.26711718646765803,
+        "fraction": 0.013834318135334043,
+        "edges": 66716,
+        "zero_cost_ceiling": 1.0140283913643962
+      }
+    ]
+  },
+  {
+    "device": "cpu",
+    "threads": 2,
+    "torch": "2.15.0+cpu",
+    "dim": 3,
+    "case": 5,
+    "particles": 7244,
+    "steps": 32,
+    "trials": [
+      {
+        "frame_ms": 992.4429499997132,
+        "gru_ms": 10.768893747808761,
+        "fraction": 0.010850894500093806,
+        "edges": 1591017,
+        "zero_cost_ceiling": 1.010969928031841
+      },
+      {
+        "frame_ms": 990.0905093745678,
+        "gru_ms": 10.871075000977726,
+        "fraction": 0.010979880019095322,
+        "edges": 1591017,
+        "zero_cost_ceiling": 1.0111017761896566
+      }
+    ]
+  }
+]

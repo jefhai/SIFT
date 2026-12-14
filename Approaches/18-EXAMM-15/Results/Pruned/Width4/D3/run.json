@@ -1,0 +1,14 @@
+{
+  "packed": true,
+  "model": "TRACE + EXAMM-15",
+  "variant": "Pruned/Width4",
+  "dim": 3,
+  "case": 5,
+  "particles": 7244,
+  "forecasts": 32,
+  "gru_modules": 0,
+  "examm_calls": 32,
+  "edge_updates": 1718709,
+  "future_rmse": 0.01642384117881308,
+  "final_rmse": 0.04771604960646849
+}
