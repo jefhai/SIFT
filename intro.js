@@ -22,7 +22,7 @@ export function scatter(){
  })
 }
 export async function opening(device){
- const [module,data]=await Promise.all([shader(device,'intro'),fetch(new URL('assets/intro.sgz',import.meta.url)).then(r=>{
+ const [module,data]=await Promise.all([shader(device,'intro'),fetch(new URL('assets/intro.sgz?v=10',import.meta.url)).then(r=>{
    if(!r.ok)throw Error('Opening asset unavailable')
    return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
  })])

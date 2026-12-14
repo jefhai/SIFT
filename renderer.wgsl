@@ -90,8 +90,14 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
    col=unpack4x8unorm(packed).rgb*(.93+.155*b);
  }else{
    col=mix(col,vec3f(.61,.59,.58),.38*a);
-   let d=vec2f(.25,.175)-abs(g.xz);
-   col*=select(1.,.78+.22*sqrt(clamp(min(d.x,d.y)*40.,0.,1.)),all(d>=vec2f(0)) && g.y<.09);
+   if(v.settings.x==2.){
+     let local=abs(g.xz-vec2f(.045,.024));
+     let gap=.032-length(max(local-vec2f(.218,.143),vec2f(0.)));
+     col*=.78+.22*sqrt(clamp(gap*40.,0.,1.));
+   }else{
+     let d=vec2f(.25,.175)-abs(g.xz);
+     col*=select(1.,.78+.22*sqrt(clamp(min(d.x,d.y)*40.,0.,1.)),all(d>=vec2f(0)) && g.y<.09);
+   }
  }
  col*=select(1.,.72,h<.06);
  return Chip(clipSpace(p),c,vec4f(col,h),g.xyz);

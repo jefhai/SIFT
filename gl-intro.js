@@ -1,7 +1,7 @@
 // WebGL2 presentation path for the opening only. It uses the complete SIFT
 // point volume. All skeletal posing and facial paint run in the vertex stage.
 import {Camera,euler} from './render.js'
-import {scatter} from './intro.js?v=9'
+import {scatter} from './intro.js?v=10'
 import {loadMeshes} from './assets/meshes/meshes.js'
 
 const shared=`#version 300 es
@@ -155,8 +155,9 @@ void main(){
  vec3 col=vec3(c&255u,(c>>8u)&255u,(c>>16u)&255u)*((.93+.155*b)/255.);
  if(part==7u){
    col=mix(mix(vec3(.55,.51,.46),vec3(.875,.84,.77),b),vec3(.61,.59,.58),.38*a);
-   vec2 d=vec2(.25,.175)-abs(world.xz);
-   if(all(greaterThanEqual(d,vec2(0))))col*=.78+.22*sqrt(clamp(min(d.x,d.y)*40.,0.,1.));
+   vec2 local=abs(world.xz-vec2(.045,.024));
+   float gap=.032-length(max(local-vec2(.218,.143),vec2(0.)));
+   col*=.78+.22*sqrt(clamp(gap*40.,0.,1.));
  }
  tint=vec4(col*(h<.06?.72:1.),h);
  shape=vec3(.96+.10*b,.91+.15*a,(a-.5)*.21);
@@ -259,7 +260,7 @@ void main(){
 }`
 
 async function grains(){
- const response=await fetch(new URL('./assets/intro.sgz',import.meta.url))
+ const response=await fetch(new URL('./assets/intro.sgz?v=10',import.meta.url))
  if(!response.ok)throw Error('Opening grains unavailable')
  const data=await response.arrayBuffer(),bytes=new Uint8Array(data)
  if(bytes[0]!==31||bytes[1]!==139)return new Uint32Array(data)
