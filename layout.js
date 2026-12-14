@@ -2,6 +2,7 @@ import {Camera,dot} from './render.js?v=14'
 import {bin,dish,rack} from './patrol-layout.js?v=14'
 
 export const compact=matchMedia('(max-width:760px), (max-height:540px), (pointer:coarse) and (max-width:1180px)')
+const wideCat=matchMedia('(pointer:coarse) and (orientation:landscape) and (max-height:540px)')
 const bounds=(x0,x1,y0,y1,z0,z1)=>{
  const points=[]
  for(const x of [x0,x1])for(const y of [y0,y1])for(const z of [z0,z1])points.push([x,y,z])
@@ -23,7 +24,7 @@ export function camera(kind){
  const portrait=innerWidth/innerHeight<.85
  if(kind==='bottle')return new Camera([0,.199,0],1,.10)
  if(kind==='cleanup')return new Camera([.04,.052,-.006],1,portrait?1.35:1.21,portrait?Math.PI/2:0)
- if(kind==='cat')return new Camera([0,.121,0],1,.54,.349)
+ if(kind==='cat')return new Camera([0,.121,0],1,.54,wideCat.matches ? .18 : .349)
  return new Camera([0,.049,0],1,.88,portrait?-Math.PI/2:.22)
 }
 
@@ -77,7 +78,12 @@ export function sizeCamera(a,w,h){
     else pad.bottom+=44
     frame(c,bottle,w,h,pad)
    }else if(kind==='cat'){
-    if(wide){pad.right+=.22*w;pad.bottom-=7}
+    if(wideCat.matches){
+     // The hint sits under the cords. Keep the foreground free for the tray.
+     pad.right+=.25*w
+     pad.top=edge('Top')+(w>=700 ? 7 : 56)
+     pad.bottom=edge('Bottom')
+    }else if(wide){pad.right+=.22*w;pad.bottom-=7}
     else {pad.top=Math.max(pad.top,.25*h);pad.bottom=Math.max(pad.bottom,.11*h)}
     frame(c,cat,w,h,pad)
    }else{

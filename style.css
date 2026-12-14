@@ -414,3 +414,13 @@ body:has(#menu:not([hidden])){
  #coat option:checked{background:#d5eee6}
  #coat option:is(:hover,:focus-visible){background:#e8efe9}
 }
+@media(pointer:coarse) and (orientation:landscape) and (max-height:540px){
+ .compact #dock.cat{
+  left:auto;right:var(--edgeX);translate:none;max-width:30vw;
+  padding:6px 10px;border-radius:18px
+ }
+ .compact #dock.cat .hint{padding:2px;line-height:1.3;text-wrap:balance}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:540px) and (min-width:700px){
+ .compact [data-scene=cat] #topBar{margin-right:8px}
+}

@@ -1,6 +1,6 @@
 import {opening} from './intro.js?v=18'
 import {binTarget,dishTarget} from './patrol-layout.js?v=14'
-import {compact,camera,sizeCamera} from './layout.js?v=14'
+import {compact,camera,sizeCamera} from './layout.js?v=19'
 import {createRenderer,center,attitude,clamp} from './render.js?v=18'
 import {loadBed,figureCount} from './assets/figures/figures.js?v=13'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=8'
