@@ -1,4 +1,4 @@
-import {Bed} from './bed.js';
+import {Bed,bedProfile} from './bed.js?v=13';
 import {Pieces, multiply, interpolate} from './pieces.js';
 
 const bin = [.384,-.011,.063], dish = [.385,-.011,-.11];
@@ -36,12 +36,12 @@ function frame(p) {
 // Guided sweep from Cleanup.cs. Only Bed.extract moves grains out of the
 // solver. Off-tray cargo draws are disjoint from the retained particle IDs.
 export class Cleanup {
-  constructor(device,solver,small=false) {
+  constructor(device,solver,limit=1850398) {
     this.solver = solver;
-    this.bed = new Bed(device,solver);
+    this.profile = bedProfile(limit);
+    this.bedHeight = this.profile.height;
+    this.bed = new Bed(device,solver,this.bedHeight);
     this.ready = this.bed.ready;
-    this.small = small;
-    this.bedHeight = small ? .0165 : .05;
     this.surface = (x,z) => this.bed.hasSurface ? this.bed.surface(x,z) : this.bedHeight;
     this.pieces = new Pieces(this.bedHeight);
     this.pose = {...rack};
@@ -77,7 +77,7 @@ export class Cleanup {
     this.picked = item;
     this.spot = [...item.center];
     this.notice = '';
-    this.loadPad = this.small ? .0036 : .011;
+    this.loadPad = this.profile.pad;
     this.attached = this.sendWhenReady = this.sifting = false;
     this.start('Approach');
     return true;
@@ -146,13 +146,13 @@ export class Cleanup {
         break;
       }
       case 'Dip': {
-        const end=this.small ? this.stroke(.011,.064,.079) : this.stroke(.033,.19,.079);
+        const end=this.stroke(...this.profile.dip,.079);
         this.pose = between(start,end,blend(time,.19));
         if (time>=.19) this.start('Slide');
         break;
       }
       case 'Slide': {
-        const end=this.small ? this.stroke(.0092,.031,0) : this.stroke(.028,.092,0);
+        const end=this.stroke(...this.profile.slide,0);
         this.pose = between(start,end,blend(time,.285));
         if (time>=.285) {
           const [x,y,z]=frame(this.pose).local(this.picked.center);

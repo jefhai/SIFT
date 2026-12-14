@@ -10,6 +10,24 @@ function pigment(hex) {
   return (0xff000000 | ((rgb&255)<<16) | (rgb&0xff00) | (rgb>>>16)) >>> 0;
 }
 const colors=palette.map(pigment);
+
+// Keep the volume of dispensed grains nearly constant across budgets. The
+// lightest preset uses 3/4 of the 600k count with 4/3 of its mean grain
+// volume. Its upper radius stays inside the 1.533 mm contact search margin.
+const bottleProfiles={
+  300000:  {capacity:135168,low:.00148,high:.00153,supply:.00153},
+  600000:  {capacity:180224,low:.00127,high:.00146,supply:.00143},
+  1850398: {capacity:524288,low:.00087,high:.001055,supply:.00103}
+};
+function profileFor(limit) {
+  const profile=bottleProfiles[limit===true?600000:limit===false?1850398:limit];
+  if (!profile) throw RangeError('Unknown bottle grain limit');
+  return profile;
+}
+export function bottleCapacity(limit) {
+  return profileFor(limit).capacity;
+}
+
 function generator(seed) {
   return () => {
     seed ^= seed<<13; seed ^= seed>>>17; seed ^= seed<<5;
@@ -19,9 +37,8 @@ function generator(seed) {
 
 // Only the visible surface and top of the upper reservoir need rendering.
 // This is a supply indicator. The solver owns every grain after dispensing.
-function reservoir(small) {
+function reservoir(radius) {
   const points=[], random=generator(0x58221);
-  const radius=small?.00143:.00103;
   const step=radius*1.39, limit=Math.ceil(.051/step);
   for (let j=-limit;j<=limit;j++) {
     const elevation=j*step;
@@ -60,10 +77,11 @@ function inlet(spacing) {
 }
 
 export class Bottle {
-  constructor(device,solver,small=false) {
+  constructor(device,solver,limit=1850398) {
+    const profile=profileFor(limit);
     this.device=device;
     this.solver=solver;
-    this.capacity=solver.capacity ?? (small?180224:524288);
+    this.capacity=solver.capacity ?? profile.capacity;
     this.ready=Promise.resolve();
     this.notice='';
     this.color=2;
@@ -73,13 +91,13 @@ export class Bottle {
     this.offset=0;
     this.layer=this.next=0;
     this.random=generator(0xf2874d21);
-    this.low=small?.00127:.00087;
-    this.high=small?.00146:.001055;
+    this.low=profile.low;
+    this.high=profile.high;
     this.spacing=2*this.high+.0001;
     this.sites=inlet(this.spacing);
     this.speed=solver.hz===120 ? .18 : solver.hz===400 ? .4 : .5;
     this.rate=this.speed*(solver.hz===400?.78:.92);
-    this.supply=reservoir(small);
+    this.supply=reservoir(profile.supply);
     this.deformed=new Float32Array(this.supply.length);
     this.factors=new Float32Array(this.supply.length/4);
     for (let i=0;i<this.factors.length;i++)

@@ -1,11 +1,11 @@
 import {opening} from './intro.js?v=12'
-import {Camera,createRenderer,center,attitude,clamp} from './render.js?v=12'
-import {loadBed} from './assets/figures/figures.js?v=8'
+import {Camera,createRenderer,center,attitude,clamp} from './render.js?v=13'
+import {loadBed,figureCount} from './assets/figures/figures.js?v=13'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=8'
-import {CatDrop} from './cat.js?v=8'
-import {Cleanup} from './cleanup.js?v=8'
-import {Bottle,palette} from './bottle.js?v=8'
-import {Research} from './research.js?v=8'
+import {CatDrop,dropSlots} from './cat.js?v=13'
+import {Cleanup} from './cleanup.js?v=13'
+import {Bottle,palette,bottleCapacity} from './bottle.js?v=13'
+import {Research} from './research.js?v=13'
 import {Impact} from './impact.js?v=8'
 
 const $=id=>document.getElementById(id), canvas=$('view')
@@ -44,25 +44,26 @@ function supported(id,capacity){
  return true
 }
 function configure(){
- const pick=$('model')
+ const pick=$('model'), count=$('grainCount')
  for(const [id,name] of Object.entries(names)){
-  const ok=!device || supported(id,600000)
   const btn=document.createElement('button')
   btn.textContent=name;btn.dataset.scene='research';btn.dataset.model=id
-  if(!ok&&loaded){btn.disabled=true;btn.title='This adapter has too few storage bindings.'}
-  if(notes[id])btn.title=notes[id]
   $('models').append(btn)
-  if(!notes[id]&&ok)pick.add(new Option(name,id))
+  if(!notes[id]&&(!device||supported(id,300000)))pick.add(new Option(name,id))
  }
  pick.value='examm13'
- $('reduced').onchange=()=>{
-  const small=$('reduced').checked
-  text('grainCount',small?'600,000 grains':'1,850,398 grains')
-  for(const btn of document.querySelectorAll('[data-model]'))btn.disabled=!!device&&!supported(btn.dataset.model,small?600000:1850398)
-  for(const opt of pick.options)opt.disabled=!!device&&!supported(opt.value,small?600000:1850398)
+ function updateLimit(){
+  const limit=Number(count.value)
+  for(const btn of document.querySelectorAll('[data-model]')){
+   btn.disabled=!!device&&!supported(btn.dataset.model,limit)
+   btn.title=btn.disabled?'Insufficient GPU resources for this grain count.':notes[btn.dataset.model]||''
+  }
+  for(const opt of pick.options)opt.disabled=!!device&&!supported(opt.value,limit)
   if(pick.selectedOptions[0]?.disabled)pick.value='examm13'
-  text('scaleInfo',small?'Smaller figures and a shallower bed':'Full size · higher memory use')
+  text('scaleInfo',num(figureCount(limit))+' per drop · '+num(bottleCapacity(limit))+' in Bottle')
  }
+ count.onchange=updateLimit
+ updateLimit()
  for(const el of document.querySelectorAll('[data-scene]'))el.onclick=()=>play(el.dataset.scene,el.dataset.model||pick.value)
 }
 function menu(){
@@ -94,7 +95,7 @@ async function probe(){
  for(const [k,n] of Object.entries({maxStorageBuffersPerShaderStage:11,maxStorageBufferBindingSize:419430400,maxBufferSize:419430400}))
   requiredLimits[k]=Math.min(n,adapter.limits[k])
  const d=await adapter.requestDevice({requiredLimits})
- const wasm=await WebAssembly.instantiate(await (await fetch(new URL('./assets/figures/figures.wasm',import.meta.url))).arrayBuffer(),{math:Math})
+ const wasm=await WebAssembly.instantiate(await (await fetch(new URL('./assets/figures/figures.wasm?v=13',import.meta.url))).arrayBuffer(),{math:Math})
  if(!wasm.instance.exports.pack)throw Error('Missing grain packer')
  const out=d.createBuffer({size:4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC})
  const read=d.createBuffer({size:4,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ})
@@ -236,9 +237,9 @@ async function play(kind,model){
  if(!loaded)return diagnostic()
  if(!device)return
  menu()
- const serial=epoch,small=$('reduced').checked
+ const serial=epoch,limit=Number($('grainCount').value)
  problem=''
- const cap=kind==='cat'?6*(small?95744:295168):kind==='bottle'?(small?180224:524288):small?600000:1850398
+ const cap=kind==='cat'?dropSlots*figureCount(limit):kind==='bottle'?bottleCapacity(limit):limit
  $('studio').hidden=$('wait').hidden=canvas.hidden=false;$('menu').hidden=true;document.body.style.overflow='hidden'
  text('stage','Loading '+names[model]+'…');text('title',titles[kind]);text('runningModel',names[model])
  text('stats','');pause(false)
@@ -250,16 +251,16 @@ async function play(kind,model){
   if(serial!==epoch)return
   if(kind==='cleanup'||kind==='research'){
    text('stage','Unpacking '+num(cap)+' grains…')
-   const bed=await loadBed(small)
+   const bed=await loadBed(limit)
    if(serial!==epoch)return
    solver.reset(bed.points)
   }
-  game=kind==='cat'?new CatDrop(device,solver,small):kind==='cleanup'?new Cleanup(device,solver,small):
-    kind==='bottle'?new Bottle(device,solver,small):new Research(small)
+  game=kind==='cat'?new CatDrop(device,solver,limit):kind==='cleanup'?new Cleanup(device,solver,limit):
+    kind==='bottle'?new Bottle(device,solver,limit):new Research(limit)
   await game.ready
   if(serial!==epoch)return
   if(kind==='research')impact=new Impact(device,solver)
-  active={game,solver,kind,model,small,impact,cam:camera(kind),balance:0,maxTicks:phone?3:7}
+  active={game,solver,kind,model,impact,cam:camera(kind),balance:0,maxTicks:phone?3:7}
   sizeCamera(active,canvas.clientWidth,canvas.clientHeight)
   setup(active);$('wait').hidden=true;frames=elapsed=slowSec=last=0
   problem=''

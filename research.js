@@ -1,3 +1,5 @@
+import {bedProfile} from './bed.js?v=13';
+
 // Studio.Control and ImpactMode use Unity world coordinates and a 480 Hz
 // nominal solver clock. The browser owns camera rays, key state, and pausing.
 const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
@@ -19,8 +21,8 @@ function initial(slats) {
 }
 
 export class Research {
-  constructor(small=false) {
-    this.bedHeight = small ? .0165 : .05;
+  constructor(limit=1850398) {
+    this.bedHeight = bedProfile(limit).height;
     this.slats = 12;
     this.pose = initial(this.slats);
     this.goal = {...this.pose};
@@ -70,7 +72,7 @@ export class Research {
     if (action==='down' && Math.abs(p[0])<.27 && Math.abs(p[2])<.2) {
       this.held = true;
       this.lift = false;
-      this.goal.y = Math.max(.007,this.bedHeight*.44);
+      this.goal.y = Math.max(.006,this.bedHeight*.44);
       this.goal.pitch = Math.min(.21,this.bedHeight*4.2);
     }
     if (this.held) { this.goal.x = p[0]; this.goal.z = p[2]; }

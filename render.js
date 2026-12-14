@@ -124,7 +124,7 @@ export async function createRenderer(device,canvas,phone){
   const i=record(position,rotation,Array.isArray(size)?size:[size,size,size])
   objects.push({i,mesh:meshFor(name)})
  }
- function grain(positions,count,colors,offset=zero,boost=1,shadows=false){
+ function grain(positions,count,colors,offset=zero,boost=1,shadows=false,first=0){
   if(!count)return
   let g=groups.get(positions)
   if(!g||g.colors!==colors){
@@ -132,7 +132,7 @@ export async function createRenderer(device,canvas,phone){
    groups.set(positions,g)
   }
   const i=record(offset,unit,[1,1,1],colors?1:0,boost)
-  batches.push({i,count,binding:g.binding,shadows})
+  batches.push({i,count,binding:g.binding,shadows,first})
  }
  function glass(hex,squeeze,x=0){
   glassId=record([x,0,0],unit,[1,1,1],0,squeeze)
@@ -160,7 +160,7 @@ export async function createRenderer(device,canvas,phone){
    pass.setPipeline(depthOnly?castP:chips)
    for(const b of batches){
     if(depthOnly&&!b.shadows)continue
-    pass.setBindGroup(1,b.binding);pass.draw(b.count*6,1,0,b.i)
+    pass.setBindGroup(1,b.binding);pass.draw(b.count*6,1,b.first*6,b.i)
    }
    if(!depthOnly&&glassId>=0){
     const [vb,ib,count]=meshFor('glass')

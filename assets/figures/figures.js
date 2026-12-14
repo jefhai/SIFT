@@ -5,9 +5,23 @@ async function bytes(name) {
     const fs = await import('node:fs/promises');
     return fs.readFile(url);
   }
+  if (name.endsWith('.wasm')) url.search = '?v=13';
   const response = await fetch(url);
   if (!response.ok) throw new Error(name + ' failed with HTTP ' + response.status);
   return new Uint8Array(await response.arrayBuffer());
+}
+
+// The previous two-mode interface is also used by the offline intro baker.
+function grainLimit(limit = 1850398) {
+  if (limit === false) return 1850398;
+  if (limit === true) return 600000;
+  if (limit === 300000 || limit === 600000 || limit === 1850398) return limit;
+  throw new RangeError('Unknown SIFT grain limit');
+}
+
+export function figureCount(limit) {
+  const count = grainLimit(limit);
+  return count === 300000 ? 50000 : count === 600000 ? 95744 : 295168;
 }
 
 let packer;
@@ -23,11 +37,12 @@ async function openFigures() {
 
 // IDs 0–4 are cat coats. IDs 5–10 are tree, Santa, snowman, reindeer, candy cane and poop.
 // Arrays are independent of WASM memory so callers can queue or transfer multiple figures.
-export async function loadFigure(id, small) {
+export async function loadFigure(id, limit) {
   if (!Number.isInteger(id) || id < 0 || id > 10) throw new RangeError('Unknown SIFT figure');
+  const grains = grainLimit(limit);
+  const count = figureCount(grains);
   const wasm = await (packer ??= openFigures());
-  const count = small ? 95744 : 295168;
-  const height = wasm.pack(id, small ? 1 : 0);
+  const height = wasm.pack(id, grains === 300000 ? 2 : grains === 600000 ? 1 : 0);
   if (!(height > 0)) throw new Error('SIFT packing failed for ' + id + ' (' + height + ')');
   const buffer = wasm.memory.buffer;
   return {
@@ -37,15 +52,15 @@ export async function loadFigure(id, small) {
   };
 }
 
-// The larger chunk is requested only at full resolution. No bed particles are synthesized.
-export async function loadBed(small) {
+// Each reduced option requests just one payload of original bed particles.
+export async function loadBed(limit) {
+  const count = grainLimit(limit);
   const [{instance}, low, high] = await Promise.all([
     bytes('bed.wasm').then(source => WebAssembly.instantiate(source)),
-    bytes('bed-low.sgb'),
-    small ? null : bytes('bed-high.sgb')
+    bytes(count === 300000 ? 'bed-lite.sgb' : 'bed-low.sgb'),
+    count === 1850398 ? bytes('bed-high.sgb') : null
   ]);
   const {memory, base, decode} = instance.exports;
-  const count = small ? 600000 : 1850398;
   const output = base(), input = output + count * 16;
   const highSize = high ? high.length : 0;
   const required = input + low.length + highSize;
@@ -53,7 +68,7 @@ export async function loadBed(small) {
   const data = new Uint8Array(memory.buffer);
   data.set(low, input);
   if (high) data.set(high, input + low.length);
-  const height = decode(output, input, low.length, highSize);
+  const height = decode(output, input, low.length, highSize, count);
   if (!(height > 0)) throw new Error('Invalid SIFT bed data');
   return {points: new Float32Array(memory.buffer, output, count * 4).slice(), height};
 }

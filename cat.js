@@ -1,17 +1,18 @@
-import {loadFigure} from './assets/figures/figures.js';
+import {loadFigure,figureCount} from './assets/figures/figures.js?v=13';
 import {add, mul, quat, turn, buf, clamp} from './render.js';
 
 const names = ['Ginger Tabby','Tuxedo','Calico','Siamese','Silver Tabby',
   'Christmas tree','Santa','Snowman','Reindeer','Candy cane','Cat poop'];
 const surprise = () => 1 + Math.floor(Math.random()*5);
+export const dropSlots = 6;
 const preview = .68, depth = .075;
 
 // Packing is independent of the solver. Transfer each completed typed array
 // so the main thread can keep rendering the previous drop.
 if (typeof WorkerGlobalScope!=='undefined' && self instanceof WorkerGlobalScope) {
-  self.onmessage = async ({data:{kind,small}}) => {
+  self.onmessage = async ({data:{kind,limit}}) => {
     try {
-      const f = await loadFigure(kind,small);
+      const f = await loadFigure(kind,limit);
       self.postMessage(f,[f.points.buffer,f.colors.buffer]);
     } catch(error) { self.postMessage({error:error.message}); }
   };
@@ -81,9 +82,9 @@ class Cord {
 }
 
 export class CatDrop {
-  constructor(device,solver,small=false) {
-    this.device=device; this.solver=solver; this.small=small;
-    this.batch=small?95744:295168;
+  constructor(device,solver,limit=1850398) {
+    this.device=device; this.solver=solver; this.limit=limit;
+    this.batch=figureCount(limit);
     this.cords=[new Cord(false),new Cord(true)];
     this.pulls=[];
     this.coat=this.drops=this.greenTurn=this.flight=this.time=0;
@@ -91,27 +92,27 @@ export class CatDrop {
     this.notice='';
     this.dead=false;
     this.preview=null;
-    this.pigment=buf(device,6*this.batch*4);
+    this.pigment=buf(device,dropSlots*this.batch*4);
     this.form=buf(device,this.batch*16);
     this.color=buf(device,this.batch*4);
     this.points=new Float32Array(this.batch*4);
     this.worker=null;
     if (typeof Worker!=='undefined') {
-      try { this.worker=new Worker(new URL('./cat.js',import.meta.url),{type:'module'}); }
+      try { this.worker=new Worker(import.meta.url,{type:'module'}); }
       catch { /* Embedded hosts may not allow module workers. */ }
     }
     this.ready=this.load(0).then(f=>{ this.first=f; });
   }
   load(kind) {
-    if (!this.worker) return loadFigure(kind,this.small);
+    if (!this.worker) return loadFigure(kind,this.limit);
     return new Promise((resolve,reject)=>{
       this.worker.onmessage=({data})=>data.error?reject(Error(data.error)):resolve(data);
       this.worker.onerror=()=> {
         this.worker.terminate();
         this.worker=null;
-        loadFigure(kind,this.small).then(resolve,reject);
+        loadFigure(kind,this.limit).then(resolve,reject);
       };
-      this.worker.postMessage({kind,small:this.small});
+      this.worker.postMessage({kind,limit:this.limit});
     });
   }
   pull(green=false) {
@@ -153,7 +154,7 @@ export class CatDrop {
     const kind=this.pulls.shift();
     const {points,colors,height}=this.next;
     this.next=null;
-    const k=this.drops%6, mirror=k===2 || k===4;
+    const k=this.drops%dropSlots, mirror=k===2 || k===4;
     let x=k===0 || k===5 ? 0 : mirror?.138:-.138;
     let z=k===0 ? (this.drops===0?0:-.063) : k===5?.088:k<3?.072:-.061;
     if (kind>=5) { x=clamp(x,-.122,.122); z=clamp(z,-.058,.065); }
@@ -178,7 +179,7 @@ export class CatDrop {
     for (const cord of this.cords) cord.step(Math.min(.1,dt));
     if (!this.preview && this.next && this.flight===0) this.present();
     if (this.preview && (this.time+=dt)>=preview) {
-      const first=(this.drops%6)*this.batch;
+      const first=(this.drops%dropSlots)*this.batch;
       this.solver.drop(this.points,first);
       this.device.queue.writeBuffer(this.pigment,4*first,this.preview);
       this.drops++;
@@ -194,7 +195,16 @@ export class CatDrop {
   draw(renderer,cam) {
     renderer.drawMesh('tray');
     for (const cord of this.cords) cord.draw(renderer,cam);
-    if (this.solver.count) renderer.grain(this.solver.positions,this.solver.count,this.pigment,[0,0,0],1,true);
+    // The preview replaces the oldest slot on screen before the drop
+    // updates the solver. Even a seventh pull stays within the draw budget.
+    const visible=(first,count)=>{
+      if(count) renderer.grain(this.solver.positions,count,this.pigment,[0,0,0],1,true,first);
+    };
+    if (this.preview && this.drops>=dropSlots) {
+      const start=(this.drops%dropSlots)*this.batch;
+      visible(0,start);
+      visible(start+this.batch,this.solver.count-start-this.batch);
+    } else visible(0,this.solver.count);
     if (this.preview) {
       const t=this.time/preview;
       renderer.grain(this.form,this.batch,this.color,[0,.04*(1-t)*(.65*t+1),0],1,true);

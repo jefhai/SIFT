@@ -7,7 +7,7 @@
 <meta name="description" content="Play Cat Drop, Poop Patrol, and Bottle or explore SIFT’s experimental granular physics models in your browser.">
 <title>Sift · Granular physics</title>
 <link rel="icon" href="./mark.svg">
-<link rel="stylesheet" href="./style.css?v=9">
+<link rel="stylesheet" href="./style.css?v=10">
 </head>
 <body>
 <canvas id="view" aria-label="3D granular scene"></canvas>
@@ -47,9 +47,13 @@
  <p class="captionNote">Experimental physics. Compact TRACE is SIFT’s adaptation of the published model. Browser results are unvalidated.</p>
 </section>
 <footer>
- <label class="switch"><input type="checkbox" id="reduced" checked><span></span><b>Reduced grain count</b></label>
- <span id="grainCount">600,000 grains</span>
- <span id="scaleInfo">Smaller figures and a shallower bed</span>
+ <label for="grainCount">Max grain count</label>
+ <select id="grainCount" aria-describedby="scaleInfo">
+  <option value="300000">300,000</option>
+  <option value="600000" selected>600,000</option>
+  <option value="1850398">1,850,398</option>
+ </select>
+ <span id="scaleInfo" aria-live="polite"></span>
 </footer>
 </main>
 
@@ -79,6 +83,6 @@
  <button id="retry">Check again</button>
 </dialog>
 <noscript>Enable JavaScript to run WebGPU and WebAssembly in this browser.</noscript>
-<script type="module" src="./app.js?v=12"></script>
+<script type="module" src="./app.js?v=13"></script>
 </body>
 </html>

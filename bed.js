@@ -1,4 +1,17 @@
 // GPU survey, authoritative basket transfer and the off-tray pour.
+// Nominal settled surface (metres), carried layer, and guided scoop poses
+// [base height in metres, pitch in radians]. Keep the lip above the tray.
+const beds = {
+  300000:  {height:.00835, pad:.0020, dip:[.0064,.032], slide:[.0054,.0155]},
+  600000:  {height:.0165,  pad:.0036, dip:[.011,.064],  slide:[.0092,.031]},
+  1850398: {height:.05,    pad:.011,  dip:[.033,.19],   slide:[.028,.092]}
+};
+export function bedProfile(limit) {
+  const profile=beds[limit];
+  if (!profile) throw RangeError('Invalid bed grain count');
+  return profile;
+}
+
 const cells = 7000, reportBytes = 4*(cells+3);
 const cache = new WeakMap();
 
@@ -53,12 +66,12 @@ function grams(data,index) {
 }
 
 export class Bed {
-  constructor(device,solver) {
+  constructor(device,solver,height=.05) {
     this.device = device;
     this.solver = solver;
     this.basketGrams = this.basketCount = 0;
     this.hasSurface = this.dead = this.extracting = false;
-    this.heights = new Float32Array(cells).fill(.05);
+    this.heights = new Float32Array(cells).fill(height);
     this.spills = [];
     this.cargo = null;
     this.revision = 0;
