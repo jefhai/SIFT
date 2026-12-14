@@ -3,14 +3,18 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public partial class Studio {
-    // Fit the complete selector in a smaller window without shrinking the
-    // scene shortcuts to accommodate the wider simulation telemetry strip.
-    float Scale=>menu ? Mathf.Min(Screen.height/(315f+75f*menuScenes.Length),Screen.width/970f)
+    // Read down each column. A portrait window keeps the original single list.
+    const float CardWidth=392,ColumnPitch=CardWidth+14,RowPitch=75;
+    bool TwoColumns=>Screen.width>=Screen.height;
+    int MenuRows=>TwoColumns?(menuScenes.Length+1)/2:menuScenes.Length;
+    bool FooterInGrid=>TwoColumns && menuScenes.Length%2==1;
+    float MenuWidth=>TwoColumns?ColumnPitch+CardWidth:CardWidth;
+    float MenuHeight=>176+RowPitch*MenuRows+(FooterInGrid?0:87);
+    float Scale=>menu ? Mathf.Min(Screen.height/(MenuHeight+52),Screen.width/(TwoColumns?1520f:970f))
                       : Mathf.Min(Screen.height/900f,Screen.width/1160f);
     float Width=>Screen.width/Scale;
     float Height=>Screen.height/Scale;
-    float CardX=>Width*.059f;
-    float CardWidth=>392;
+    float CardX=>Width*(TwoColumns?.035f:.059f);
     Color Ink=>Hex(0x17383A);
     Color Muted=>Hex(0x4B6161);
     Color Paper=>Hex(0xFCFBF6);
@@ -79,6 +83,7 @@ public partial class Studio {
         "EXAMM11"=>"EXAMM - 11",
         "EXAMM12"=>"EXAMM - 12",
         "EXAMM13"=>"EXAMM - 13",
+        "EXAMM14"=>"EXAMM - 14",
         _=>name
     };
     void Entry(float x,float y,int key,string name,string caption){
@@ -97,20 +102,29 @@ public partial class Studio {
         if(Press(r))Switch(name);
     }
     void MainMenu(){
-        float footer=176+75*menuScenes.Length+5;
-        float x=CardX,y=(Height-footer-82)*.5f;
+        float x=CardX,y=(Height-MenuHeight)*.5f;
         Logo(x+2,y,1);
         Say(x+51,y-1,300,30,"G R A N U L A R   P H Y S I C S",15,Muted,bold);
         Say(x-5,y+19,360,117,"Sift",92,Ink,heavy);
-        Say(x+2,y+138,170,30,"Select a scene",21,Ink,bold);
-        Say(x+165,y+138,CardWidth-165,30,"B   Scoop / cannonball",16,Sea,bold,TextAnchor.MiddleRight);
+        Say(x+2,y+138,170,30,TwoColumns?"Earlier scenes":"Select a scene",21,Ink,bold);
+        if(TwoColumns)Say(x+ColumnPitch+2,y+138,170,30,"Later scenes",21,Ink,bold);
+        Say(x+MenuWidth-227,y+138,227,30,"B   Scoop / cannonball",16,Sea,bold,TextAnchor.MiddleRight);
+        int rows=MenuRows;
         for(int i=0;i<menuScenes.Length;i++){
             var item=menuScenes[i];
-            Entry(x,y+176+i*75,item.key,item.name,item.caption);
+            Entry(x+ColumnPitch*(i/rows),y+176+RowPitch*(i%rows),item.key,item.name,item.caption);
         }
-        Say(x+2,y+footer,CardWidth,26,"Dry bentonite    /    8.36 kg    /    50 mm fill",16,Muted);
-        if(Button(x,y+footer+40,92,42,"Quit"))Application.Quit();
-        Say(x+104,y+footer+40,CardWidth-104,42,"GPU scenes   ·   1,850,398 grains",15,Muted,mono,TextAnchor.MiddleRight);
+        float footer=y+176+RowPitch*(FooterInGrid?rows-1:rows)+5;
+        if(FooterInGrid){
+            float right=x+ColumnPitch;
+            Say(right+8,footer,280,26,"Dry bentonite  /  8.36 kg  /  50 mm fill",16,Muted);
+            Say(right+8,footer+28,280,26,"GPU scenes  ·  1,850,398 grains",15,Muted,mono);
+            if(Button(right+CardWidth-92,footer+7,92,42,"Quit"))Application.Quit();
+        }else{
+            Say(x+2,footer,CardWidth,26,"Dry bentonite    /    8.36 kg    /    50 mm fill",16,Muted);
+            if(Button(x,footer+40,92,42,"Quit"))Application.Quit();
+            Say(x+104,footer+40,CardWidth-104,42,"GPU scenes   ·   1,850,398 grains",15,Muted,mono,TextAnchor.MiddleRight);
+        }
     }
     bool OverUI(){
         var m=new Vector2(Input.mousePosition.x,Screen.height-Input.mousePosition.y)/Scale;
@@ -123,7 +137,7 @@ public partial class Studio {
     void Dashboard(){
         float right=Width-30;
         if(Button(30,27,114,49,"‹   Scenes"))Switch("Lab");
-        bool wide=contactStats || mode=="EXAMM8" || mode=="EXAMM9" || mode=="EXAMM11" || mode=="EXAMM12" || mode=="EXAMM13";
+        bool wide=contactStats || mode=="EXAMM8" || mode=="EXAMM9" || mode=="EXAMM11" || mode=="EXAMM12" || mode=="EXAMM13" || mode=="EXAMM14";
         float titleWidth=mode=="EXAMM10"?440:wide?324:mode=="EXAMM"?300:mode=="Grain"?279:234;
         float countX=mode=="EXAMM10"?425:wide?309:mode=="EXAMM"?285:263;
         Box(154,27,titleWidth,49,Paper,12);

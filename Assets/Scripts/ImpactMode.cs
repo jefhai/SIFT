@@ -128,7 +128,7 @@ public partial class Studio {
         RenderTexture.active=saved;
     }
 
-    // -sift-all-impact runs through the menu, all 16 scenes and every
+    // -sift-all-impact runs through the menu, all registered scenes and every
     // EXAMM-10 variant. Pause across swaps so the grain comparison is exact.
     static int impactScene;
     int testLaunch;

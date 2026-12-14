@@ -32,7 +32,8 @@ public partial class Studio : MonoBehaviour {
         (-3,"EXAMM10","Evolved grain motion · 400 Hz"),
         (-4,"EXAMM11","Learned release and flight · 400 Hz"),
         (-5,"EXAMM12","Recurrent motion transfer · 400 Hz"),
-        (-6,"EXAMM13","Load transport and release · 400 Hz")
+        (-6,"EXAMM13","Load transport and release · 400 Hz"),
+        (-7,"EXAMM14","Longer rollout training · 400 Hz")
     };
     Camera cam;
     GameObject tray,scoop,desk;
@@ -55,8 +56,8 @@ public partial class Studio : MonoBehaviour {
     // Full stroke, slat changes and reset for each solver, then short reloads.
     // Every solver switch goes through Lab in the same player process.
     static readonly string[] checkOrder={
-        "EXAMM","Grain","Talus","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5","EXAMM6","EXAMM7","EXAMM8","EXAMM9","EXAMM10","EXAMM11","EXAMM12","EXAMM13",
-        "EXAMM","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5","EXAMM6","EXAMM7","EXAMM8","EXAMM9","EXAMM10","EXAMM11","EXAMM12","EXAMM13"
+        "EXAMM","Grain","Talus","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5","EXAMM6","EXAMM7","EXAMM8","EXAMM9","EXAMM10","EXAMM11","EXAMM12","EXAMM13","EXAMM14",
+        "EXAMM","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5","EXAMM6","EXAMM7","EXAMM8","EXAMM9","EXAMM10","EXAMM11","EXAMM12","EXAMM13","EXAMM14"
     };
     static int phase;
     static string checkDir;
@@ -183,7 +184,7 @@ public partial class Studio : MonoBehaviour {
         lastMouse=Input.mousePosition;
         var q=Quaternion.Euler(elevation,azimuth,0);
         float aspect=cam.aspect;
-        float gap=menu?Mathf.Clamp((CardX+CardWidth+40)/Width,.27f,.59f):0;
+        float gap=menu?Mathf.Clamp((CardX+MenuWidth+40)/Width,.27f,.59f):0;
         float dist=menu?Mathf.Max(.95f,1.09f/((1-gap)*aspect)):range*Mathf.Max(1,1.28f/aspect);
         cam.transform.SetPositionAndRotation(new Vector3(0,menu?.042f:.048f,0)-q*Vector3.forward*dist,q);
         cam.ResetProjectionMatrix();
@@ -263,7 +264,7 @@ public partial class Studio : MonoBehaviour {
                 if(Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))Switch(defaultScene);
                 foreach(var item in menuScenes){
                     if(item.key<0){
-                        var shortcut=item.key switch {-1=>KeyCode.F1,-2=>KeyCode.F2,-3=>KeyCode.F3,-4=>KeyCode.F4,-5=>KeyCode.F5,-6=>KeyCode.F6,_=>KeyCode.None};
+                        var shortcut=item.key switch {-1=>KeyCode.F1,-2=>KeyCode.F2,-3=>KeyCode.F3,-4=>KeyCode.F4,-5=>KeyCode.F5,-6=>KeyCode.F6,-7=>KeyCode.F7,_=>KeyCode.None};
                         if(Input.GetKeyDown(shortcut))Switch(item.name);
                         continue;
                     }
@@ -422,7 +423,7 @@ public partial class Studio : MonoBehaviour {
             }
             if(repeat && frameNo==16){
                 var t=scene.ReadStatus();
-                if((mode=="EXAMM8" || mode=="EXAMM9" || mode=="EXAMM10" || mode=="EXAMM11" || mode=="EXAMM12" || mode=="EXAMM13") && !CheckWorld())yield break;
+                if((mode=="EXAMM8" || mode=="EXAMM9" || mode=="EXAMM10" || mode=="EXAMM11" || mode=="EXAMM12" || mode=="EXAMM13" || mode=="EXAMM14") && !CheckWorld())yield break;
                 if(neural && (t.samples==0 || t.samples>16)){Debug.LogError(mode+" reload history invalid");Application.Quit(5);yield break;}
                 Debug.Log("SIFT | fresh reload "+mode);
                 if(index==checkOrder.Length-1){

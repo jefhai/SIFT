@@ -8,6 +8,10 @@
 > - **EXAMM** scenes are experiments. A fast model can still let grains overlap, enter the tray floor or stop in midair. The networks have no established real-world accuracy.
 > - **Testing is under development.** The chart uses one GPU, one bed and one scripted scoop path that we also used during development. Six runs per solver measure variation for the four latest comparisons. The eleven older rows use three archived runs each. They cannot establish general performance or physical accuracy.
 
+**EXAMM - 14** · [Results](Approaches/17-EXAMM-14/README.md) · [Sand experiments](Approaches/17-EXAMM-14/Sand/README.md) · [Training dashboard and motion replays](Approaches/17-EXAMM-14/Sand/Training.html)
+
+The Sand model averaged 0.09559 position RMSE in 3D versus 0.09891 for published TRACE. The paired interval includes a tie. In 2D it averaged 0.13669 versus 0.09326. The separate **F7** litter model improved controlled lift error by 5.15% over version 13 and increased GPU time by 9.56%. The historical scoop chart below runs through version 13. Open the dashboard from a local checkout to load its replay files.
+
 ![GPU time and contact measurements across Grain, compact TRACE and thirteen EXAMM versions](Documentation/Media/Solvers13/Comparison.svg)
 
 **EXAMM - 13 reduced severe overlaps during scooping, but lost support on a controlled lift.** Its mean GPU time was **18.53 ms** per frame for 1,850,398 grains, versus 25.50 ms for compact TRACE, 15.96 ms for EXAMM - 12 and 12.45 ms for Grain. The reduction versus TRACE was 27.31% on average and 12.29% at P95. Both missed the 30% goal. These timings exclude rendering.
@@ -189,15 +193,15 @@ Median peak kinetic energy was 2.014 times the reference. The median ratio of fi
 
 On a machine with the packaged Windows build, open **Play/Sift.exe**. For a fresh clone, open the repository in Unity 6000.5.6f1 and choose **Sift → Build Windows**. The repository includes the scene DLLs, compute shaders and initial bed. See the [build guide](Documentation/Development.md) for native compilation.
 
-The menu runs oldest first, with TRACE beside Grain. **2** loads Grain · GPU, **5** loads TRACE and **0** loads EXAMM - 7. Press **F1** for EXAMM - 8, **F2** for EXAMM - 9, **F3** for EXAMM - 10, **F4** for EXAMM - 11, **F5** for EXAMM - 12 or **F6** for EXAMM - 13. **Enter** still opens EXAMM - 2. Press **Esc** to switch scenes. Every scene starts with a fresh bed and cleared contact histories. The slat setting carries over.
+The menu runs oldest first, with TRACE beside Grain. **2** loads Grain · GPU, **5** loads TRACE and **0** loads EXAMM - 7. Press **F1** for EXAMM - 8, **F2** for EXAMM - 9, **F3** for EXAMM - 10, **F4** for EXAMM - 11, **F5** for EXAMM - 12, **F6** for EXAMM - 13 or **F7** for EXAMM - 14. **Enter** still opens EXAMM - 2. Press **Esc** to switch scenes. Every scene starts with a fresh bed and cleared contact histories. The slat setting carries over.
 
 Use **Tab** to change slats and local scoop substeps. In EXAMM - 10, **Motion model** selects DEM (default), Hybrid or MPM. Changing models resets the bed. In EXAMM - 7, **Neighbour attention** switches between learned and uniform contact weights while keeping the other learned models active. Press **R** to compare from a fresh bed. EXAMM - 5 and EXAMM - 6 have a separate learned-impulse switch.
 
 ## Cannonball mode
 
-In **any of the 16 scenes**, press **B** or choose **Cannonball** at the top. Orbit with right drag or the arrows. Click a point in the tray to launch a ball from that view, or press **Space** to aim at the centre. Hold either control to repeat indefinitely. Each new launch replaces the previous ball. Press **B** again for the scoop. The litter keeps its current shape until you reset it with **R**.
+In **any of the 17 scenes**, press **B** or choose **Cannonball** at the top. Orbit with right drag or the arrows. Click a point in the tray to launch a ball from that view, or press **Space** to aim at the centre. Hold either control to repeat indefinitely. Each new launch replaces the previous ball. Press **B** again for the scoop. The litter keeps its current shape until you reset it with **R**.
 
-Talus responds through its CPU height field. Grain, the local TRACE model and EXAMM - 1 through 12 use an explicit sphere contact step with their original grain solvers. EXAMM - 13 also feeds the sphere surface to its learned contact model. All three EXAMM - 10 variants are available. These experimental responses have no physical impact calibration.
+Talus responds through its CPU height field. Grain, the local TRACE model and EXAMM - 1 through 12 use an explicit sphere contact step with their original grain solvers. EXAMM - 13 and 14 also feed the sphere surface to its learned contact model. All three EXAMM - 10 variants are available. These experimental responses have no physical impact calibration.
 
 [Talus](Approaches/01-Talus/Impact/README.md) · [Earlier GPU solvers](Approaches/Impact/README.md) · [EXAMM - 13](Approaches/16-EXAMM-13/Impact/README.md) · [Rendered impact](Approaches/16-EXAMM-13/Impact/Impact.png)
 
@@ -231,6 +235,7 @@ Talus responds through its CPU height field. Grain, the local TRACE model and EX
 | F4 | Choose EXAMM - 11 from the menu |
 | F5 | Choose EXAMM - 12 from the menu |
 | F6 | Choose EXAMM - 13 from the menu |
+| F7 | Choose EXAMM - 14 from the menu |
 | B in any scene | Switch between scoop and cannonball |
 
 ## Scene archive
@@ -253,6 +258,7 @@ Talus responds through its CPU height field. Grain, the local TRACE model and EX
 | **14 · EXAMM - 11** | [Loss of support and learned motion](Approaches/14-EXAMM-11/README.md) | EXAMM11.dll revisits quiet grains and predicts release, flight and motion transfer at 400 Hz. |
 | **15 · EXAMM - 12** | [Recurrent transfer and column motion](Approaches/15-EXAMM-12/README.md) | EXAMM12.dll adds directed contact history, retrains grain motion and learns the response to falling neighbours at 400 Hz. |
 | **16 · EXAMM - 13** | [Load transport and release](Approaches/16-EXAMM-13/README.md) | EXAMM13.dll learns a motion-dependent output range for supported grains at 400 Hz. |
+| **17 · EXAMM - 14** | [Longer rollout training](Approaches/17-EXAMM-14/README.md) | EXAMM14.dll runs the 432-update litter checkpoint. The Sand study uses separate trained readouts. |
 
 The DLLs own the simulations. Unity passes the scoop pose and displays the resulting positions. The GPU solvers dispatch native Direct3D 11 compute shaders for contact detection, motion and tray and scoop constraints. The litter uses no Unity rigid bodies, colliders or PhysX contact solver.
 

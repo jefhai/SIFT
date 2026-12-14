@@ -1,0 +1,85 @@
+D3D11 device NVIDIA GeForce RTX 5070 Ti
+mode=removed samples=225 ball_mm=-1.0707,32.0000,-0.9880 shell=2912
+t_ms=0 fill=0 preimpact=26029 center8=0 center_top_mm=0.0000 current_sphere_mm=-1.0707,32.0000,-0.9880
+t_ms=50 fill=4209 preimpact=26029 center8=2 center_top_mm=1.2986 current_sphere_mm=0.0000,0.0000,0.0000
+group=0 n=2912 exact_still=567 lt10um=567 gt1mm=2108 down1mm=419 mean_motion_mm=2.6607 mean_delta_y_mm=0.0755
+group=2 n=48 exact_still=40 lt10um=40 gt1mm=6 down1mm=3 mean_motion_mm=0.3490 mean_delta_y_mm=-0.1586
+group=3 n=2864 exact_still=527 lt10um=527 gt1mm=2102 down1mm=416 mean_motion_mm=2.6994 mean_delta_y_mm=0.0795
+group=4 n=682 exact_still=357 lt10um=357 gt1mm=262 down1mm=112 mean_motion_mm=1.3396 mean_delta_y_mm=-0.3650
+group=5 n=837 exact_still=564 lt10um=564 gt1mm=165 down1mm=88 mean_motion_mm=0.4961 mean_delta_y_mm=-0.2516
+t_ms=100 fill=8898 preimpact=26029 center8=195 center_top_mm=14.3801 current_sphere_mm=0.0000,0.0000,0.0000
+group=0 n=2912 exact_still=479 lt10um=479 gt1mm=2424 down1mm=1744 mean_motion_mm=8.3203 mean_delta_y_mm=-2.0531
+group=2 n=48 exact_still=36 lt10um=36 gt1mm=10 down1mm=10 mean_motion_mm=1.7813 mean_delta_y_mm=-1.1307
+group=3 n=2864 exact_still=443 lt10um=443 gt1mm=2414 down1mm=1734 mean_motion_mm=8.4299 mean_delta_y_mm=-2.0686
+group=4 n=682 exact_still=309 lt10um=309 gt1mm=366 down1mm=348 mean_motion_mm=5.0890 mean_delta_y_mm=-2.7697
+group=5 n=837 exact_still=479 lt10um=479 gt1mm=350 down1mm=349 mean_motion_mm=3.1720 mean_delta_y_mm=-2.2828
+t_ms=250 fill=12162 preimpact=26029 center8=1428 center_top_mm=37.6285 current_sphere_mm=0.0000,0.0000,0.0000
+group=0 n=2912 exact_still=470 lt10um=470 gt1mm=2439 down1mm=1513 mean_motion_mm=16.6962 mean_delta_y_mm=-1.1895
+group=2 n=48 exact_still=35 lt10um=35 gt1mm=12 down1mm=11 mean_motion_mm=4.7079 mean_delta_y_mm=-2.5246
+group=3 n=2864 exact_still=435 lt10um=435 gt1mm=2427 down1mm=1502 mean_motion_mm=16.8971 mean_delta_y_mm=-1.1672
+group=4 n=682 exact_still=303 lt10um=303 gt1mm=377 down1mm=349 mean_motion_mm=10.8704 mean_delta_y_mm=-4.6545
+group=5 n=837 exact_still=470 lt10um=470 gt1mm=364 down1mm=364 mean_motion_mm=7.8309 mean_delta_y_mm=-4.8384
+t_ms=500 fill=12143 preimpact=26029 center8=1262 center_top_mm=30.7967 current_sphere_mm=0.0000,0.0000,0.0000
+group=0 n=2912 exact_still=467 lt10um=467 gt1mm=2443 down1mm=1614 mean_motion_mm=15.7668 mean_delta_y_mm=-1.9424
+group=2 n=48 exact_still=35 lt10um=35 gt1mm=12 down1mm=11 mean_motion_mm=4.7117 mean_delta_y_mm=-2.6682
+group=3 n=2864 exact_still=432 lt10um=432 gt1mm=2431 down1mm=1603 mean_motion_mm=15.9520 mean_delta_y_mm=-1.9303
+group=4 n=682 exact_still=301 lt10um=301 gt1mm=379 down1mm=359 mean_motion_mm=10.7807 mean_delta_y_mm=-5.0730
+group=5 n=837 exact_still=467 lt10um=467 gt1mm=368 down1mm=368 mean_motion_mm=7.5693 mean_delta_y_mm=-5.1372
+D3D11 device NVIDIA GeForce RTX 5070 Ti
+mode=away samples=225 ball_mm=-1.0592,32.0000,-1.0083 shell=2935
+t_ms=0 fill=0 preimpact=26027 center8=1 center_top_mm=1.0936 current_sphere_mm=-1.0592,32.0000,-1.0083
+t_ms=50 fill=3851 preimpact=26027 center8=1 center_top_mm=1.0936 current_sphere_mm=600.0000,287.7417,0.0000
+group=0 n=2935 exact_still=639 lt10um=639 gt1mm=2071 down1mm=373 mean_motion_mm=2.5767 mean_delta_y_mm=0.1128
+group=1 n=2 exact_still=0 lt10um=0 gt1mm=1 down1mm=1 mean_motion_mm=0.7090 mean_delta_y_mm=-0.6639
+group=2 n=39 exact_still=30 lt10um=30 gt1mm=8 down1mm=4 mean_motion_mm=0.7560 mean_delta_y_mm=-0.2894
+group=3 n=2894 exact_still=609 lt10um=609 gt1mm=2062 down1mm=368 mean_motion_mm=2.6025 mean_delta_y_mm=0.1188
+group=4 n=641 exact_still=381 lt10um=381 gt1mm=204 down1mm=96 mean_motion_mm=1.1674 mean_delta_y_mm=-0.3539
+group=5 n=827 exact_still=610 lt10um=610 gt1mm=136 down1mm=95 mean_motion_mm=0.4828 mean_delta_y_mm=-0.2643
+t_ms=100 fill=8707 preimpact=26027 center8=79 center_top_mm=11.9045 current_sphere_mm=600.0000,250.9667,0.0000
+group=0 n=2935 exact_still=480 lt10um=480 gt1mm=2440 down1mm=1642 mean_motion_mm=8.2592 mean_delta_y_mm=-1.7002
+group=1 n=2 exact_still=0 lt10um=0 gt1mm=1 down1mm=1 mean_motion_mm=3.4106 mean_delta_y_mm=-3.0535
+group=2 n=39 exact_still=26 lt10um=26 gt1mm=13 down1mm=13 mean_motion_mm=2.9104 mean_delta_y_mm=-1.6244
+group=3 n=2894 exact_still=454 lt10um=454 gt1mm=2426 down1mm=1628 mean_motion_mm=8.3346 mean_delta_y_mm=-1.7003
+group=4 n=641 exact_still=313 lt10um=313 gt1mm=325 down1mm=308 mean_motion_mm=4.6106 mean_delta_y_mm=-2.4119
+group=5 n=827 exact_still=480 lt10um=480 gt1mm=332 down1mm=332 mean_motion_mm=2.9044 mean_delta_y_mm=-2.0792
+t_ms=250 fill=12054 preimpact=26027 center8=1473 center_top_mm=36.5401 current_sphere_mm=600.0000,24.7461,0.0000
+group=0 n=2935 exact_still=462 lt10um=462 gt1mm=2466 down1mm=1419 mean_motion_mm=17.3297 mean_delta_y_mm=-0.9517
+group=1 n=2 exact_still=0 lt10um=0 gt1mm=1 down1mm=1 mean_motion_mm=8.7714 mean_delta_y_mm=-6.4508
+group=2 n=39 exact_still=25 lt10um=25 gt1mm=14 down1mm=14 mean_motion_mm=7.2167 mean_delta_y_mm=-3.0709
+group=3 n=2894 exact_still=437 lt10um=437 gt1mm=2451 down1mm=1404 mean_motion_mm=17.4719 mean_delta_y_mm=-0.9194
+group=4 n=641 exact_still=306 lt10um=306 gt1mm=333 down1mm=301 mean_motion_mm=10.4528 mean_delta_y_mm=-4.1945
+group=5 n=827 exact_still=462 lt10um=462 gt1mm=358 down1mm=358 mean_motion_mm=7.8463 mean_delta_y_mm=-4.7910
+t_ms=500 fill=12042 preimpact=26027 center8=1326 center_top_mm=30.3189 current_sphere_mm=600.0000,21.0000,0.0000
+group=0 n=2935 exact_still=462 lt10um=462 gt1mm=2466 down1mm=1507 mean_motion_mm=16.5551 mean_delta_y_mm=-1.6182
+group=1 n=2 exact_still=0 lt10um=0 gt1mm=1 down1mm=1 mean_motion_mm=9.1436 mean_delta_y_mm=-6.6712
+group=2 n=39 exact_still=25 lt10um=25 gt1mm=14 down1mm=14 mean_motion_mm=7.3055 mean_delta_y_mm=-3.3130
+group=3 n=2894 exact_still=437 lt10um=437 gt1mm=2451 down1mm=1492 mean_motion_mm=16.6848 mean_delta_y_mm=-1.5919
+group=4 n=641 exact_still=306 lt10um=306 gt1mm=333 down1mm=309 mean_motion_mm=10.3710 mean_delta_y_mm=-4.5558
+group=5 n=827 exact_still=462 lt10um=462 gt1mm=358 down1mm=358 mean_motion_mm=7.6178 mean_delta_y_mm=-5.0211
+D3D11 device NVIDIA GeForce RTX 5070 Ti
+mode=held samples=225 ball_mm=-1.0917,32.0000,-1.0227 shell=2924
+t_ms=0 fill=0 preimpact=26020 center8=0 center_top_mm=0.0000 current_sphere_mm=-1.0917,32.0000,-1.0227
+t_ms=50 fill=0 preimpact=26020 center8=0 center_top_mm=0.0000 current_sphere_mm=-1.0860,32.0000,-1.0167
+group=0 n=2924 exact_still=366 lt10um=2561 gt1mm=0 down1mm=0 mean_motion_mm=0.0072 mean_delta_y_mm=0.0003
+group=2 n=42 exact_still=12 lt10um=33 gt1mm=0 down1mm=0 mean_motion_mm=0.0083 mean_delta_y_mm=0.0024
+group=3 n=2882 exact_still=354 lt10um=2528 gt1mm=0 down1mm=0 mean_motion_mm=0.0072 mean_delta_y_mm=0.0003
+group=4 n=674 exact_still=115 lt10um=600 gt1mm=0 down1mm=0 mean_motion_mm=0.0071 mean_delta_y_mm=0.0003
+group=5 n=817 exact_still=239 lt10um=761 gt1mm=0 down1mm=0 mean_motion_mm=0.0058 mean_delta_y_mm=0.0004
+t_ms=100 fill=0 preimpact=26020 center8=0 center_top_mm=0.0000 current_sphere_mm=-1.0881,32.0000,-1.0207
+group=0 n=2924 exact_still=366 lt10um=2469 gt1mm=0 down1mm=0 mean_motion_mm=0.0066 mean_delta_y_mm=0.0008
+group=2 n=42 exact_still=12 lt10um=33 gt1mm=0 down1mm=0 mean_motion_mm=0.0073 mean_delta_y_mm=0.0035
+group=3 n=2882 exact_still=354 lt10um=2436 gt1mm=0 down1mm=0 mean_motion_mm=0.0066 mean_delta_y_mm=0.0008
+group=4 n=674 exact_still=115 lt10um=589 gt1mm=0 down1mm=0 mean_motion_mm=0.0070 mean_delta_y_mm=0.0016
+group=5 n=817 exact_still=239 lt10um=752 gt1mm=0 down1mm=0 mean_motion_mm=0.0056 mean_delta_y_mm=0.0014
+t_ms=250 fill=0 preimpact=26020 center8=0 center_top_mm=0.0000 current_sphere_mm=-1.0878,32.0000,-1.0198
+group=0 n=2924 exact_still=366 lt10um=2268 gt1mm=1 down1mm=0 mean_motion_mm=0.0126 mean_delta_y_mm=0.0007
+group=2 n=42 exact_still=12 lt10um=33 gt1mm=0 down1mm=0 mean_motion_mm=0.0086 mean_delta_y_mm=0.0042
+group=3 n=2882 exact_still=354 lt10um=2235 gt1mm=1 down1mm=0 mean_motion_mm=0.0127 mean_delta_y_mm=0.0007
+group=4 n=674 exact_still=115 lt10um=568 gt1mm=1 down1mm=0 mean_motion_mm=0.0107 mean_delta_y_mm=0.0028
+group=5 n=817 exact_still=239 lt10um=734 gt1mm=1 down1mm=0 mean_motion_mm=0.0085 mean_delta_y_mm=0.0018
+t_ms=500 fill=0 preimpact=26020 center8=0 center_top_mm=0.0000 current_sphere_mm=-1.0875,32.0000,-1.0195
+group=0 n=2924 exact_still=366 lt10um=2186 gt1mm=1 down1mm=0 mean_motion_mm=0.0156 mean_delta_y_mm=0.0006
+group=2 n=42 exact_still=12 lt10um=33 gt1mm=0 down1mm=0 mean_motion_mm=0.0094 mean_delta_y_mm=0.0046
+group=3 n=2882 exact_still=354 lt10um=2153 gt1mm=1 down1mm=0 mean_motion_mm=0.0157 mean_delta_y_mm=0.0006
+group=4 n=674 exact_still=115 lt10um=556 gt1mm=1 down1mm=0 mean_motion_mm=0.0128 mean_delta_y_mm=0.0038
+group=5 n=817 exact_still=239 lt10um=718 gt1mm=1 down1mm=0 mean_motion_mm=0.0100 mean_delta_y_mm=0.0025

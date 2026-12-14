@@ -130,12 +130,17 @@ public sealed class ScenePhysics : IDisposable {
                 "EXAMM11"=>"14-EXAMM-11",
                 "EXAMM12"=>"15-EXAMM-12",
                 "EXAMM13"=>"16-EXAMM-13",
+                "EXAMM14"=>"17-EXAMM-14",
                 _=>throw new InvalidOperationException("Unknown approach "+name)
             };
             string dir=Path.Combine(root,folder);
             // The player extensions retain each solver's own simulation.
             // Offline benchmarks continue to load the original DLLs directly.
-            string fileName=Path.Combine(dir,name=="EXAMM13"?"Impact13.dll":name+"Impact.dll");
+            string fileName=Path.Combine(dir,name switch {
+                "EXAMM13"=>"Impact13.dll",
+                "EXAMM14"=>"Impact14.dll",
+                _=>name+"Impact.dll"
+            });
             if(!code.TryGetValue(fileName,out module)){
                 module=LoadLibraryW(fileName);
                 if(module==IntPtr.Zero)throw new Exception("Could not load "+Path.GetFileName(fileName)+" ("+Marshal.GetLastWin32Error()+")");

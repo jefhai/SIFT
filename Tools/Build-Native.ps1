@@ -42,5 +42,6 @@ try {
 & "$PSScriptRoot/Build-EXAMM11.ps1" -Compiler $Compiler
 & "$PSScriptRoot/Build-EXAMM12.ps1" -Compiler $Compiler
 & "$PSScriptRoot/Build-EXAMM13.ps1" -Compiler $Compiler
+& "$PSScriptRoot/Build-EXAMM14.ps1" -Compiler $Compiler
 & "$PSScriptRoot/Build-TalusImpact.ps1" -Compiler $Compiler -Check:$Check
 & "$PSScriptRoot/Build-Impact.ps1" -Compiler $Compiler -Check:$Check
