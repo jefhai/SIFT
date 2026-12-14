@@ -1,4 +1,4 @@
-import {makeGlass} from './glass.js'
+import {makeGlass} from './glass.js?v=30'
 import {loadMeshes} from './assets/meshes/meshes.js'
 import {makeSphere} from './assets/meshes/sphere.js'
 export const zero=[0,0,0], unit=[0,0,0,1]
@@ -74,7 +74,7 @@ export async function createRenderer(device,canvas,phone){
   }
   return rooms.get(tall)
  }
- const [module,models,initial]=await Promise.all([shader(device,'renderer',28),loadMeshes(),background(innerWidth<.96*innerHeight).ready])
+ const [module,models,initial]=await Promise.all([shader(device,'renderer',30),loadMeshes(),background(innerWidth<.96*innerHeight).ready])
  models.sphere=makeSphere();models.glass=makeGlass()
  const context=canvas.getContext('webgpu')
  const format=navigator.gpu.getPreferredCanvasFormat()

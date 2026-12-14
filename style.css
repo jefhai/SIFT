@@ -13,6 +13,10 @@ a{color:var(--dark);text-underline-offset:4px}
 #view,#glview{object-fit:cover}
 #view{display:block;touch-action:none}
 #intro{display:grid;place-items:center;overflow:hidden}
+/* The tray sits to the right of the cat. Match the camera's framing
+   change from width-limited portrait to height-limited landscape. */
+#siftTitle{position:absolute;pointer-events:none;left:calc(50% + min(16vw,25dvh));top:max(env(safe-area-inset-top),50% - min(38vw,44dvh));transform:translateX(-50%);width:min(54vw,50dvh);filter:drop-shadow(0 .65vh .4vh #193c662e)}
+#siftTitle img{display:block;width:100%;height:auto}
 /* A still is used only if neither live renderer is available. */
 #intro.fallback{background:#e5b274 url(assets/cover-tall.webp) center 36%/cover no-repeat}
 @media(min-aspect-ratio:22/25){#intro.fallback{background-image:url(assets/cover-square.webp);background-position:center}}
@@ -296,6 +300,9 @@ body:has(#menu:not([hidden])){
 .compact #slow{font-size:12px;top:calc(max(8px,env(safe-area-inset-top)) + 50px);padding:10px;width:min(320px,94%)}
 .compact #dismiss{min-height:36px}
 .compact #sound{top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));font-size:12px;min-height:40px}
+@media(min-aspect-ratio: 9/10) and (max-aspect-ratio: 19/10) and (max-width: 1130px){
+ #intro #sound{left:max(10px,env(safe-area-inset-left));right:auto}
+}
 @media(max-width:360px){
  .compact #topBar{gap:5px;font-size:12px;padding:1px 6px}
  .compact #topBar select{font-size:13px}

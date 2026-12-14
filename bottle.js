@@ -15,14 +15,19 @@ const outlet=.277, gravity=9.81;
 // sample. Bound any longer catch-up so the upload stays inside the neck.
 const pourWindow=12/480;
 
-// Keep the volume of dispensed grains nearly constant across budgets. The
-// lightest preset uses 3/4 of the 600k count with 4/3 of its mean grain
-// volume. Its upper radius stays inside the 1.533 mm contact search margin.
+// Two grades of litter, with radii in metres. Match the mean cubed radius
+// times capacity across budgets (~1.79 L of solid grains). The largest
+// grain stays inside the solver's 1.533 mm contact search margin.
 const bottleProfiles={
-  300000:  {capacity:135168,low:.00148,high:.00153,supply:.00153},
-  600000:  {capacity:180224,low:.00127,high:.00146,supply:.00143},
-  1850398: {capacity:524288,low:.00087,high:.001055,supply:.00103}
+  300000:  {capacity:135168,fines:.125,low:.0009, fineMax:.0011, coarseMin:.00150, high:.00153, supply:.00146},
+  600000:  {capacity:180224,fines:.25, low:.0009, fineMax:.0011, coarseMin:.001369,high:.00146, supply:.001335},
+  1850398: {capacity:524288,fines:.50, low:.00081,fineMax:.00087,coarseMin:.00097, high:.001055,supply:.00094}
 };
+function grainRadius(profile,u) {
+  const {fines,low,fineMax,coarseMin,high}=profile;
+  return u<fines ? low+(fineMax-low)*u/fines :
+    coarseMin+(high-coarseMin)*(u-fines)/(1-fines);
+}
 function profileFor(limit) {
   const profile=bottleProfiles[limit===true?600000:limit===false?1850398:limit];
   if (!profile) throw RangeError('Unknown bottle grain limit');
@@ -41,8 +46,8 @@ function generator(seed) {
 
 // Only the visible surface and top of the upper reservoir need rendering.
 // This is a supply indicator. The solver owns every grain after dispensing.
-function reservoir(radius) {
-  const points=[], random=generator(0x58221);
+function reservoir(profile) {
+  const points=[], random=generator(0x58221), radius=profile.supply;
   const step=radius*1.39, limit=Math.ceil(.051/step);
   for (let j=-limit;j<=limit;j++) {
     const elevation=j*step;
@@ -55,7 +60,7 @@ function reservoir(radius) {
       if (elevation>surface || r2>.051**2) continue;
       if (elevation<surface-3.8*radius && elevation>-.044 && r2<(.051-3.6*radius)**2) continue;
       points.push(x+step*.17*(random()-.5),.36+elevation+step*.17*(random()-.5),
-        z+step*.17*(random()-.5),radius*(.91+.2*random()));
+        z+step*.17*(random()-.5),grainRadius(profile,random()));
     }
   }
   // Fill the visible stem down to the upper collar. The live stream starts
@@ -66,7 +71,7 @@ function reservoir(radius) {
     for (let i=-n;i<=n;i++)
     for (let k=-n;k<=n;k++) {
       if (((j+i+k)&1) || (i*i+k*k)*step*step>width*width) continue;
-      points.push(i*step,y,k*step,radius);
+      points.push(i*step,y,k*step,grainRadius(profile,random()));
     }
   }
   return new Float32Array(points);
@@ -105,14 +110,13 @@ export class Bottle {
     this.offset=0;
     this.lane=this.angle=this.next=0;
     this.random=generator(0xf2874d21);
-    this.low=profile.low;
-    this.high=profile.high;
-    const spacing=2*this.high+.0001, pitch=2*this.high+.0009;
+    this.profile=profile;
+    const spacing=2*profile.high+.0001, pitch=2*profile.high+.0009;
     const feed=solver.hz===120 ? .1656 : solver.hz===400 ? .312 : .46;
     this.sites=inlet(spacing,pitch);
     this.interval=spacing/(feed*this.sites.length);
     this.speed=feed*pitch/spacing;
-    this.supply=reservoir(profile.supply);
+    this.supply=reservoir(profile);
     this.deformed=new Float32Array(this.supply.length);
     this.factors=new Float32Array(this.supply.length/4);
     for (let i=0;i<this.factors.length;i++)
@@ -171,7 +175,7 @@ export class Bottle {
       const speed=this.speed+.024*(this.random()-.5);
       this.packet[j+1]=outlet-age*(speed+.5*gravity*age);
       this.packet[j+2]=s*x+c*z+.00014*(this.random()-.5);
-      this.packet[j+3]=this.low+this.random()*(this.high-this.low);
+      this.packet[j+3]=grainRadius(this.profile,this.random());
       this.speeds[n++]=speed+gravity*age;
       this.lane=(this.lane+1)%this.sites.length;
       this.angle+=.006/this.sites.length;

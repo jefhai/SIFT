@@ -16,13 +16,17 @@ export function makeGlass(){
    }
   }
  }
- const body=[[.1,-6],[52,-6],[66,-8],[72,-8],[75,-6],[77,-2],[77,3],[77,11],[77,176]]
+ const body=[[0,-6],[52,-6],[66,-8],[72,-8],[75,-6],[77,-2],[77,3],[77,11],[77,176]]
  for(let k=0;k<=30;k++){
   const t=k/30
   body.push([77-51*t*t*(3-2*t),180+58*t])
  }
  lathe([...body,[26,266],[27,267],[29,269],[29,276],[27,278],[25,279],[23,278],[23,268]],0)
- lathe([[72,-4],[74,-1],[74,4],[72,6],[65,5],[48,2],[.1,2]],0)
+ // BottleProject and the native floor contacts use y=0 with a 74 mm
+ // bore. Keep the glass thickness and the rounded foot below this plane.
+ // Separate the disk from the bevel so its normal stays vertical to the rim.
+ lathe([[72,-4],[74,-1],[74,0]],0)
+ lathe([[74,0],[0,0]],0)
  lathe([[23,278],[24,281],[23,288],[15,293],[12,300],[12,308],[17,311],[21,312]],1)
  lathe(Array.from({length:48},(_,k)=>{
    const a=-1.24+2.809*k/47

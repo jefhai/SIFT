@@ -83,7 +83,10 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
  let c=corner[vert%6u];
  let h=hash(id+15u);let b=hash(id+1399u);let a=hash(id+863u);
  let shape=vec2f(c.x*(.96+.10*b)+c.y*(a-.5)*.21,c.y*(.91+.15*a));
- let p=g.xyz+(shape.x*v.side.xyz+shape.y*v.up.xyz)*g.w*1.09-v.front.xyz*g.w*.33;
+ var p=g.xyz+(shape.x*v.side.xyz+shape.y*v.up.xyz)*g.w*1.09-v.front.xyz*g.w*.33;
+ // The irregular sprite extends past the sphere used by the solver.
+ // Keep its lower edge on the inside of the bottle floor at any view angle.
+ if(v.settings.x==3. && g.y<1.55*g.w){p.y=max(g.y-g.w,p.y);}
  var col=mix(vec3f(.55,.51,.46),vec3f(.875,.84,.77),b);
  if(instances[batch].scale.w>.5){
    let packed=colors[id];
@@ -219,5 +222,10 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
  let alpha=select(clamp(intensity+glint*.83,.025,.99),1.,ring);
  let steel=tint*(.86+max(0.,dot(v.light.xyz,N))*.33)+.11*abs(a);
  let col=mix(select(tint,steel,ring),vec3f(1.),clamp(glint*1.57+.18*max(0.,a),0.,1.));
+ // Receive grain shadows on the inner disk at the actual contact plane.
+ if(v.settings.w==0. && N.y>.999 && abs(i.world.y)<.00001){
+   let cover=1.-shadow(i.world,.00015);
+   return vec4f(col*(1.-.55*cover),mix(alpha,.90,cover));
+ }
  return vec4f(col,alpha);
 }

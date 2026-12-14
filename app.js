@@ -2,12 +2,12 @@ import {opening} from './intro.js?v=28'
 import {binTarget,dishTarget} from './patrol-layout.js?v=14'
 import {compact,camera,sizeCamera,zoomBy} from './layout.js?v=25'
 import {FreeCamera,bindFlightPad} from './free-camera.js?v=27'
-import {createRenderer,center,attitude,clamp} from './render.js?v=28'
+import {createRenderer,center,attitude,clamp} from './render.js?v=30'
 import {loadBed,figureCount} from './assets/figures/figures.js?v=23'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=29'
 import {CatDrop,coats,dropSlots} from './cat.js?v=27'
 import {Cleanup} from './cleanup.js?v=14'
-import {Bottle,palette,bottleCapacity} from './bottle.js?v=29'
+import {Bottle,palette,bottleCapacity} from './bottle.js?v=30'
 import {Research} from './research.js?v=13'
 import {Impact} from './impact.js?v=8'
 
@@ -249,7 +249,7 @@ $('sound').onclick=async()=>{
 function reveal(){
  if($('intro').hidden||$('loading').hidden)return
  progress(100,'Ready')
- $('loading').hidden=true;$('start').hidden=false
+ $('loading').hidden=true;$('siftTitle').hidden=$('start').hidden=false
  $('sound').hidden=!intro&&!alternative
 }
 async function useAlternative(){
@@ -292,7 +292,7 @@ async function boot(){
   device.onuncapturederror=e=>{if(!problem)fail(e.error)}
   loaded=true;checks.set('Opening renderer','WebGPU')
   text('statusText','WebGPU + WASM');$('status').classList.add('ok')
-  await $('start').querySelector('img').decode().catch(()=>{})
+  await Promise.allSettled([...document.querySelectorAll('#siftTitle img,#start img')].map(img=>img.decode()))
  }catch(e){
   problem=e.message;console.warn(e);text('statusText','Browser check')
   progress(Math.max(30,$('progress').value),'Preparing the opening scene…')
