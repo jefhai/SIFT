@@ -2,6 +2,8 @@
 
 **An experimental solver for 1,850,398 grains.** Select **F6** in the SIFT menu. **F5** opens EXAMM - 12 and **5** opens the local TRACE comparison. All three load separate DLLs and start with identical grain IDs, positions and radii.
 
+**Cannonball mode** is available from the toolbar or **B**. It shares the running bed with the scoop. See [controls, coupling and impact checks](Impact/README.md). All timing and accuracy results below refer to the original scoop protocol.
+
 **The pile still rises when the scoop stops.** Tracking the grains shows a loss of mass over the deck during the rise. Changing the network reduced compression but also changed pickup substantially. A second test with an identical starting load exposed premature drainage. Version 13 missed both the position accuracy and GPU timing goals.
 
 ![EXAMM - 13 at the first hold frame in the Windows player](Results/Lift.png)

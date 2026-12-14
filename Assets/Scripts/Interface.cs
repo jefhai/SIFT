@@ -147,13 +147,24 @@ public partial class Studio {
             }
             Say(0,Height-116,Width,30,details,contactStats && Width<1300?14:16,detailColor,mono,TextAnchor.MiddleCenter);
         }
+        if(supportsBall){
+            float tools=490;
+            Box(tools,27,269,49,Paper,12);
+            if(Button(tools+4,31,94,41,"Scoop",!ballMode) && ballMode)swapTool=true;
+            if(Button(tools+101,31,164,41,"Cannonball   B",ballMode) && !ballMode)swapTool=true;
+        }
         if(Button(right-315,27,90,49,"Reset"))ResetWorld();
-        if(Button(right-215,27,91,49,paused?"Play":"Pause"))paused=!paused;
+        if(Button(right-215,27,91,49,paused?"Play":"Pause")){paused=!paused;ClearLaunch();}
         if(Button(right-114,27,114,49,"Settings",true))ToggleSettings();
         Box(30,Height-76,Width-60,50,Ink,13);
         string[] key={"LMB","RMB","WHEEL","SPACE","T","TAB"};
         string[] act={"Dig & release","Orbit","Zoom","Shake","Tip","Controls"};
         float[] factors={.215f,.154f,.175f,.18f,.11f,.166f};
+        if(ballMode){
+            key=new[]{"LMB","RMB","WHEEL","SPACE","B","TAB"};
+            act=new[]{"Launch / hold","Orbit","Zoom","Fire centre","Scoop","Controls"};
+            factors=new[]{.215f,.15f,.16f,.20f,.12f,.155f};
+        }
         float x=53;
         for(int i=0;i<key.Length;i++){
             float kw=key[i].Length*9+16;
@@ -163,7 +174,7 @@ public partial class Studio {
             x+=(Width-91)*factors[i];
         }
         float gap=109f/(slats+1)-3;
-        Say(35,Height-116,410,30,$"{slats} slats    /    {gap:F2} mm gap",16,Ink,bold);
+        Say(35,Height-116,410,30,ballMode?"Unlimited rounds    /    Hold to repeat":$"{slats} slats    /    {gap:F2} mm gap",16,Ink,bold);
         Say(Width-384,Height-116,349,30,(tilt?gyro.Source+"   /   ":"")+$"{fps:F0} fps",16,Muted,mono,TextAnchor.MiddleRight);
         if(paused&&!settings)Say(Width/2-54,87,108,30,"PAUSED",16,Ink,bold,TextAnchor.MiddleCenter);
     }
@@ -179,6 +190,12 @@ public partial class Studio {
         x+=30;
         Say(x,y+22,280,46,"Settings",32,Ink,bold);
         if(Button(x+305,y+27,77,40,"Done",true))ToggleSettings();
+        if(ballMode){
+            Say(x,y+93,340,30,"Cannonball",21,Ink,bold);
+            Say(x,y+130,375,29,"Aim with the pointer and click to launch.",17,Ink);
+            Say(x,y+158,375,29,"Hold for unlimited rounds. Each launch",17,Muted);
+            Say(x,y+184,375,29,"replaces the last ball and keeps the bed.",17,Muted);
+        }else{
         Say(x,y+93,250,30,"Scoop slats",19,Ink,bold);
         Say(x+260,y+93,122,30,slats.ToString(),22,Ink,mono,TextAnchor.MiddleRight);
         float sx=x+55,sy=y+150;
@@ -192,6 +209,7 @@ public partial class Studio {
             SetSlats(Mathf.RoundToInt((Event.current.mousePosition.x-sx)/272*18)+5);Event.current.Use();
         }
         Say(x,y+180,390,24,$"{109f/(slats+1)-3:F2} mm openings   ·   3 mm bars",16,Muted);
+        }
         Box(x,y+224,382,1,Warm);
         Say(x,y+241,290,29,"Gyro orbit",19,Ink,bold);
         Say(x,y+268,245,28,gyro.Source,16,Muted);
@@ -225,6 +243,10 @@ public partial class Studio {
         Say(x,y+325,390,38,"Controls",21,Ink,bold);
         string[] names={"Drag to dig, release to lift","Move across tray","Lower / raise","Turn / tilt","Shake / pour","Orbit / zoom","Toggle gyro / calibrate","Reset camera / refill","Pause / return to scenes"};
         string[] keys={"LEFT MOUSE","W A S D","Q  E","Z C  /  X V","SPACE  /  T","RMB  /  WHEEL","G  /  H","HOME  /  R","P  /  ESC"};
+        if(ballMode){
+            names=new[]{"Launch at pointer","Repeat","Launch at centre","Switch to scoop","Orbit / zoom","Orbit with keyboard","Toggle gyro / calibrate","Reset camera / refill","Pause / return to scenes"};
+            keys=new[]{"LEFT MOUSE","HOLD","SPACE","B","RMB  /  WHEEL","ARROWS","G  /  H","HOME  /  R","P  /  ESC"};
+        }
         for(int i=0;i<names.Length;i++){
             Say(x,y+370+34*i,268,32,names[i],17,Ink);
             Say(x+232,y+370+34*i,150,32,keys[i],16,Sea,mono,TextAnchor.MiddleRight);

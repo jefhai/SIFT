@@ -22,3 +22,4 @@ try {
     }
     Copy-Item -LiteralPath "$payload/02-Grain/Bed.bin" -Destination "$out/Bed.bin" -Force
 } finally {Pop-Location}
+& "$PSScriptRoot/Build-Impact13.ps1" -Compiler $cc

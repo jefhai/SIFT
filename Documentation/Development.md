@@ -24,6 +24,8 @@ Build EXAMM - 12 with `./Tools/Build-EXAMM12.ps1 -Compiler clang++.exe`. Keep ve
 
 Build EXAMM - 13 with `./Tools/Build-EXAMM13.ps1 -Compiler clang++.exe`. Keep versions 10 through 12 for shared inference code and the original Grain bed for initialization. Select F6 from the menu. See [training and measurements](../Approaches/16-EXAMM-13/README.md) for the frozen fit, compared checkpoints and limitations.
 
+The build also runs [Build-Impact13.ps1](../Tools/Build-Impact13.ps1). The player opens Impact13.dll and uses the same five scoop kernels. Its additional GPU path supports the **B** toggle without creating a new grain buffer. Offline benchmarks still load EXAMM13.dll directly. See the [impact checks](../Approaches/16-EXAMM-13/Impact/README.md) for the native and in-player test commands.
+
 Build the eleventh scene with `./Tools/Build-EXAMM8.ps1 -Compiler clang++.exe`. Its two GPU kernels run a learned 120 Hz displacement model with no subsequent contact correction. See [training, validation and shader checks](../Approaches/11-EXAMM-8/README.md) and the [ten-solver timing protocol](Media/Solvers/README.md).
 
 For the tenth scene, run `./Tools/Build-EXAMM7.ps1 -Compiler clang++.exe -Check`. This verifies the frozen model hashes and exercises the five compute kernels with D3D11 WARP. See the [EXAMM - 7 instructions](../Approaches/10-EXAMM-7/README.md) for the GPU and Sand evaluations.

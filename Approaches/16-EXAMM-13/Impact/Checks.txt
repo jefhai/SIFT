@@ -1,0 +1,52 @@
+D3D11 device NVIDIA GeForce RTX 5070 Ti
+empty tick=24 xyz_mm=0.0000,0.0000,0.0000 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=52.6275 top_id=1839851 moved1mm=268 max_move_mm=2.8982 sphere_inside=0 max_depth_mm=0.0000
+D3D11 device NVIDIA GeForce RTX 5070 Ti
+raised-control tick=24 xyz_mm=0.0000,0.0000,0.0000 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=52.6275 top_id=1839851 moved1mm=268 max_move_mm=2.8982 sphere_inside=0 max_depth_mm=0.0000
+paired tick=24 scope=whole delta_over1mm=0
+vertical-6 tick=78 xyz_mm=0.0000,132.3174,0.0000 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=52.6275 top_id=1839851 moved1mm=269 max_move_mm=2.8982 sphere_inside=0 max_depth_mm=0.0000
+vertical-9 tick=102 xyz_mm=-0.2985,43.2417,-0.2601 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=52.7528 top_id=1835533 moved1mm=31645 max_move_mm=44.9545 sphere_inside=0 max_depth_mm=0.0000
+vertical-11 tick=118 xyz_mm=-0.6026,35.1278,-0.5050 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=52.7688 top_id=1836324 moved1mm=77850 max_move_mm=53.0993 sphere_inside=0 max_depth_mm=0.0000
+vertical-15 tick=150 xyz_mm=-1.0443,32.1210,-0.9873 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=52.6275 top_id=1839851 moved1mm=124694 max_move_mm=56.2730 sphere_inside=117 max_depth_mm=2.1536
+vertical tick=270 xyz_mm=-1.0765,32.0000,-1.0115 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=52.6275 top_id=1839851 moved1mm=133249 max_move_mm=56.4536 sphere_inside=0 max_depth_mm=0.3878
+vertical centre_y_range_mm=32.0000..278.6089
+raised-control tick=270 xyz_mm=0.0000,0.0000,0.0000 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=52.6275 top_id=1839851 moved1mm=269 max_move_mm=2.8982 sphere_inside=0 max_depth_mm=0.0000
+paired tick=270 scope=central50mm delta_over1mm=83538
+oblique-6 tick=340 xyz_mm=-58.2501,77.1943,50.5002 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=52.6275 top_id=1839851 moved1mm=134000 max_move_mm=56.4536 sphere_inside=0 max_depth_mm=0.0000
+oblique-9 tick=364 xyz_mm=-32.2499,36.3497,36.4232 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=56.8984 top_id=1838740 moved1mm=165730 max_move_mm=56.8199 sphere_inside=0 max_depth_mm=0.0000
+oblique-11 tick=380 xyz_mm=-25.4124,34.6350,31.6538 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=58.7076 top_id=1687197 moved1mm=179817 max_move_mm=62.9515 sphere_inside=0 max_depth_mm=0.2258
+oblique-15 tick=412 xyz_mm=-17.6005,32.0000,25.7088 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=62.0817 top_id=1737616 moved1mm=192568 max_move_mm=74.0929 sphere_inside=11 max_depth_mm=1.4241
+oblique tick=484 xyz_mm=-16.1142,32.0000,23.2180 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=56.3549 top_id=1586611 moved1mm=195424 max_move_mm=86.7765 sphere_inside=0 max_depth_mm=0.3779
+oblique centre_y_range_mm=32.0000..200.4839
+rim-6 tick=538 xyz_mm=242.8825,157.7718,20.0000 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=53.5490 top_id=1636228 moved1mm=195791 max_move_mm=95.3578 sphere_inside=0 max_depth_mm=0.0000
+rim-9 tick=562 xyz_mm=220.1329,132.2816,20.0000 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=53.5188 top_id=1836867 moved1mm=195831 max_move_mm=95.4575 sphere_inside=0 max_depth_mm=0.0000
+rim-11 tick=578 xyz_mm=205.3457,102.5659,20.0000 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=53.5188 top_id=1836867 moved1mm=195857 max_move_mm=95.4625 sphere_inside=0 max_depth_mm=0.0000
+rim-15 tick=610 xyz_mm=181.6253,42.2749,20.0767 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=56.0375 top_id=1835883 moved1mm=244160 max_move_mm=95.4484 sphere_inside=0 max_depth_mm=0.0000
+rim tick=658 xyz_mm=174.1627,32.0000,20.3720 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=58.4315 top_id=1835073 moved1mm=319222 max_move_mm=95.4484 sphere_inside=28 max_depth_mm=1.4306
+rim centre_y_range_mm=32.0000..161.2980
+repeat-0 tick=800 xyz_mm=101.0921,32.0000,-0.3841 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=58.8321 top_id=1830207 moved1mm=409089 max_move_mm=94.2125 sphere_inside=1 max_depth_mm=1.1897
+repeat-0 centre_y_range_mm=32.0000..202.7339
+repeat-1 tick=926 xyz_mm=-62.9389,32.0000,39.6254 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=57.7148 top_id=1440118 moved1mm=467516 max_move_mm=92.0235 sphere_inside=0 max_depth_mm=0.4232
+repeat-1 centre_y_range_mm=32.0000..202.7339
+repeat-2 tick=1052 xyz_mm=9.7896,32.0000,-61.9011 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=57.6100 top_id=1683967 moved1mm=541250 max_move_mm=92.8012 sphere_inside=1 max_depth_mm=0.9868
+repeat-2 centre_y_range_mm=32.0000..202.7339
+repeat-3 tick=1178 xyz_mm=62.6213,32.0000,48.2226 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=58.6927 top_id=1737084 moved1mm=593932 max_move_mm=96.6211 sphere_inside=1 max_depth_mm=1.5743
+repeat-3 centre_y_range_mm=32.0000..202.7339
+repeat-4 tick=1320 xyz_mm=-97.6066,32.0000,-6.0624 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=58.9599 top_id=1778380 moved1mm=663212 max_move_mm=97.7933 sphere_inside=0 max_depth_mm=0.5301
+repeat-4 centre_y_range_mm=32.0000..202.7339
+repeat-5 tick=1446 xyz_mm=90.4161,32.0000,-24.9987 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=57.1124 top_id=1733361 moved1mm=688605 max_move_mm=96.2996 sphere_inside=3 max_depth_mm=1.1648
+repeat-5 centre_y_range_mm=32.0000..202.7339
+repeat-6 tick=1572 xyz_mm=-25.1375,32.0001,59.4771 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=62.1712 top_id=1634101 moved1mm=708345 max_move_mm=95.9357 sphere_inside=4 max_depth_mm=0.8647
+repeat-6 centre_y_range_mm=32.0001..202.7339
+repeat-7 tick=1698 xyz_mm=-45.0969,32.0000,-53.4881 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=56.5913 top_id=1623880 moved1mm=740209 max_move_mm=99.1727 sphere_inside=0 max_depth_mm=0.6723
+repeat-7 centre_y_range_mm=32.0000..202.7339
+repeat-8 tick=1840 xyz_mm=89.8597,32.0000,15.6924 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=58.1783 top_id=1529784 moved1mm=742015 max_move_mm=115.4612 sphere_inside=0 max_depth_mm=0.7927
+repeat-8 centre_y_range_mm=32.0000..202.7339
+repeat-9 tick=1966 xyz_mm=-93.5026,32.0000,24.6051 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=58.1850 top_id=1478507 moved1mm=748362 max_move_mm=120.4244 sphere_inside=1 max_depth_mm=1.1470
+repeat-9 centre_y_range_mm=32.0000..202.7339
+repeat-10 tick=2092 xyz_mm=43.4337,32.0007,-53.1012 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=62.4578 top_id=1476095 moved1mm=756191 max_move_mm=121.1698 sphere_inside=5 max_depth_mm=1.0111
+repeat-10 centre_y_range_mm=32.0007..202.7339
+repeat-11 tick=2218 xyz_mm=30.7522,32.0000,53.7180 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=58.3331 top_id=1134633 moved1mm=764084 max_move_mm=122.6057 sphere_inside=1 max_depth_mm=0.9236
+repeat-11 centre_y_range_mm=32.0000..202.7339
+finish tick=2250 xyz_mm=0.0000,0.0000,0.0000 floor=0 wall=0 max_leak_um=0.0174 above75=0 above500=0 top_mm=55.2974 top_id=1134633 moved1mm=764380 max_move_mm=122.6139 sphere_inside=0 max_depth_mm=0.0000
+29 full readbacks, 1850398 grain IDs, 15 impacts, 1875 samples, max height mm 62.4578, tray leaks 0, over 500 mm 0, sphere floor failures 0
+PASS interactive sphere and scoop

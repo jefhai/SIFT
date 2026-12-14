@@ -32,7 +32,7 @@ public partial class Studio : MonoBehaviour {
         (-3,"EXAMM10","Evolved grain motion · 400 Hz"),
         (-4,"EXAMM11","Learned release and flight · 400 Hz"),
         (-5,"EXAMM12","Recurrent motion transfer · 400 Hz"),
-        (-6,"EXAMM13","Load transport and release · 400 Hz")
+        (-6,"EXAMM13","Scoop or cannonball · 400 Hz")
     };
     Camera cam;
     GameObject tray,scoop,desk;
@@ -68,6 +68,9 @@ public partial class Studio : MonoBehaviour {
         Debug.Log("SIFT | entering "+mode);
         string[] args=Environment.GetCommandLineArgs();
         int test=Array.IndexOf(args,"-sift-check");
+        int checkBall=Array.IndexOf(args,"-sift-impact");
+        checkingBall=checkBall>=0;
+        if(checkingBall)test=checkBall;
         int record=Array.IndexOf(args,"-sift-reel");
         reel=record>=0 && record+1<args.Length;
         if(reel)test=record;
@@ -122,15 +125,21 @@ public partial class Studio : MonoBehaviour {
         if(!menu)gyro=new GyroInput();
         ResetWorld();
         lastMouse=Input.mousePosition;
-        if(checking)StartCoroutine(reel?Comparison():Checks());
+        if(checking)StartCoroutine(checkingBall?ImpactChecks():reel?Comparison():Checks());
     }
     void ResetWorld(){
         held=finishStroke=disturbed=false;paused=false;settings=false;accumulator=rollTime=0;
         pose=goal=Pose.Default(slats);
         if(menu){pose.x=-.049f;pose.y=.063f;pose.z=-.019f;pose.yaw=-2.30f;pose.pitch=.137f;}
+        ClearLaunch();swapTool=false;
+        ballVisual?.Dispose();ballVisual=null;
         scene?.Dispose();scene=null;
         try{
             scene=new ScenePhysics(mode,pose,variant);
+            if(supportsBall){
+                ballVisual=new ImpactBall(scene.Sphere);
+                BindTool();
+            }
             scene.UseShortSteps(shortSteps);scene.UseLearned(learned);failure=null;
             if(mode=="EXAMM10")Debug.Log("SIFT | EXAMM10 model "+variantNames[variant]);
         }
@@ -148,6 +157,7 @@ public partial class Studio : MonoBehaviour {
         if(!checking){lastSlots=slats;PlayerPrefs.SetInt("slats",slats);}
         if(scoop)Plastic.Dispose(scoop);
         scoop=Plastic.Scoop(slats);
+        scoop.SetActive(!ballMode);
         pose.slats=goal.slats=slats;
     }
     void Look(float dt){
@@ -165,7 +175,7 @@ public partial class Studio : MonoBehaviour {
             elevation+=Axis(KeyCode.UpArrow,KeyCode.DownArrow)*dt*64;
             if(!Input.GetKey(KeyCode.LeftShift))range*=Mathf.Exp(-.084f*Input.mouseScrollDelta.y);
             range=Mathf.Clamp(range,.24f,1.72f);
-            elevation=Mathf.Clamp(elevation,9,89.4f);
+            elevation=Mathf.Clamp(elevation,ballMode?0:9,ballMode?90:89.4f);
         }
         lastMouse=Input.mousePosition;
         var q=Quaternion.Euler(elevation,azimuth,0);
@@ -259,16 +269,20 @@ public partial class Studio : MonoBehaviour {
                 }
             }else{
                 if(Input.GetKeyDown(KeyCode.Tab))ToggleSettings();
-                if(Input.GetKeyDown(KeyCode.P))paused=!paused;
+                if(Input.GetKeyDown(KeyCode.P)){paused=!paused;ClearLaunch();}
+                if(supportsBall && !settings && Input.GetKeyDown(KeyCode.B))swapTool=true;
                 if(Input.GetKeyDown(KeyCode.R))ResetWorld();
             }
         }
+        if(swapTool)ChangeTool();
         Look(dt);
         if(scene!=null && !menu && !paused && !settings && !changing){
             accumulator=Mathf.Min(10f,accumulator+dt*480);
             int steps=checking?8:(int)accumulator;
             accumulator=checking?0:accumulator-steps;
-            if(steps>0){
+            if(checkingBall)DriveImpactCheck(steps);
+            else if(ballMode)BallInput(steps);
+            else if(steps>0){
                 Pose before=pose;
                 if(checking)DriveCheck();else Control(steps/480f);
                 // A newly loaded bed is at rest until the first tool movement.
@@ -291,12 +305,13 @@ public partial class Studio : MonoBehaviour {
     }
     void ToggleSettings(){
         settings=!settings;
+        ClearLaunch();
         suppressThrough=frameNo+2;
         held=false;
     }
     void OnDestroy(){
         if(captureTarget){if(cam)cam.targetTexture=null;captureTarget.Release();Destroy(captureTarget);}
-        scene?.Dispose();gyro?.Dispose();
+        ballVisual?.Dispose();scene?.Dispose();gyro?.Dispose();
         Plastic.Dispose(tray);Plastic.Dispose(scoop);
         Destroy(clay);Destroy(table);Destroy(ground);
         ReleaseUI();

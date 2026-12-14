@@ -68,6 +68,9 @@ void IndexGrains(uint id:SV_DispatchThreadID){
     link[id]=old;
 }
 
+#ifdef SIFT_BALL
+#include "Impact/Sphere.hlsl"
+#else
 float3 world(float3 q){return right.xyz*q.x+up.xyz*q.y+front.xyz*q.z;}
 // Signed distance and direction for the actual tapered rail extrusion.
 void side(inout Surface s,float3 q,float3 w){
@@ -108,6 +111,7 @@ Surface tool(float3 p){
     }
     return s;
 }
+#endif
 Surface boundary(float3 p){
     Surface s=tool(p);
     nearest(s,p.y,float3(0,1,0),float3(0,0,0));
@@ -133,6 +137,18 @@ void StepGrains(uint id:SV_DispatchThreadID){
     // the same branch. The initial pass includes every grain.
     bool visit=tick==0 || ((tick+(id>>7))&15u)==0;
     bool prior=activeBed(travel[id].w>=2.f?0.f:length(u),asfloat(largest),gap<4.f?length(s.travel):0.f);
+#ifdef SIFT_BALL
+    // A stationary grain touching the sphere still needs the trained edge layers.
+    bool ballContact=gap<.015f && asfloat(activity[body+3])>0.f &&
+        length(p.xyz-read3(body))<asfloat(activity[body+3])+p.w+.000015f;
+    visit=visit || ballContact;
+    if(ballContact){
+        // Estimate the load before the recurrent proposal carries grains away.
+        // Use the same fitted wall function, restricted to the sphere surface.
+        Surface obstacle=tool(p.xyz);
+        react(obstacle.normal*(surfaceMessage(obstacle.distance/p.w)*p.w*1000),p.w);
+    }
+#endif
     if(!visit && !prior && largest==0u && !any(u!=0.f)){
         memory[id]=0;
         motion[id]=0;
@@ -212,7 +228,12 @@ void StepGrains(uint id:SV_DispatchThreadID){
     }
     memory[id]=h;
     // Strong learned pair messages also need to reach resting recipients.
+#ifdef SIFT_BALL
+    bool wake=pairMessage(closest)>alert || ballContact;
+    motion[id]=float4(step,any(step!=0.f)?route:(wake?2.f:0.f));
+#else
     motion[id]=float4(step,any(step!=0.f)?route:(pairMessage(closest)>alert?2.f:0.f));
+#endif
 }
 
 
@@ -264,7 +285,16 @@ void exchange(uint id,bool publish){
     float3 q=p.xyz+dx*.001;
     Surface wall=tool(q);
     float r=p.w*1000;
-    dx+=wall.normal*(surfaceMessage(wall.distance/p.w)*r);
+    float3 wallMessage=wall.normal*(surfaceMessage(wall.distance/p.w)*r);
+#ifdef SIFT_BALL
+    react(wallMessage,p.w);
+#endif
+    dx+=wallMessage;
+#ifdef SIFT_BALL
+    // Query the tray at the endpoint of the sphere message. A grain can
+    // encounter both surfaces within the same layer at the bottom of a dent.
+    q+=wallMessage*.001;
+#endif
     dx.y+=surfaceMessage(q.y/p.w)*r;
     float2 rim=q.xz-clamp(q.xz,-float2(.218,.143),float2(.218,.143));
     float l=length(rim);

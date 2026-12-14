@@ -78,6 +78,13 @@ public sealed class ScenePhysics : IDisposable {
     Tick tick;
     Copy read;
     Enqueue queue;
+    [StructLayout(LayoutKind.Sequential)]
+    struct BallCommand { public Vector4 body,velocity; }
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int AttachBall(IntPtr state,IntPtr output);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr BallStep(IntPtr state,ref BallCommand shot,int n);
+    BallStep ballStep;
+    ComputeBuffer sphere;
+    public ComputeBuffer Sphere=>sphere;
     Weigh mass;
     CommandBuffer events;
     GCHandle pin;
@@ -123,10 +130,12 @@ public sealed class ScenePhysics : IDisposable {
                 _=>throw new InvalidOperationException("Unknown approach "+name)
             };
             string dir=Path.Combine(root,folder);
-            string fileName=Path.Combine(dir,name+".dll");
+            // EXAMM-13 keeps its original benchmark DLL. The player extension
+            // runs its scoop kernels and shares one bed with sphere mode.
+            string fileName=Path.Combine(dir,(name=="EXAMM13"?"Impact13":name)+".dll");
             if(!code.TryGetValue(fileName,out module)){
                 module=LoadLibraryW(fileName);
-                if(module==IntPtr.Zero)throw new Exception("Could not load "+name+".dll ("+Marshal.GetLastWin32Error()+")");
+                if(module==IntPtr.Zero)throw new Exception("Could not load "+Path.GetFileName(fileName)+" ("+Marshal.GetLastWin32Error()+")");
                 code.Add(fileName,module);
             }
             release=Bind<Release>("Destroy");
@@ -145,6 +154,13 @@ public sealed class ScenePhysics : IDisposable {
                     ? Bind<OpenVariant>("OpenVariant")(grains.GetNativeBufferPtr(),dir,checked((uint)variant))
                     : Bind<Open>("Open")(grains.GetNativeBufferPtr(),dir);
                 if(world==IntPtr.Zero)throw new Exception(Marshal.PtrToStringAnsi(Bind<Fetch>("Error")()));
+                if(name=="EXAMM13"){
+                    ballStep=Bind<BallStep>("QueueBall");
+                    sphere=new ComputeBuffer(1,16);
+                    sphere.SetData(new Vector4[]{Vector4.zero});
+                    if(Bind<AttachBall>("AttachBall")(world,sphere.GetNativeBufferPtr())!=1)
+                        throw new Exception("Cannot attach the sphere display buffer");
+                }
             }else{
                 tick=Bind<Tick>("Step");
                 read=Bind<Copy>("Read");
@@ -157,6 +173,12 @@ public sealed class ScenePhysics : IDisposable {
             Advance(pose,0);
             Debug.Log($"SIFT | loaded {fileName}, {Count} display particles, {Kilograms:F6} kg");
         }catch{Dispose();throw;}
+    }
+    public void AdvanceBall(int steps,Vector4 body=default,Vector3 velocity=default){
+        var shot=new BallCommand{body=body,velocity=velocity};
+        events.Clear();
+        events.IssuePluginEventAndData(callback,1,ballStep(world,ref shot,steps));
+        Graphics.ExecuteCommandBuffer(events);
     }
     public void Advance(Pose pose,int steps){
         if(Full){
@@ -189,6 +211,7 @@ public sealed class ScenePhysics : IDisposable {
         if(world!=IntPtr.Zero){release(world);world=IntPtr.Zero;}
         if(pin.IsAllocated)pin.Free();
         events?.Release();events=null;
+        sphere?.Release();sphere=null;
         grains?.Release();grains=null;
     }
 }

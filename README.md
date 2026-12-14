@@ -191,6 +191,12 @@ The menu runs oldest first, with TRACE beside Grain. **2** loads Grain · GPU, *
 
 Use **Tab** to change slats and local scoop substeps. In EXAMM - 10, **Motion model** selects DEM (default), Hybrid or MPM. Changing models resets the bed. In EXAMM - 7, **Neighbour attention** switches between learned and uniform contact weights while keeping the other learned models active. Press **R** to compare from a fresh bed. EXAMM - 5 and EXAMM - 6 have a separate learned-impulse switch.
 
+## Cannonball mode
+
+Open **EXAMM - 13** with **F6**, then press **B** or choose **Cannonball** at the top. Orbit with right drag or the arrows. Click a point in the tray to launch a ball from that view, or press **Space** to aim at the centre. Hold either control to repeat indefinitely. Each new launch replaces the previous ball. Press **B** again for the scoop. The litter keeps its current shape until you reset it with **R**.
+
+[Interaction and test results](Approaches/16-EXAMM-13/Impact/README.md) · [Rendered impact](Approaches/16-EXAMM-13/Impact/Impact.png)
+
 ## First scoop
 
 1. Hold the left mouse button over the litter. Drag slowly toward the open edge of the scoop and release. The scoop rises automatically.
@@ -221,6 +227,7 @@ Use **Tab** to change slats and local scoop substeps. In EXAMM - 10, **Motion mo
 | F4 | Choose EXAMM - 11 from the menu |
 | F5 | Choose EXAMM - 12 from the menu |
 | F6 | Choose EXAMM - 13 from the menu |
+| B in EXAMM - 13 | Switch between scoop and cannonball |
 
 ## Scene archive
 
