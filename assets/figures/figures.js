@@ -5,7 +5,7 @@ async function bytes(name) {
     const fs = await import('node:fs/promises');
     return fs.readFile(url);
   }
-  if (name.endsWith('.wasm')) url.search = name === 'figures.wasm' ? '?v=22' : '?v=13';
+  if (name.endsWith('.wasm')) url.search = name === 'figures.wasm' ? '?v=23' : '?v=13';
   const response = await fetch(url);
   if (!response.ok) throw new Error(name + ' failed with HTTP ' + response.status);
   return new Uint8Array(await response.arrayBuffer());

@@ -1,4 +1,4 @@
-import {loadFigure,figureCount} from './assets/figures/figures.js?v=22';
+import {loadFigure,figureCount} from './assets/figures/figures.js?v=23';
 import {add, mul, quat, turn, buf, clamp} from './render.js';
 
 export const coats = ['Ginger Tabby','Tuxedo','Calico','Siamese','Silver Tabby'];
