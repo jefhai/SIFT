@@ -2,6 +2,8 @@
 
 [Trainer](Rollout.py) · [Validation trace](fit.csv) · [Motion weights](motion.json) · [Transport weights](transport.json) · [GPU inference](../Contacts.hlsl)
 
+[Training duration study](Duration/README.md) compares the packaged 144-update fit with a 432-update extension on the same validation groups. The extension remains separate from the player.
+
 ## Separating the experiments
 
 1. [Planning checks](../PLAN.md) identified a double subtraction of wall travel in the old training penalty, a mismatch between training and deployment limits, and missing grain sizes. [Matched refits](Core.md) isolate these effects. The 0.01781 mm approach result belongs to an intermediate proposal experiment.

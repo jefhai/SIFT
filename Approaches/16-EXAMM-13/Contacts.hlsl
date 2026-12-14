@@ -40,9 +40,16 @@ void remember(uint id,uint peer,float4 h){
     memory[count+id]=float4(float(peer+1),asfloat(tick+1),asfloat(a));
 }
 
+#ifdef SIFT_SAND
+#include "Table5/Domain.hlsl"
+// The saved displacement bank becomes the forecast tape after each update.
+#define PAST(i) travel[tick*count+(i)]
+#else
+#define PAST(i) travel[i]
 int3 cell(float3 p){return int3(floor(p/.00365));}
 // Wrapped hash keeps addressing safe outside the tray. Distances are unwrapped.
 uint address(int3 c){return (c.x+149*c.z+19667*c.y)&2097151;}
+#endif
 // The maximum operation only encodes observed displacement, never force.
 uint corner(int3 c){return (c.x+128*c.z+16384*c.y)&2097151;}
 uint cornerOffset(uint k){return (k&1)+((k&2)<<6)+((k&4)<<12);}
@@ -52,7 +59,7 @@ void IndexGrains(uint id:SV_DispatchThreadID){
     float4 p=pos[id];
     previous[id]=p;
     float4 past=motion[id];
-    travel[id]=past;
+    PAST(id)=past;
     uint magnitude=asuint(length(past.xyz));
     // A free group asks its neighbours to inspect support without
     // mistaking its fall for a high energy impact in the contact branch.
@@ -68,6 +75,7 @@ void IndexGrains(uint id:SV_DispatchThreadID){
     link[id]=old;
 }
 
+#ifndef SIFT_SAND
 #ifdef SIFT_BALL
 #include "Impact/Sphere.hlsl"
 #else
@@ -122,11 +130,12 @@ Surface boundary(float3 p){
     return s;
 }
 
+#endif
 [numthreads(128,1,1)]
 void StepGrains(uint id:SV_DispatchThreadID){
     if(id>=count)return;
     float4 p=previous[id];
-    float3 u=travel[id].xyz;
+    float3 u=PAST(id).xyz;
     Surface s=boundary(p.xyz);
     float gap=s.distance-p.w*1000;
     uint base=corner(int3(floor(p.xyz/.004)));
@@ -136,7 +145,7 @@ void StepGrains(uint id:SV_DispatchThreadID){
     // Even a completely quiet group is re-observed. A whole wave visits
     // the same branch. The initial pass includes every grain.
     bool visit=tick==0 || ((tick+(id>>7))&15u)==0;
-    bool prior=activeBed(travel[id].w>=2.f?0.f:length(u),asfloat(largest),gap<4.f?length(s.travel):0.f);
+    bool prior=activeBed(PAST(id).w>=2.f?0.f:length(u),asfloat(largest),gap<4.f?length(s.travel):0.f);
 #ifdef SIFT_BALL
     // A stationary grain touching the sphere still needs the trained edge layers.
     bool ballContact=gap<.015f && asfloat(activity[body+3])>0.f &&
@@ -162,7 +171,11 @@ void StepGrains(uint id:SV_DispatchThreadID){
     float peerGap=0;
     float closest=2.f;
     float support=max(anchor(gap,s.normal.y),anchor((p.y-p.w)*1000.f,1.f));
+#ifdef SIFT_SAND
+    float span=reachSand;
+#else
     float span=p.w+.00206;
+#endif
     int3 lo=cell(p.xyz-span),hi=cell(p.xyz+span);
     Graph g=(Graph)0;
     [loop]for(int y=lo.y;y<=hi.y;y++)
@@ -175,12 +188,16 @@ void StepGrains(uint id:SV_DispatchThreadID){
             if(j==id)continue;
             float4 b=previous[j];
             float3 delta=p.xyz-b.xyz;
+#ifdef SIFT_SAND
+            float r=reachSand;
+#else
             float r=p.w+b.w+.00052;
+#endif
             if(dot(delta,delta)<r*r){
                 float len=sqrt(max(dot(delta,delta),1.e-18f));
                 float margin=(len-p.w-b.w)*1000.f;
                 float evidence=linkEvidence(margin,delta.y/len);
-                float4 neighbour=travel[j];
+                float4 neighbour=PAST(j);
                 if(neighbour.w==3.f){
                     if(!any(u!=0.f))sender+=airSignal(delta*1000.f,(p.w+b.w)*1000.f,u,neighbour.xyz);
                 }else support=max(support,evidence);
@@ -193,7 +210,7 @@ void StepGrains(uint id:SV_DispatchThreadID){
                     peerTravel=neighbour.xyz;
                 }
                 closest=min(closest,len/(p.w+b.w));
-                observe(g,delta*1000,(p.w+b.w)*1000,travel[j].xyz);
+                observe(g,delta*1000,(p.w+b.w)*1000,PAST(j).xyz);
             }
         }
     }
@@ -213,10 +230,10 @@ void StepGrains(uint id:SV_DispatchThreadID){
     bool decode=prior && activeReceiver(length(u),length(f.b[1]),length(f.b[6]));
     if(release && sparseGroup(g.volume) && gap>4.f){
         route=3.f;
-        if(travel[id].w!=3.f)h=0;
+        if(PAST(id).w!=3.f)h=0;
         step=airMotion(u,sender,h);
     } else {
-        if(travel[id].w==3.f)h=0;
+        if(PAST(id).w==3.f)h=0;
         if(decode)step=transportHead(network(f,h,1.f),f);
         else h=0;
         // A zero motion decision also needs positive learned support evidence.
@@ -226,6 +243,9 @@ void StepGrains(uint id:SV_DispatchThreadID){
         }
         if(route==1.f && listen && accepts(signal,bestRank))step.xz=signal.xy;
     }
+#if defined(SIFT_SAND) && DIM==2
+    step.z=0;
+#endif
     memory[id]=h;
     // Strong learned pair messages also need to reach resting recipients.
 #ifdef SIFT_BALL
@@ -256,7 +276,11 @@ void exchange(uint id,bool publish){
     float4 p=previous[id];
     // The largest bed radius is 1.53134 mm. Add the learned message reach
     // for two such grains and round up, retaining pairs across cell faces.
+#ifdef SIFT_SAND
+    float span=p.w*2.022f;
+#else
     float span=p.w+.00157;
+#endif
     int3 lo=cell(p.xyz-span),hi=cell(p.xyz+span);
     float4 agg=0;
     [loop]for(int y=lo.y;y<=hi.y;y++)
@@ -283,6 +307,9 @@ void exchange(uint id,bool publish){
     // A corner contributes distinct edge messages. Use the same surface
     // network for the basket, the floor and the rounded side of the tray.
     float3 q=p.xyz+dx*.001;
+#ifdef SIFT_SAND
+    dx+=sandExchange(q,p.w);
+#else
     Surface wall=tool(q);
     float r=p.w*1000;
     float3 wallMessage=wall.normal*(surfaceMessage(wall.distance/p.w)*r);
@@ -299,6 +326,7 @@ void exchange(uint id,bool publish){
     float2 rim=q.xz-clamp(q.xz,-float2(.218,.143),float2(.218,.143));
     float l=length(rim);
     if(l>0)dx.xz+=(-rim/l)*(surfaceMessage((.032-l)/p.w)*r);
+#endif
     outNode.xyz+=dx;
     if(publish){
         float4 start=pos[id];
@@ -311,4 +339,9 @@ void exchange(uint id,bool publish){
 [numthreads(128,1,1)]
 void Message(uint id:SV_DispatchThreadID){exchange(id,false);}
 [numthreads(128,1,1)]
-void Finish(uint id:SV_DispatchThreadID){exchange(id,true);}
+void Finish(uint id:SV_DispatchThreadID){
+    exchange(id,true);
+#ifdef SIFT_SAND
+    if(id<count)PAST(id)=float4(pos[id].xyz,0);
+#endif
+}

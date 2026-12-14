@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="750" viewBox="0 0 1220 750" role="img">
+<title>Local Sand rollout timing and trajectory accuracy</title>
+<desc>Primary subset. Bars compare synchronized time for the local MPM reconstruction and EXAMM-13. The accuracy panel includes published TRACE scores.</desc>
+<rect width="1220" height="750" fill="#f2f6f5"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#173740">
+<text x="42" y="41" font-size="16" fill="#00756a" font-weight="700" text-anchor="start">SIFT   /   EXAMM-13     •     SAND BENCHMARK</text>
+<text x="42" y="86" font-size="35" fill="#173740" font-weight="700" text-anchor="start">How fast and how accurate are 300 predictions?</text>
+<text x="42" y="118" font-size="19" fill="#48626c" font-weight="400" text-anchor="start">Primary subset   ·   Five measured passes   ·   Shorter bars indicate lower time or lower error.</text>
+<rect x="40" y="148" width="558.000" height="505" rx="15" fill="#ffffff"/>
+<text x="65" y="192" font-size="29" fill="#173740" font-weight="700" text-anchor="start">2D-Sand</text>
+<text x="572" y="190" font-size="18" fill="#48626c" font-weight="400" text-anchor="end">28 scenes</text>
+<text x="65" y="234" font-size="19" fill="#173740" font-weight="600" text-anchor="start">Wall time per prediction · ms</text>
+<text x="65" y="274" font-size="17" fill="#48626c" font-weight="400" text-anchor="start">Local MPM</text>
+<rect x="186" y="259" width="282.000" height="18" rx="3" fill="#edf2f2"/>
+<rect x="186" y="259" width="282.000" height="18" rx="3" fill="#52738b"/>
+<text x="572" y="274" font-size="17" fill="#173740" font-weight="600" text-anchor="end">1.1836</text>
+<text x="65" y="316" font-size="17" fill="#48626c" font-weight="400" text-anchor="start">EXAMM-13</text>
+<rect x="186" y="301" width="282.000" height="18" rx="3" fill="#edf2f2"/>
+<rect x="186" y="301" width="94.867" height="18" rx="3" fill="#00756a"/>
+<text x="572" y="316" font-size="17" fill="#173740" font-weight="600" text-anchor="end">0.3982</text>
+<text x="65" y="489" font-size="17" fill="#48626c" font-weight="400" text-anchor="start">Local MPM</text>
+<rect x="186" y="474" width="282.000" height="18" rx="3" fill="#edf2f2"/>
+<rect x="186" y="474" width="44.600" height="18" rx="3" fill="#52738b"/>
+<text x="572" y="489" font-size="17" fill="#173740" font-weight="600" text-anchor="end">0.03818</text>
+<text x="65" y="531" font-size="17" fill="#48626c" font-weight="400" text-anchor="start">EXAMM-13</text>
+<rect x="186" y="516" width="282.000" height="18" rx="3" fill="#edf2f2"/>
+<rect x="186" y="516" width="282.000" height="18" rx="3" fill="#00756a"/>
+<text x="572" y="531" font-size="17" fill="#173740" font-weight="600" text-anchor="end">0.24138</text>
+<text x="65" y="573" font-size="17" fill="#48626c" font-weight="400" text-anchor="start">TRACE¹</text>
+<rect x="186" y="558" width="282.000" height="18" rx="3" fill="#edf2f2"/>
+<rect x="186" y="558" width="108.805" height="18" rx="3" fill="#a45325"/>
+<text x="572" y="573" font-size="17" fill="#173740" font-weight="600" text-anchor="end">0.09313</text>
+<text x="65" y="366" font-size="34" fill="#00756a" font-weight="700" text-anchor="start">2.97×</text>
+<text x="65" y="394" font-size="17" fill="#48626c" font-weight="400" text-anchor="start">Mean ratio of local MPM time to EXAMM-13 time</text>
+<rect x="65" y="414" width="507.000" height="1" rx="0" fill="#cddddd"/>
+<text x="65" y="450" font-size="19" fill="#173740" font-weight="600" text-anchor="start">Mean position RMSE · dataset units</text>
+<text x="65" y="622" font-size="18" fill="#173740" font-weight="600" text-anchor="start">EXAMM-13 error vs TRACE¹    +159.2%</text>
+<rect x="622" y="148" width="558.000" height="505" rx="15" fill="#ffffff"/>
+<text x="647" y="192" font-size="29" fill="#173740" font-weight="700" text-anchor="start">3D-Sand</text>
+<text x="1154" y="190" font-size="18" fill="#48626c" font-weight="400" text-anchor="end">98 scenes</text>
+<text x="647" y="234" font-size="19" fill="#173740" font-weight="600" text-anchor="start">Wall time per prediction · ms</text>
+<text x="647" y="274" font-size="17" fill="#48626c" font-weight="400" text-anchor="start">Local MPM</text>
+<rect x="768" y="259" width="282.000" height="18" rx="3" fill="#edf2f2"/>
+<rect x="768" y="259" width="282.000" height="18" rx="3" fill="#52738b"/>
+<text x="1154" y="274" font-size="17" fill="#173740" font-weight="600" text-anchor="end">1.8185</text>
+<text x="647" y="316" font-size="17" fill="#48626c" font-weight="400" text-anchor="start">EXAMM-13</text>
+<rect x="768" y="301" width="282.000" height="18" rx="3" fill="#edf2f2"/>
+<rect x="768" y="301" width="73.819" height="18" rx="3" fill="#00756a"/>
+<text x="1154" y="316" font-size="17" fill="#173740" font-weight="600" text-anchor="end">0.4760</text>
+<text x="647" y="489" font-size="17" fill="#48626c" font-weight="400" text-anchor="start">Local MPM</text>
+<rect x="768" y="474" width="282.000" height="18" rx="3" fill="#edf2f2"/>
+<rect x="768" y="474" width="34.816" height="18" rx="3" fill="#52738b"/>
+<text x="1154" y="489" font-size="17" fill="#173740" font-weight="600" text-anchor="end">0.02460</text>
+<text x="647" y="531" font-size="17" fill="#48626c" font-weight="400" text-anchor="start">EXAMM-13</text>
+<rect x="768" y="516" width="282.000" height="18" rx="3" fill="#edf2f2"/>
+<rect x="768" y="516" width="282.000" height="18" rx="3" fill="#00756a"/>
+<text x="1154" y="531" font-size="17" fill="#173740" font-weight="600" text-anchor="end">0.19927</text>
+<text x="647" y="573" font-size="17" fill="#48626c" font-weight="400" text-anchor="start">TRACE¹</text>
+<rect x="768" y="558" width="282.000" height="18" rx="3" fill="#edf2f2"/>
+<rect x="768" y="558" width="140.672" height="18" rx="3" fill="#a45325"/>
+<text x="1154" y="573" font-size="17" fill="#173740" font-weight="600" text-anchor="end">0.09940</text>
+<text x="647" y="366" font-size="34" fill="#00756a" font-weight="700" text-anchor="start">3.82×</text>
+<text x="647" y="394" font-size="17" fill="#48626c" font-weight="400" text-anchor="start">Mean ratio of local MPM time to EXAMM-13 time</text>
+<rect x="647" y="414" width="507.000" height="1" rx="0" fill="#cddddd"/>
+<text x="647" y="450" font-size="19" fill="#173740" font-weight="600" text-anchor="start">Mean position RMSE · dataset units</text>
+<text x="647" y="622" font-size="18" fill="#173740" font-weight="600" text-anchor="start">EXAMM-13 error vs TRACE¹    +100.5%</text>
+<text x="42" y="690" font-size="16" fill="#48626c" font-weight="400" text-anchor="start">¹ TRACE errors use the published appendix rows for the same scene IDs. Timing uses only the two local implementations.</text>
+<text x="42" y="718" font-size="16" fill="#48626c" font-weight="400" text-anchor="start">Each panel starts at zero with an independent scale. Errors include the known starting position. See the report for variation.</text>
+</g></svg>

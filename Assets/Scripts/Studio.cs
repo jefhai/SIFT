@@ -32,7 +32,7 @@ public partial class Studio : MonoBehaviour {
         (-3,"EXAMM10","Evolved grain motion · 400 Hz"),
         (-4,"EXAMM11","Learned release and flight · 400 Hz"),
         (-5,"EXAMM12","Recurrent motion transfer · 400 Hz"),
-        (-6,"EXAMM13","Scoop or cannonball · 400 Hz")
+        (-6,"EXAMM13","Load transport and release · 400 Hz")
     };
     Camera cam;
     GameObject tray,scoop,desk;
@@ -71,6 +71,9 @@ public partial class Studio : MonoBehaviour {
         int checkBall=Array.IndexOf(args,"-sift-impact");
         checkingBall=checkBall>=0;
         if(checkingBall)test=checkBall;
+        int allImpact=Array.IndexOf(args,"-sift-all-impact");
+        checkingAllBalls=allImpact>=0 && allImpact+1<args.Length;
+        if(checkingAllBalls)test=allImpact;
         int record=Array.IndexOf(args,"-sift-reel");
         reel=record>=0 && record+1<args.Length;
         if(reel)test=record;
@@ -125,7 +128,7 @@ public partial class Studio : MonoBehaviour {
         if(!menu)gyro=new GyroInput();
         ResetWorld();
         lastMouse=Input.mousePosition;
-        if(checking)StartCoroutine(checkingBall?ImpactChecks():reel?Comparison():Checks());
+        if(checking)StartCoroutine(checkingAllBalls?AllImpactChecks():checkingBall?ImpactChecks():reel?Comparison():Checks());
     }
     void ResetWorld(){
         held=finishStroke=disturbed=false;paused=false;settings=false;accumulator=rollTime=0;
@@ -138,7 +141,7 @@ public partial class Studio : MonoBehaviour {
             scene=new ScenePhysics(mode,pose,variant);
             if(supportsBall){
                 ballVisual=new ImpactBall(scene.Sphere);
-                BindTool();
+                BindTool(initial:true);
             }
             scene.UseShortSteps(shortSteps);scene.UseLearned(learned);failure=null;
             if(mode=="EXAMM10")Debug.Log("SIFT | EXAMM10 model "+variantNames[variant]);
@@ -161,7 +164,7 @@ public partial class Studio : MonoBehaviour {
         pose.slats=goal.slats=slats;
     }
     void Look(float dt){
-        if(!menu && !settings){
+        if(!menu && !settings && !checking){
             if(Input.GetKeyDown(KeyCode.G)){tilt=!tilt;gyro.Recenter();}
             if(Input.GetKeyDown(KeyCode.H))gyro.Recenter();
             var motion=gyro.Delta();
@@ -280,7 +283,8 @@ public partial class Studio : MonoBehaviour {
             accumulator=Mathf.Min(10f,accumulator+dt*480);
             int steps=checking?8:(int)accumulator;
             accumulator=checking?0:accumulator-steps;
-            if(checkingBall)DriveImpactCheck(steps);
+            if(checkingAllBalls)DriveAllImpacts(steps);
+            else if(checkingBall)DriveImpactCheck(steps);
             else if(ballMode)BallInput(steps);
             else if(steps>0){
                 Pose before=pose;

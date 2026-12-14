@@ -102,7 +102,8 @@ public partial class Studio {
         Logo(x+2,y,1);
         Say(x+51,y-1,300,30,"G R A N U L A R   P H Y S I C S",15,Muted,bold);
         Say(x-5,y+19,360,117,"Sift",92,Ink,heavy);
-        Say(x+2,y+138,300,30,"Select a scene",21,Ink,bold);
+        Say(x+2,y+138,170,30,"Select a scene",21,Ink,bold);
+        Say(x+165,y+138,CardWidth-165,30,"B   Scoop / cannonball",16,Sea,bold,TextAnchor.MiddleRight);
         for(int i=0;i<menuScenes.Length;i++){
             var item=menuScenes[i];
             Entry(x,y+176+i*75,item.key,item.name,item.caption);
@@ -113,8 +114,12 @@ public partial class Studio {
     }
     bool OverUI(){
         var m=new Vector2(Input.mousePosition.x,Screen.height-Input.mousePosition.y)/Scale;
-        return m.y<102 || m.y>Height-91 || settings;
+        return m.y<102 || m.y>Height-91 || settings ||
+               (neural && !ballMode && stackedStats && new Rect(154,85,313,49).Contains(m));
     }
+    // The virtual width can fall to 1160. Reserve the main row for tool
+    // selection and use a second row for the scoop forecast on narrow displays.
+    bool stackedStats=>Width<1430;
     void Dashboard(){
         float right=Width-30;
         if(Button(30,27,114,49,"‹   Scenes"))Switch("Lab");
@@ -128,13 +133,14 @@ public partial class Studio {
             mode=="EXAMM5" && !learned?"E5 · Control":SceneLabel(mode);
         Say(196,26,countX-196,49,title,19,Ink,bold);
         Say(countX,27,155,49,scene!=null && scene.Full?"1,850,398 grains":"Hybrid bed",16,Muted,mono);
-        if(neural && scene!=null){
+        float tools=164+titleWidth;
+        if(neural && !ballMode && scene!=null){
             var t=scene.ReadStatus();
-            float panel=164+titleWidth;
-            Box(panel,27,313,49,Paper,12);
-            Say(panel+16,27,125,49,$"Zone  {t.grams:F0} g",16,Ink,mono);
-            Box(panel+143,39,1,25,Warm);
-            Say(panel+161,27,141,49,$"+100 ms  {t.forecast:F0} g",16,Sea,mono);
+            float panel=stackedStats?154:tools+279,py=stackedStats?85:27;
+            Box(panel,py,313,49,Paper,12);
+            Say(panel+16,py,125,49,$"Zone  {t.grams:F0} g",16,Ink,mono);
+            Box(panel+143,py+12,1,25,Warm);
+            Say(panel+161,py,141,49,$"+100 ms  {t.forecast:F0} g",16,Sea,mono);
             string details=$"Local passes   {t.level} / 8 steps";
             Color detailColor=Muted;
             if(contactStats){
@@ -148,10 +154,11 @@ public partial class Studio {
             Say(0,Height-116,Width,30,details,contactStats && Width<1300?14:16,detailColor,mono,TextAnchor.MiddleCenter);
         }
         if(supportsBall){
-            float tools=490;
-            Box(tools,27,269,49,Paper,12);
-            if(Button(tools+4,31,94,41,"Scoop",!ballMode) && ballMode)swapTool=true;
-            if(Button(tools+101,31,164,41,"Cannonball   B",ballMode) && !ballMode)swapTool=true;
+            float bar=Mathf.Min(269,right-325-tools);
+            float left=Mathf.Floor(bar*.35f);
+            Box(tools,27,bar,49,Paper,12);
+            if(Button(tools+4,31,left,41,ballMode?"Scoop  B":"Scoop",!ballMode) && ballMode)swapTool=true;
+            if(Button(tools+left+7,31,bar-left-11,41,ballMode?"Cannonball":"Cannonball  B",ballMode) && !ballMode)swapTool=true;
         }
         if(Button(right-315,27,90,49,"Reset"))ResetWorld();
         if(Button(right-215,27,91,49,paused?"Play":"Pause")){paused=!paused;ClearLaunch();}
@@ -184,7 +191,9 @@ public partial class Studio {
     }
     void Options(){
         Box(0,0,Width,Height,new Color(.015f,.052f,.054f,.32f));
-        float h=mode=="EXAMM10"?852:(mode=="EXAMM5" || mode=="EXAMM6" || mode=="EXAMM7")?874:substeps?792:710;
+        bool learnedControl=mode=="EXAMM5" || mode=="EXAMM6" || mode=="EXAMM7";
+        bool scoopSubsteps=substeps && !ballMode;
+        float h=710+(mode=="EXAMM10"?142:0)+(learnedControl?82:0)+(scoopSubsteps?82:0);
         float w=442,x=Width-w-30,y=(Height-h)/2;
         Box(x,y,w,h,Paper,22);
         x+=30;
@@ -223,14 +232,14 @@ public partial class Studio {
             y+=142;
             Box(x,y+310,382,1,Warm);
         }
-        if(substeps){
+        if(scoopSubsteps){
             Say(x,y+325,262,29,"Scoop substeps",19,Ink,bold);
             Say(x,y+352,262,28,(mode=="EXAMM5" || mode=="EXAMM6" || mode=="EXAMM7")?"Half or quarter steps near scoop":"Half steps near a moving scoop",16,Muted);
             if(Button(x+271,y+332,111,42,shortSteps?"Auto":"Off",shortSteps))SetShortSteps(!shortSteps);
             y+=82;
             Box(x,y+310,382,1,Warm);
         }
-        if(mode=="EXAMM5" || mode=="EXAMM6" || mode=="EXAMM7"){
+        if(learnedControl){
             Say(x,y+325,262,29,mode=="EXAMM7"?"Neighbour attention":"Learned impulses",19,Ink,bold);
             Say(x,y+352,262,28,mode=="EXAMM7"?(learned?"Learned contact weights":"Uniform contact weights"):learned?(mode=="EXAMM6"?"Recurrent surface response":"EXAMM contact corrections"):"Analytical contacts only",16,Muted);
             if(Button(x+271,y+332,111,42,learned?"On":"Off",learned)){

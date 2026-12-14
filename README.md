@@ -16,6 +16,8 @@ At [122 matched instants](Approaches/16-EXAMM-13/Results/Peaks.csv), severe over
 
 In an [equal-load lift](Approaches/16-EXAMM-13/Reference/README.md), moving grains diverged from the independent discrete element simulation by **20.96 mm** root mean square for version 13, 18.93 mm for version 12 and 4.46 mm for compact TRACE. Grains spread off the rear support before the stop. On the full bed, the pile still appeared to grow after braking even as mass above the deck decreased.
 
+**Sand benchmark** · The [Table 5 comparison](Approaches/16-EXAMM-13/Table5/README.md) measures EXAMM - 13 and a local MPM reconstruction on 130 public Sand test scenes. The frozen model runs faster than local MPM but has higher trajectory error than the published TRACE results in both dimensions. The Sand runs use a different workload from the scoop chart and a different GPU from the paper.
+
 [GPU measurements](Documentation/Media/Solvers13/README.md) · [EXAMM - 13 research](Approaches/16-EXAMM-13/README.md) · [Lift measurements](Approaches/16-EXAMM-13/Results/Lift.svg) · [Authors’ TRACE comparison](Approaches/14-EXAMM-11/Authors/README.md) · [Previous comparison](Documentation/Media/Solvers12/README.md)
 
 **Offline Sand accuracy** was measured with a separate recurrent tensor model. Mean position error was 48.70% lower than the authors’ TRACE checkpoint across 30 2D cases and 74.36% lower than the published results across 100 3D cases. The direct 3D checkpoint replay covered one case. The offline model uses material-point priors and multiple internal rounds. The [controls and limitations](Approaches/15-EXAMM-12/Sand/README.md) explain why the accuracy and GPU figures cannot be combined into one result.
@@ -193,9 +195,11 @@ Use **Tab** to change slats and local scoop substeps. In EXAMM - 10, **Motion mo
 
 ## Cannonball mode
 
-Open **EXAMM - 13** with **F6**, then press **B** or choose **Cannonball** at the top. Orbit with right drag or the arrows. Click a point in the tray to launch a ball from that view, or press **Space** to aim at the centre. Hold either control to repeat indefinitely. Each new launch replaces the previous ball. Press **B** again for the scoop. The litter keeps its current shape until you reset it with **R**.
+In **any of the 16 scenes**, press **B** or choose **Cannonball** at the top. Orbit with right drag or the arrows. Click a point in the tray to launch a ball from that view, or press **Space** to aim at the centre. Hold either control to repeat indefinitely. Each new launch replaces the previous ball. Press **B** again for the scoop. The litter keeps its current shape until you reset it with **R**.
 
-[Interaction and test results](Approaches/16-EXAMM-13/Impact/README.md) · [Rendered impact](Approaches/16-EXAMM-13/Impact/Impact.png)
+Talus responds through its CPU height field. Grain, the local TRACE model and EXAMM - 1 through 12 use an explicit sphere contact step with their original grain solvers. EXAMM - 13 also feeds the sphere surface to its learned contact model. All three EXAMM - 10 variants are available. These experimental responses have no physical impact calibration.
+
+[Talus](Approaches/01-Talus/Impact/README.md) · [Earlier GPU solvers](Approaches/Impact/README.md) · [EXAMM - 13](Approaches/16-EXAMM-13/Impact/README.md) · [Rendered impact](Approaches/16-EXAMM-13/Impact/Impact.png)
 
 ## First scoop
 
@@ -227,7 +231,7 @@ Open **EXAMM - 13** with **F6**, then press **B** or choose **Cannonball** at th
 | F4 | Choose EXAMM - 11 from the menu |
 | F5 | Choose EXAMM - 12 from the menu |
 | F6 | Choose EXAMM - 13 from the menu |
-| B in EXAMM - 13 | Switch between scoop and cannonball |
+| B in any scene | Switch between scoop and cannonball |
 
 ## Scene archive
 

@@ -472,8 +472,10 @@ struct World {
 }
 
 #define API extern "C" __declspec(dllexport)
+#ifndef SIFT_TALUS_EMBED
 API void* Create(int seed) { return new World(unsigned(seed)); }
 API void Destroy(void* w) { delete static_cast<World*>(w); }
 API void Step(void* w,float seconds,const Pose* p) { if (w && p) static_cast<World*>(w)->tick(seconds,*p); }
 API int Read(void* w,Grain* dest,int capacity) { return w ? static_cast<World*>(w)->read(dest,capacity) : 0; }
 API double Mass(void* w) { return w ? static_cast<World*>(w)->mass() : 0; }
+#endif

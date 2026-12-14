@@ -198,26 +198,32 @@ def main():
                     net.train()
             if i==updates:break
             opt.zero_grad(set_to_none=True)
-            length=8 if i<updates*.75 else 32
+            # For the duration study keep the first 144 updates identical
+            # even in a longer run. Default training retains its old schedule.
+            short_phase=108 if '--extend-144' in sys.argv[7:] else updates*.75
+            length=8 if i<short_phase else 32
             if mode!='joint' and (i+1)%48==0:length=128
             stats=rollout(net,train,3,length)
             loss=stats@weight
             loss.backward()
             nn.utils.clip_grad_norm_(net.parameters(),.8,error_if_nonfinite=True)
             opt.step()
-def evaluate():
+def evaluate(extension=None):
     """Frozen supported-route comparison. No optimizer, reference resets or model selection."""
     assert mode=='middle'
-    data=Transport('test',evaluate=True)
-    ids=sorted(p.name for p in folder.glob('*-test'))
-    params=json.loads((here/'transport.json').read_text())
-    assert params['mode']==mode
+    split='test' if extension is None else 'valid'
+    data=Transport(split,evaluate=split=='test')
+    ids=sorted(p.name for p in folder.glob('*-'+split))
+    models=[('EXAMM12',None),('EXAMM13',here)] if extension is None else [
+        ('EXAMM13',here),('Extended',extension)]
     rows=[]
     with t.no_grad():
-        for label in ('EXAMM12','EXAMM13'):
+        for label,checkpoint in models:
             net=Trainable().eval()
-            if label=='EXAMM13':
-                net.core=Motion(here/'motion.json').eval()
+            if checkpoint is not None:
+                params=json.loads((checkpoint/'transport.json').read_text())
+                assert params['mode']==mode
+                net.core=Motion(checkpoint/'motion.json').eval()
                 # Invert the positive parameterization to recover the saved activation.
                 net.center[1:]=t.expm1(t.tensor(params['center'][1:])/.65).log()
                 assert t.allclose(net.basis(),t.tensor(params['center']))
@@ -244,11 +250,13 @@ def evaluate():
                         stop_rmse_mm=sq[31,i].sqrt().item(),
                         end_rmse_mm=sq[-1,i].sqrt().item()))
             print(label,'mean case RMSE (mm)',sum(a['rmse_mm'] for a in rows if a['model']==label)/data.count)
-    with (out/'HeldOut.csv').open('w',newline='') as f:
+    name='HeldOut.csv' if extension is None else 'Validation.csv'
+    with (out/name).open('w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=rows[0])
         w.writeheader()
         w.writerows(rows)
 
 if __name__=='__main__':
     if sys.argv[7:]==['--evaluate']:evaluate()
+    elif len(sys.argv)==9 and sys.argv[7]=='--validate-extension':evaluate(Path(sys.argv[8]))
     else:main()

@@ -26,6 +26,10 @@ Build EXAMM - 13 with `./Tools/Build-EXAMM13.ps1 -Compiler clang++.exe`. Keep ve
 
 The build also runs [Build-Impact13.ps1](../Tools/Build-Impact13.ps1). The player opens Impact13.dll and uses the same five scoop kernels. Its additional GPU path supports the **B** toggle without creating a new grain buffer. Offline benchmarks still load EXAMM13.dll directly. See the [impact checks](../Approaches/16-EXAMM-13/Impact/README.md) for the native and in-player test commands.
 
+The **B** toggle also works in the other 15 scenes. [Build-Native.ps1](../Tools/Build-Native.ps1) builds the [Talus](../Approaches/01-Talus/Impact/README.md) and [GPU](../Approaches/Impact/README.md) interactive DLLs after the original hosts. To rebuild those extensions alone, run `./Tools/Build-TalusImpact.ps1 -Compiler clang++.exe -Check` and `./Tools/Build-Impact.ps1 -Compiler clang++.exe -Check` before rebuilding the player. Keep each extension beside its original assets. Run the player with `-force-d3d11 -sift-all-impact OUTPUT_DIRECTORY -logFile OUTPUT_LOG` to exercise each scene and all three EXAMM - 10 variants. The log ends with `PASS all interactive scenes` on success.
+
+The [Table 5 comparison](../Approaches/16-EXAMM-13/Table5/README.md) builds separate D3D11 executables. Its Sand geometry and timing code are excluded from the player.
+
 Build the eleventh scene with `./Tools/Build-EXAMM8.ps1 -Compiler clang++.exe`. Its two GPU kernels run a learned 120 Hz displacement model with no subsequent contact correction. See [training, validation and shader checks](../Approaches/11-EXAMM-8/README.md) and the [ten-solver timing protocol](Media/Solvers/README.md).
 
 For the tenth scene, run `./Tools/Build-EXAMM7.ps1 -Compiler clang++.exe -Check`. This verifies the frozen model hashes and exercises the five compute kernels with D3D11 WARP. See the [EXAMM - 7 instructions](../Approaches/10-EXAMM-7/README.md) for the GPU and Sand evaluations.

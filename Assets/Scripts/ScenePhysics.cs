@@ -82,7 +82,10 @@ public sealed class ScenePhysics : IDisposable {
     struct BallCommand { public Vector4 body,velocity; }
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int AttachBall(IntPtr state,IntPtr output);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr BallStep(IntPtr state,ref BallCommand shot,int n);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate void CpuBallStep(IntPtr state,float dt,ref BallCommand shot,out Vector4 display);
     BallStep ballStep;
+    CpuBallStep cpuBallStep;
+    readonly Vector4[] cpuSphere=new Vector4[1];
     ComputeBuffer sphere;
     public ComputeBuffer Sphere=>sphere;
     Weigh mass;
@@ -130,15 +133,17 @@ public sealed class ScenePhysics : IDisposable {
                 _=>throw new InvalidOperationException("Unknown approach "+name)
             };
             string dir=Path.Combine(root,folder);
-            // EXAMM-13 keeps its original benchmark DLL. The player extension
-            // runs its scoop kernels and shares one bed with sphere mode.
-            string fileName=Path.Combine(dir,(name=="EXAMM13"?"Impact13":name)+".dll");
+            // The player extensions retain each solver's own simulation.
+            // Offline benchmarks continue to load the original DLLs directly.
+            string fileName=Path.Combine(dir,name=="EXAMM13"?"Impact13.dll":name+"Impact.dll");
             if(!code.TryGetValue(fileName,out module)){
                 module=LoadLibraryW(fileName);
                 if(module==IntPtr.Zero)throw new Exception("Could not load "+Path.GetFileName(fileName)+" ("+Marshal.GetLastWin32Error()+")");
                 code.Add(fileName,module);
             }
             release=Bind<Release>("Destroy");
+            sphere=new ComputeBuffer(1,16);
+            sphere.SetData(cpuSphere);
             if(name!="Talus"){
                 if(SystemInfo.graphicsDeviceType!=GraphicsDeviceType.Direct3D11)throw new Exception(name+" requires Direct3D 11");
                 if(HasForecast(name))status=Bind<GetStatus>("Status");
@@ -154,21 +159,19 @@ public sealed class ScenePhysics : IDisposable {
                     ? Bind<OpenVariant>("OpenVariant")(grains.GetNativeBufferPtr(),dir,checked((uint)variant))
                     : Bind<Open>("Open")(grains.GetNativeBufferPtr(),dir);
                 if(world==IntPtr.Zero)throw new Exception(Marshal.PtrToStringAnsi(Bind<Fetch>("Error")()));
-                if(name=="EXAMM13"){
-                    ballStep=Bind<BallStep>("QueueBall");
-                    sphere=new ComputeBuffer(1,16);
-                    sphere.SetData(new Vector4[]{Vector4.zero});
-                    if(Bind<AttachBall>("AttachBall")(world,sphere.GetNativeBufferPtr())!=1)
-                        throw new Exception("Cannot attach the sphere display buffer");
-                }
+                ballStep=Bind<BallStep>("QueueBall");
+                if(Bind<AttachBall>("AttachBall")(world,sphere.GetNativeBufferPtr())!=1)
+                    throw new Exception("Cannot attach the sphere display buffer");
             }else{
                 tick=Bind<Tick>("Step");
+                cpuBallStep=Bind<CpuBallStep>("StepBall");
                 read=Bind<Copy>("Read");
                 mass=Bind<Weigh>("Mass");
                 staging=new Vector4[700000];
                 pin=GCHandle.Alloc(staging,GCHandleType.Pinned);
                 grains=new ComputeBuffer(staging.Length,16);
                 world=Bind<Create>("Create")(29);
+                if(world==IntPtr.Zero)throw new Exception("Cannot initialize Talus");
             }
             Advance(pose,0);
             Debug.Log($"SIFT | loaded {fileName}, {Count} display particles, {Kilograms:F6} kg");
@@ -176,6 +179,12 @@ public sealed class ScenePhysics : IDisposable {
     }
     public void AdvanceBall(int steps,Vector4 body=default,Vector3 velocity=default){
         var shot=new BallCommand{body=body,velocity=velocity};
+        if(cpuBallStep!=null){
+            cpuBallStep(world,steps/480f,ref shot,out cpuSphere[0]);
+            sphere.SetData(cpuSphere);
+            ReadTalus();
+            return;
+        }
         events.Clear();
         events.IssuePluginEventAndData(callback,1,ballStep(world,ref shot,steps));
         Graphics.ExecuteCommandBuffer(events);
@@ -187,9 +196,17 @@ public sealed class ScenePhysics : IDisposable {
             Graphics.ExecuteCommandBuffer(events);
         }else if(tick!=null){
             tick(world,steps/480f,ref pose);
-            Count=read(world,pin.AddrOfPinnedObject(),staging.Length);
-            grains.SetData(staging,0,0,Count);
+            if(cpuSphere[0].w!=0){
+                cpuSphere[0]=Vector4.zero;
+                sphere.SetData(cpuSphere);
+            }
+            ReadTalus();
         }
+    }
+    void ReadTalus(){
+        // A zero-duration tool switch can release the contents of the basket.
+        Count=read(world,pin.AddrOfPinnedObject(),staging.Length);
+        grains.SetData(staging,0,0,Count);
     }
     public void Validate(){
         Vector4[] points=new Vector4[Count];
