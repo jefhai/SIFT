@@ -58,10 +58,11 @@ export async function createRenderer(device,canvas,phone){
   if(!rooms.has(tall)){
    const entry={}
    entry.ready=(async()=>{
-    const art=new URL(tall?'assets/bedroom-tall.png':'assets/bedroom.png',import.meta.url)
-    const response=await fetch(art)
-    if(!response.ok)throw Error('Bedroom image unavailable')
-    const bitmap=await createImageBitmap(await response.blob())
+    // Use the same image request as the loading screen and menu.
+    const room=new Image()
+    room.src=new URL(tall?'assets/bedroom-tall.png':'assets/bedroom.png',import.meta.url).href
+    await room.decode()
+    const bitmap=await createImageBitmap(room)
     const texture=device.createTexture({size:[bitmap.width,bitmap.height],format:'rgba8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.RENDER_ATTACHMENT})
     device.queue.copyExternalImageToTexture({source:bitmap},{texture},[bitmap.width,bitmap.height])
     bitmap.close()

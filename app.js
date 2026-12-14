@@ -1,7 +1,7 @@
 import {opening} from './intro.js?v=14'
 import {binTarget,dishTarget} from './patrol-layout.js?v=14'
 import {compact,camera,sizeCamera} from './layout.js?v=14'
-import {createRenderer,center,attitude,clamp} from './render.js?v=14'
+import {createRenderer,center,attitude,clamp} from './render.js?v=17'
 import {loadBed,figureCount} from './assets/figures/figures.js?v=13'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=8'
 import {CatDrop,coats,dropSlots} from './cat.js?v=15'
@@ -26,6 +26,7 @@ $('dismiss').onclick=()=>{ignored=true;$('slow').hidden=true;try{localStorage.se
 const num=n=>n.toLocaleString('en-US')
 function text(id,s){const el=$(id);if(el&&el.textContent!==s)el.textContent=s}
 function progress(n,s){$('progress').value=n;text('loadingText',s)}
+function sceneProgress(n,s){$('sceneProgress').value=n;text('stage',s)}
 function diagnostic(){
  const list=$('results')
  list.replaceChildren()
@@ -169,7 +170,8 @@ $('sound').onclick=async()=>{
  $('sound').setAttribute('aria-pressed',String(soundOn))
 }
 function reveal(){
- if($('intro').hidden)return
+ if($('intro').hidden||$('loading').hidden)return
+ progress(100,'Ready')
  $('loading').hidden=true;$('start').hidden=false
  $('sound').hidden=!intro&&!alternative
 }
@@ -196,8 +198,15 @@ async function boot(){
  try{
   progress(12,'Checking WebGPU and WebAssembly…')
   device=await probe()
-  progress(36,'Loading the bedroom…')
-  const both=await Promise.all([createRenderer(device,canvas,phone),opening(device)])
+  // The room and the cat load in parallel. Either can finish first.
+  let completed=24
+  progress(completed,'Loading the bedroom and tabby…')
+  const ready=result=>{
+   completed+=34
+   progress(completed,completed===92?'Preparing the first frame…':'Finishing the scene…')
+   return result
+  }
+  const both=await Promise.all([createRenderer(device,canvas,phone).then(ready),opening(device).then(ready)])
   renderer=both[0];intro=both[1]
   device.lost.then(info=>{
     loaded=false;text('statusText','Device lost');$('status').classList.remove('ok')
@@ -206,10 +215,10 @@ async function boot(){
   device.onuncapturederror=e=>{if(!problem)fail(e.error)}
   loaded=true;checks.set('Opening renderer','WebGPU')
   text('statusText','WebGPU + WASM');$('status').classList.add('ok')
-  progress(100,'Ready')
   await $('start').querySelector('img').decode().catch(()=>{})
  }catch(e){
   problem=e.message;console.warn(e);text('statusText','Browser check')
+  progress(Math.max(30,$('progress').value),'Preparing the opening scene…')
   await useAlternative()
  }
  configure()
@@ -254,20 +263,22 @@ async function play(kind,model){
  problem=''
  const cap=kind==='cat'?dropSlots*figureCount(limit):kind==='bottle'?bottleCapacity(limit):limit
  $('studio').hidden=$('wait').hidden=canvas.hidden=false;$('menu').hidden=true;document.body.style.overflow='hidden'
- text('stage','Loading '+names[model]+'…');text('title',titles[kind]);text('runningModel',names[model])
+ sceneProgress(8,'Loading '+names[model]+'…');text('title',titles[kind]);text('runningModel',names[model])
  text('stats','');pause(false)
  let game,solver,impact
  try{
   renderer??=await createRenderer(device,canvas,phone)
   if(serial!==epoch)return
+  sceneProgress(20,'Preparing '+names[model]+'…')
   solver=await createSolver(device,model,cap,1,{bottle:kind==='bottle'})
   if(serial!==epoch)return
   if(kind==='cleanup'||kind==='research'){
-   text('stage','Unpacking '+num(cap)+' grains…')
+   sceneProgress(52,'Unpacking '+num(cap)+' grains…')
    const bed=await loadBed(limit)
    if(serial!==epoch)return
    solver.reset(bed.points)
   }
+  sceneProgress(kind==='cleanup'||kind==='research'?82:60,'Preparing '+titles[kind]+'…')
   game=kind==='cat'?new CatDrop(device,solver,limit):kind==='cleanup'?new Cleanup(device,solver,limit):
     kind==='bottle'?new Bottle(device,solver,limit):new Research(limit)
   await game.ready
@@ -275,7 +286,7 @@ async function play(kind,model){
   if(kind==='research')impact=new Impact(device,solver)
   active={game,solver,kind,model,impact,cam:camera(kind),balance:0,maxTicks:phone?3:7}
   sizeCamera(active,canvas.clientWidth,canvas.clientHeight)
-  setup(active);$('wait').hidden=true;frames=elapsed=slowSec=last=0
+  setup(active);sceneProgress(95,'Drawing the first frame…');frames=elapsed=slowSec=last=0
   problem=''
  }catch(e){
   if(serial===epoch){if(active?.solver===solver)active=null;fail(e)}
@@ -513,7 +524,13 @@ function frame(now){
   if(intro)intro.draw(renderer,encoder,sceneTime,canvas.clientWidth,canvas.clientHeight,stillCamera.matches?0:pan,meowStart)
   else update(a,dt,encoder)
   device.queue.submit([encoder.finish()]);pending++
-  device.queue.onSubmittedWorkDone().then(()=>{if(openingNow)reveal()}).catch(fail).finally(()=>pending--)
+  device.queue.onSubmittedWorkDone().then(()=>{
+   if(openingNow)reveal()
+   else if(a===active&&!$('wait').hidden){
+    sceneProgress(100,'Ready')
+    $('wait').hidden=true
+   }
+  }).catch(fail).finally(()=>pending--)
   if(a){
    a.game.afterSubmit?.()
    a.impact?.readback().catch(e=>{if(active===a)fail(e)})
