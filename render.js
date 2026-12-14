@@ -52,7 +52,11 @@ export class Camera{
  }
 }
 export async function createRenderer(device,canvas,phone){
- const [module,models]=await Promise.all([shader(device,'renderer'),loadMeshes()])
+ const [module,models,backdrop]=await Promise.all([shader(device,'renderer'),loadMeshes(),
+  fetch(new URL('assets/bedroom.png',import.meta.url)).then(r=>r.blob()).then(blob=>createImageBitmap(blob))])
+ const room=device.createTexture({size:[backdrop.width,backdrop.height],format:'rgba8unorm',usage:GPUTextureUsage.COPY_DST|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.RENDER_ATTACHMENT})
+ device.queue.copyExternalImageToTexture({source:backdrop},{texture:room},[backdrop.width,backdrop.height])
+ backdrop.close()
  models.sphere=makeSphere();models.glass=makeGlass()
  const context=canvas.getContext('webgpu')
  const format=navigator.gpu.getPreferredCanvasFormat()
@@ -62,11 +66,13 @@ export async function createRenderer(device,canvas,phone){
  const globals=group(layouts), particles=group([layouts[1],layouts[1]])
  const lighting=device.createBindGroupLayout({entries:[
  {binding:0,visibility:GPUShaderStage.FRAGMENT,texture:{sampleType:'depth'}},
- {binding:1,visibility:GPUShaderStage.FRAGMENT,sampler:{type:'comparison'}}]})
+ {binding:1,visibility:GPUShaderStage.FRAGMENT,sampler:{type:'comparison'}},
+ {binding:2,visibility:GPUShaderStage.FRAGMENT,texture:{sampleType:'float'}},
+ {binding:3,visibility:GPUShaderStage.FRAGMENT,sampler:{type:'filtering'}}]})
  const transform=buf(device,144,GPUBufferUsage.UNIFORM),slots=buf(device,48*128),blank=buf(device,16)
  const scene=bindings(device,globals,[transform,slots]),empty=bindings(device,particles,[blank,blank])
  const shadow=device.createTexture({size:[phone?1024:1536,phone?1024:1536],format:'depth24plus',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING})
- const lit=bindings(device,lighting,[shadow.createView(),device.createSampler({compare:'less-equal',minFilter:'linear',magFilter:'linear'})])
+ const lit=bindings(device,lighting,[shadow.createView(),device.createSampler({compare:'less-equal',minFilter:'linear',magFilter:'linear'}),room.createView(),device.createSampler({minFilter:'linear',magFilter:'linear',addressModeU:'mirror-repeat'})])
  const buffers=[{arrayStride:36,attributes:[0,1,2].map(i=>({shaderLocation:i,offset:i*12,format:'float32x3'}))}]
  function pipeline(vs,fs,mesh=false,cull="none"){
   const layout=device.createPipelineLayout({bindGroupLayouts:fs?[globals,particles,lighting]:[globals,particles]})
@@ -116,8 +122,9 @@ export async function createRenderer(device,canvas,phone){
    depth=device.createTexture({size:[w,h],format:'depth24plus',usage:GPUTextureUsage.RENDER_ATTACHMENT})
    targetView=depth.createView()
   }
+  const ax=clean===2?normalize(cross([0,0,1],[.61,.94,.38])):across,ay=clean===2?cross(normalize([.61,.94,.38]),ax):above
   device.queue.writeBuffer(transform,0,new Float32Array([...cam.eye,1,...cam.side,cam.focal*2/cam.w,...cam.up,cam.focal*2/cam.h,
-   ...cam.front,1,...light,0,...across,1.7,...above,2.05,.02,.06,0,0,+clean,0,0,0]))
+   ...cam.front,1,...(clean===2?normalize([.61,.94,.38]):light),0,...ax,1.7,...ay,2.05,.02,.06,0,0,+clean,cam.ballX||0,0,0]))
   device.queue.writeBuffer(slots,0,matrices)
   for(const depthOnly of [true,false]){
    const pass=encoder.beginRenderPass({colorAttachments:depthOnly?[]:[{view:context.getCurrentTexture().createView(),loadOp:'clear',clearValue:[.9,.9,.87,1],storeOp:'store'}],

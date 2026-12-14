@@ -38,10 +38,10 @@ export async function opening(device){
   if(!baked){encoder.copyBufferToBuffer(xyz,cat*16,bed,0,(count-cat)*16);baked=true}
   const aspect=w/h
   cam.az=-.08+.295*Math.sin(.39*time+.33)
-  cam.el=.42+.063*Math.sin(.63*time-.17)
+  cam.el=.356+.044*Math.sin(.63*time-.17)
   cam.dist=1.14*Math.max(1,1.60/aspect)
-  cam.look[1]=.049+Math.min(.07,Math.max(0,1-aspect)*.13)
-  cam.update(w,h)
+  cam.look[1]=.107+Math.min(.073,Math.max(0,1-aspect)*.13)
+  cam.ballX=x;cam.update(w,h)
   r.grain(xyz,cat,color,undefined,1.04,true);r.grain(bed,count-cat,null,undefined,1.13)
   r.drawMesh('tray',[.045,0,.024])
   for(const p of pieces)r.drawMesh(p.mesh,p.position,p.rotation,p.scale)

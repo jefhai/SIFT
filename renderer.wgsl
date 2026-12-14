@@ -9,6 +9,8 @@ struct Instance { center:vec4f, q:vec4f, scale:vec4f }
 @group(1) @binding(1) var<storage,read> colors:array<u32>;
 @group(2) @binding(0) var shade:texture_depth_2d;
 @group(2) @binding(1) var comparison:sampler_comparison;
+@group(2) @binding(2) var room:texture_2d<f32>;
+@group(2) @binding(3) var roomSampler:sampler;
 fn rotate(q:vec4f,a:vec3f)->vec3f {return a+2.*cross(q.xyz,cross(q.xyz,a)+q.w*a);}
 fn clipSpace(world:vec3f)->vec4f {
  let u=world-v.eye.xyz;
@@ -92,7 +94,7 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
  let z=sqrt(max(0.,1.-rr));
  let n=a.x*v.side.xyz+a.y*v.up.xyz-z*v.front.xyz;
  let shadeLevel=shadow(i.world,.00155);
- let brightness=(.74+.4*max(0.,dot(n,v.light.xyz)))*(.81+.19*z)*(.74+.26*shadeLevel);
+ let brightness=(.74+.4*max(0.,dot(n,v.light.xyz))+.08*select(0.,1.,v.settings.x==2.))*(.81+.19*z)*(.74+.26*shadeLevel);
  return vec4f(i.color.rgb*brightness,1.);
 }
 @vertex fn table(@builtin(vertex_index) id:u32)->Solid{
@@ -113,11 +115,41 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
     return vec4f(desk*(1.-.26*exp(-max(0.,centered-.063)*76.)),1.);
  }
  if(v.settings.x>1.5){
-    let desk=mix(vec3f(1.,.924,.771),vec3f(.59,.843,.824),clamp(.54+.55*i.world.y+.14*i.world.x,0.,1.));
-    let paw=length((p.xz-vec2f(-.362,-.076))*vec2f(1.,.93));
-    let tray=length(max(vec2f(0),abs(p.xz-vec2f(.035,.024))-vec2f(.222,.143)));
-    let matte=1.-.29*exp(-max(0.,paw-.081)*35.)-.23*exp(-max(0.,tray-.026)*41.);
-    return vec4f(desk*matte*(.80+.20*occlusion),1.);
+    // Distant plate and ground projection share the same sunlit maple planks.
+    let screen=i.world.xy*vec2f(.5,-.5)+.5;
+    let aspect=v.up.w/v.side.w;
+    let portrait=1.-smoothstep(.55,1.3,aspect);
+    let span=mix(.93,.47,portrait);
+    let u=.5+(screen.x-.5)*span+.115*v.front.x;
+    let baseY=.385-.004*portrait;
+    let h=screen.y/baseY;
+    let uv=vec2f(u,mix(.06,.695,h));
+    let reach=clamp((.48-p.z)*.89,0.,1.);
+    let gx=.49+(p.x+.13)*(.33+.40*reach);
+    let coord=vec2f(gx,.702+.27*reach);
+    let distant=textureSampleLevel(room,roomSampler,uv,0.).rgb;
+    let maple=textureSampleLevel(room,roomSampler,coord,0.).rgb;
+    let ground=smoothstep(.98,1.36,h);
+    let background=mix(distant,maple,ground);
+    let paw=length((p.xz-vec2f(-.372,-.076))*vec2f(1.,.93));
+    let tray=length(max(vec2f(0),abs(p.xz-vec2f(.045,.024))-vec2f(.222,.143)));
+    let matte=1.-.38*exp(-max(0.,paw-.081)*31.)-.31*exp(-max(0.,tray-.026)*38.);
+    let under=length(p.xz-vec2f(v.settings.y,-.293));
+    let cushion=1.-.27*exp(-under*under*1450.);
+    var softShadow=occlusion;
+    if(screen.y>.30){
+     let sm=litSpace(p);
+     let uv2=sm.xy*vec2f(.5,-.5)+.5;
+     if(all(abs(sm.xy)<vec2f(.989))){
+      let off=vec2f(.0025,.0017);
+      softShadow=(occlusion+textureSampleCompareLevel(shade,comparison,uv2+off,sm.z-.001)+
+       textureSampleCompareLevel(shade,comparison,uv2-off,sm.z-.001)+
+       textureSampleCompareLevel(shade,comparison,uv2+vec2f(-off.y,off.x),sm.z-.001)+
+       textureSampleCompareLevel(shade,comparison,uv2+vec2f(off.y,-off.x),sm.z-.001))*.2;
+     }
+    }
+    let ambient=mix(1.,cushion*matte*(.785+.215*softShadow),smoothstep(.30,.43,screen.y));
+    return vec4f(background*vec3f(1.,1.015,1.04)*ambient,1.);
  }
  if(v.settings.x>.5){
     ao*=1.-.23*exp(-max(0.,length(p.xz-vec2f(.384,.063))-.073)*85.);
@@ -137,20 +169,24 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
  let V=normalize(v.eye.xyz-i.world);
  let N=normalize(i.normal);
  let d=dot(V,N);
- let f=pow(1.-abs(d),3.);
+ let f=pow(1.-clamp(abs(d),0.,1.),3.);
  let R=reflect(-V,N);
  let a=dot(R,v.side.xyz);
  let b=dot(R,v.up.xyz);
  let c=dot(R,-v.front.xyz);
- let lines=(1.-smoothstep(.012,.055,abs(a+.82+.08*b)))*.89+(1.-smoothstep(.008,.025,abs(a+.70+.08*b)))*.64+
-   (1.-smoothstep(.026,.18,abs(a-.64-.12*b)))*.54;
- let glint=lines*smoothstep(-.97,-.5,c)*(.53+.47*smoothstep(.027,.115,i.world.y))+
-   .82*pow(max(0.,dot(R,normalize(vec3f(-.3,.68,-.7)))),16.)+
-   .61*pow(max(0.,dot(R,normalize(vec3f(.3,.76,.7)))),12.);
+ // A single soft vertical window reflected on the near surface. Use the
+ // visible normal, so the front and rear panes do not duplicate the strip.
+ let nx=dot(N,v.side.xyz);let ny=dot(N,v.up.xyz);
+ let specAngle=nx+.53-.12*ny;
+ let cap=1.-smoothstep(.35,.89,abs(ny-.14));
+ let nearFace=smoothstep(.04,.25,d);
+ let column=(.42*exp(-33.*specAngle*specAngle)+.36*exp(-340.*specAngle*specAngle))*cap;
+ let key=pow(max(0.,dot(R,normalize(vec3f(-.37,.67,-.66)))),22.);
+ let glint=nearFace*(column*(.57+.43*smoothstep(.04,.24,i.world.y))+.77*key+.16*pow(max(0.,nx),8.));
  let foot=1.-smoothstep(.0,.012,i.world.y);
  let ring=i.color.x>1.5;
  let tint=select(vec3f(.16,.46,.49),vec3f(.12,.31,.32),ring);
- let intensity=.025+.024*f32(i.color.x)+.67*f+.24*foot+.085*abs(N.y);
+ let intensity=.029+.024*min(i.color.x,1.)+.62*f+.24*foot+.082*abs(N.y);
  let alpha=select(clamp(intensity+glint*.83,.025,.99),1.,ring);
  let steel=tint*(.86+max(0.,dot(v.light.xyz,N))*.33)+.11*abs(a);
  let col=mix(select(tint,steel,ring),vec3f(1.),clamp(glint*1.57+.18*max(0.,a),0.,1.));
