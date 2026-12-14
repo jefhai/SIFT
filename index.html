@@ -7,7 +7,7 @@
 <meta name="description" content="Play Cat Drop, Poop Patrol, and Bottle or explore SIFT’s experimental granular physics models in your browser.">
 <title>Sift · Granular physics</title>
 <link rel="icon" href="./mark.svg">
-<link rel="stylesheet" href="./style.css?v=12">
+<link rel="stylesheet" href="./style.css?v=13">
 </head>
 <body>
 <canvas id="view" aria-label="3D granular scene"></canvas>
@@ -72,13 +72,15 @@
  <div id="markers"></div>
  <div id="dock" class="panel"></div>
  <div id="stats"></div>
- <div id="pauseNote" hidden>Paused</div>
+ <button id="pauseNote" hidden aria-label="Paused. Tap to continue"><span class="continue">Tap to continue</span></button>
  <dialog id="options" aria-labelledby="pauseTitle">
-  <h2 id="pauseTitle"></h2>
-  <p id="pauseModel"></p><p id="pauseStats"></p>
-  <p id="help"></p>
+  <button id="resume" class="continue" autofocus>Tap to continue</button>
+  <div>
+   <h2 id="pauseTitle"></h2>
+   <p id="pauseModel"></p><p id="pauseStats"></p>
+   <p id="help"></p>
+  </div>
   <div class="actions">
-   <button id="resume" autofocus>Resume</button>
    <button id="centerView">Recenter</button>
    <button id="startOver">Restart</button>
    <button id="leave">Menu</button>
@@ -96,6 +98,6 @@
  <button id="retry">Check again</button>
 </dialog>
 <noscript>Enable JavaScript to run WebGPU and WebAssembly in this browser.</noscript>
-<script type="module" src="./app.js?v=15"></script>
+<script type="module" src="./app.js?v=16"></script>
 </body>
 </html>

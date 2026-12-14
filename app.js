@@ -239,7 +239,11 @@ function pause(value){
 $('back').onclick=$('cancel').onclick=$('leave').onclick=menu
 $('home').onclick=$('centerView').onclick=()=>{if(active){active.cam=camera(active.kind);if($('options').open)pause(false)}}
 $('pause').onclick=()=>pause(!paused)
-$('resume').onclick=()=>pause(false)
+// Resume on click so the gesture finishes before exposing a control underneath.
+$('pauseNote').onclick=()=>pause(false)
+$('options').onclick=e=>{
+ if(!e.target.closest('.actions button'))pause(false)
+}
 $('options').oncancel=e=>{e.preventDefault();pause(false)}
 $('reset').onclick=$('startOver').onclick=()=>{if(active)play(active.kind,active.model)}
 async function play(kind,model){
@@ -424,7 +428,11 @@ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
  if(t.action==='tool')active.game.pointer(action)
 }
 window.addEventListener('keydown',e=>{
- if($('diagnostics').open||$('options').open)return
+ if($('diagnostics').open)return
+ if($('options').open){
+  if(e.code==='KeyP'&&!e.repeat)pause(false)
+  return
+ }
  if(!$('intro').hidden&&e.target!==$('sound')&&['Enter','Space'].includes(e.code)){e.preventDefault();$('start').click();return}
  if(!active)return
  if(e.target.tagName==='OPTION'||(e.target.tagName==='SELECT'&&CSS.supports('selector(:open)')&&e.target.matches(':open')))return
