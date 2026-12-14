@@ -1,11 +1,12 @@
-import {Camera,createRenderer,center,attitude,clamp} from './render.js?v=7'
-import {loadBed} from './assets/figures/figures.js?v=7'
-import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=7'
-import {CatDrop} from './cat.js?v=7'
-import {Cleanup} from './cleanup.js?v=7'
-import {Bottle,palette} from './bottle.js?v=7'
-import {Research} from './research.js?v=7'
-import {Impact} from './impact.js?v=7'
+import {opening} from './intro.js?v=8'
+import {Camera,createRenderer,center,attitude,clamp} from './render.js?v=8'
+import {loadBed} from './assets/figures/figures.js?v=8'
+import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=8'
+import {CatDrop} from './cat.js?v=8'
+import {Cleanup} from './cleanup.js?v=8'
+import {Bottle,palette} from './bottle.js?v=8'
+import {Research} from './research.js?v=8'
+import {Impact} from './impact.js?v=8'
 
 const $=id=>document.getElementById(id), canvas=$('view')
 const phone=matchMedia('(pointer:coarse)').matches||navigator.userAgentData?.mobile||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
@@ -14,7 +15,8 @@ const names={grain:'GPU',trace:'Compact TRACE',examm1:'EXAMM-1',examm2:'EXAMM-2'
 const titles={cat:'Cat Drop',cleanup:'Poop Patrol',bottle:'Bottle',research:'Research'}
 const notes={examm8:'Research only. Dropped shapes can stall.',examm10mpm:'Research only. Dropped shapes can stall.'}
 const keys=new Set(), touches=new Map(), checks=new Map()
-const film=$('film')
+const stillCamera=matchMedia('(prefers-reduced-motion: reduce)')
+let intro,alternative,sceneTime=0,pan=0,alternativePending=false
 const warningKey='sift.hideSlow.v1'
 let device,renderer,active,problem='',loaded=false,epoch=0,paused=false,ignored=false,last=0,frames=0,elapsed=0,slowSec=0,pending=0
 try{ignored=localStorage.getItem(warningKey)==='yes'}catch{}
@@ -67,7 +69,7 @@ function menu(){
  epoch++
  const old=active;active=null
  old?.impact?.destroy();old?.game.destroy?.();old?.solver.destroy()
- film.pause();renderer?.clear()
+ closeOpening();renderer?.clear()
  keys.clear();touches.clear()
  $('studio').hidden=canvas.hidden=$('intro').hidden=$('slow').hidden=true
  $('menu').hidden=false;document.body.style.overflow=''
@@ -75,7 +77,7 @@ function menu(){
 }
 function fail(error){
  console.error(error);problem=error.message||String(error)
- if(!$('intro').hidden)return
+ if(!$('intro').hidden){useAlternative().then(reveal);return}
  menu();diagnostic()
 }
 async function probe(){
@@ -109,81 +111,93 @@ async function probe(){
  checks.set('TRACE graph bindings',supportsTrace(d))
  return d
 }
-// One aspect-matched, ten-second bake. Let the browser decode it independently
-// from WebGPU so even unsupported adapters can play the complete opening.
-let composition='',revealed=false,waitingForGesture=false
-function selectFilm(){
- if($('intro').hidden)return
- const aspect=innerWidth/innerHeight
- const id=aspect<.69?'phone':aspect<1.07?'tablet':aspect<1.52?'laptop':'wide'
- if(id===composition)return
- const at=film.currentTime||0
- composition=id
- film.onloadedmetadata=()=>{if(at&&Number.isFinite(film.duration))film.currentTime=at%film.duration}
- film.src=new URL('assets/opening-'+id+'.mp4',import.meta.url)
- resumeFilm()
+// Real-time animation. Only the initial shape, rig and materials are baked.
+const soundFiles=[0,1].map(k=>fetch(new URL('assets/mew'+k+'.wav',import.meta.url)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null))
+let audio,buffers,voice,soundOn=false,queued=0
+function silence(){
+ voice?.stop();voice=null
 }
-function resumeFilm(){
- film.play().then(()=>{waitingForGesture=false}).catch(e=>{
-  if(e.name==='AbortError'||$('intro').hidden)return
-  waitingForGesture=true;text('sound','▶ Play animation');reveal()
- })
+function playVoice(index,offset=0){
+ if(!audio||!soundOn||!buffers||offset>=buffers[index].duration)return
+ silence()
+ voice=audio.createBufferSource()
+ voice.buffer=buffers[index];voice.connect(audio.destination)
+ voice.start(0,offset)
+}
+function closeOpening(){
+ intro?.destroy();intro=null
+ alternative?.destroy();alternative=null
+ $('glview')?.remove();silence()
+ if(audio){audio.close().catch(()=>{});audio=null}
+ soundOn=false;queued++
+}
+$('sound').onclick=async()=>{
+ const n=++queued
+ if(soundOn){
+  soundOn=false;silence();text('sound','♪ Hear meow')
+ }else{
+  try{
+   audio??=new AudioContext()
+   await audio.resume()
+   buffers??=await Promise.all(soundFiles.map(async file=>audio.decodeAudioData((await file).slice(0))))
+   if(n!==queued||$('intro').hidden)return
+   soundOn=true;sceneTime=.10;last=performance.now()
+   text('sound','♪ Mute');playVoice(0)
+  }catch(e){
+   if(!$('intro').hidden)text('sound','Retry sound')
+   return
+  }
+ }
+ $('sound').setAttribute('aria-label',soundOn?'Mute':'Play meow')
+ $('sound').setAttribute('aria-pressed',String(soundOn))
 }
 function reveal(){
- if(revealed)return
- revealed=true
- $('loading').hidden=true;$('start').hidden=$('sound').hidden=false
-}
-film.onplaying=reveal
-film.onprogress=()=>{
- if(!revealed&&film.buffered.length&&film.duration)progress(Math.min(96,30+65*film.buffered.end(0)/film.duration),'Waking the tabby…')
-}
-film.onerror=()=>{
- $('intro').classList.add('fallback')
- film.hidden=true;reveal();$('sound').hidden=true
-}
-function setSound(on){
- film.muted=!on
- text('sound',on?'♪ Mute':'♪ Hear meow')
- $('sound').setAttribute('aria-label',on?'Mute':'Play meow')
- $('sound').setAttribute('aria-pressed',String(on))
-}
-$('sound').onclick=()=>{
- const on=film.muted||waitingForGesture
- setSound(on)
- if(on&&film.readyState>=1)film.currentTime=.09
- resumeFilm()
-}
-window.addEventListener('resize',selectFilm)
-document.addEventListener('visibilitychange',()=>{
  if($('intro').hidden)return
- if(document.hidden)film.pause()
- else if(!waitingForGesture)resumeFilm()
-})
-let checked
+ $('loading').hidden=true;$('start').hidden=false
+ $('sound').hidden=!intro&&!alternative
+}
+async function useAlternative(){
+ if(alternative||alternativePending||$('intro').hidden)return
+ alternativePending=true
+ intro?.destroy();intro=null;canvas.hidden=true
+ const other=document.createElement('canvas');other.id='glview'
+ $('intro').prepend(other)
+ try{
+  const {fallback}=await import('./gl-intro.js?v=8')
+  const scene=await fallback(other)
+  if($('intro').hidden){scene.destroy();return}
+  alternative=scene;checks.set('Opening renderer','WebGL 2')
+ }catch(e){
+  other.remove()
+  $('intro').classList.add('fallback')
+  checks.set('Opening renderer','Unavailable')
+  console.warn(e)
+ }
+ last=0
+}
 async function boot(){
- film.muted=true
- selectFilm()
- checked=(async()=>{
-  try{
-   device=await probe()
-   device.onuncapturederror=e=>{if(!problem)fail(e.error)}
-   device.lost.then(info=>{
+ try{
+  progress(12,'Checking WebGPU and WebAssembly…')
+  device=await probe()
+  progress(36,'Loading the bedroom…')
+  const both=await Promise.all([createRenderer(device,canvas,phone),opening(device)])
+  renderer=both[0];intro=both[1]
+  device.lost.then(info=>{
     loaded=false;text('statusText','Device lost');$('status').classList.remove('ok')
     fail(Error('Graphics device disconnected. Reload to reconnect. '+info.message))
-   })
-   loaded=true
-   text('statusText','WebGPU + WASM');$('status').classList.add('ok')
-  }catch(e){
-   problem=e.message;console.warn(e);text('statusText','Browser check')
-  }
-  configure()
- })()
- $('start').onclick=async()=>{
-  $('start').disabled=true
-  await checked
-  menu();if(!loaded)diagnostic()
+  })
+  device.onuncapturederror=e=>{if(!problem)fail(e.error)}
+  loaded=true;checks.set('Opening renderer','WebGPU')
+  text('statusText','WebGPU + WASM');$('status').classList.add('ok')
+  progress(100,'Ready')
+  await $('start').querySelector('img').decode().catch(()=>{})
+ }catch(e){
+  problem=e.message;console.warn(e);text('statusText','Browser check')
+  await useAlternative()
  }
+ configure()
+ $('start').onclick=()=>{menu();if(!loaded)diagnostic()}
+ if(!intro&&!alternative)reveal()
  requestAnimationFrame(frame)
 }
 function pause(value){
@@ -404,7 +418,11 @@ window.addEventListener('keydown',e=>{
 })
 window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='Space')active?.game.squeeze?.(false)})
 window.addEventListener('blur',()=>{keys.clear();active?.game.squeeze?.(false);active?.game.mobile?.clear()})
-document.addEventListener('visibilitychange',()=>{last=frames=elapsed=slowSec=0;if(document.hidden&&active)pause(true)})
+document.addEventListener('visibilitychange',()=>{
+ last=frames=elapsed=slowSec=0
+ if(document.hidden&&active)pause(true)
+ if(soundOn&&audio)(document.hidden?audio.suspend():audio.resume()).catch(()=>{})
+})
 function update(a,dt,encoder){
  const {cam,kind,game:g,solver}=a
  sizeCamera(a,innerWidth,innerHeight)
@@ -441,19 +459,35 @@ function performanceSample(a,seconds){
 }
 function frame(now){
  requestAnimationFrame(frame)
- if(document.hidden||paused||!active||pending>=2)return
- const a=active
+ if(document.hidden||paused||pending>=2)return
+ const a=active,openingNow=!!(intro||alternative)
+ if(!a&&!openingNow)return
+ if(openingNow&&last&&now-last<(phone?1000/30-1:1000/60-1))return
  const seconds=last?Math.max(0,(now-last)*.001):1/60,dt=Math.min(.06,seconds);last=now
  try{
+  if(openingNow){
+   const prior=sceneTime%10
+   sceneTime+=Math.min(seconds,.2);pan+=Math.min(seconds,.12)
+   const tick=sceneTime%10
+   if(soundOn){
+    const before=prior>tick?-1:prior
+    if(before<.10&&tick>=.10)playVoice(0,tick-.10)
+    if(before<8.75&&tick>=8.75)playVoice(1,tick-8.75)
+   }
+   if(alternative){
+    alternative.draw(sceneTime,innerWidth,innerHeight);reveal();return
+   }
+  }
   const encoder=device.createCommandEncoder()
-  update(a,dt,encoder)
+  if(intro)intro.draw(renderer,encoder,sceneTime,innerWidth,innerHeight,stillCamera.matches?0:pan)
+  else update(a,dt,encoder)
   device.queue.submit([encoder.finish()]);pending++
-  device.queue.onSubmittedWorkDone().finally(()=>pending--)
+  device.queue.onSubmittedWorkDone().then(()=>{if(openingNow)reveal()}).catch(fail).finally(()=>pending--)
   if(a){
    a.game.afterSubmit?.()
    a.impact?.readback().catch(e=>{if(active===a)fail(e)})
    performanceSample(a,seconds)
   }
- }catch(e){fail(e)}
+ }catch(e){if(alternative){alternative.destroy();alternative=null;$('glview')?.remove();$('intro').classList.add('fallback');reveal()}else fail(e)}
 }
 boot()

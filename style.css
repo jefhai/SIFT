@@ -158,12 +158,12 @@ body:has(#menu:not([hidden])){
  #menu{padding:14px;width:95%;border-radius:20px}
  body:has(#menu:not([hidden])){padding:max(8px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom))}
 }
-#film{width:100%;height:100%;display:block;position:absolute;inset:0;object-fit:cover;object-position:center;pointer-events:none}
+
 #sound{z-index:1;position:absolute;top:max(17px,env(safe-area-inset-top));right:max(17px,env(safe-area-inset-right));background:#fffcf0ed;box-shadow:0 3px 12px #33220e29;border:1px solid #fff9f0;border-radius:30px;min-height:42px;font-size:14px}
 #sound:hover{background:white}
-#intro.live{pointer-events:none}#intro.live button{pointer-events:auto}
-@media(min-aspect-ratio:2/1){#film{object-position:50% 53%}#start{bottom:1%;width:40vh}}
-@media(min-aspect-ratio:24/10){#film{object-fit:contain}#intro{background:#764421}}
+#glview{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(min-aspect-ratio:2/1){#start{bottom:1%;width:40vh}}
+
 @media(min-width:1070px){#models{grid-template-columns:repeat(6,minmax(0,1fr))}#models button{padding:12px 11px;font-size:14px}}
 @media(max-width:395px){#models button{font-size:13px;padding:10px 8px}}
 @media(max-width:370px){#models button:after{display:none}.caption strong{font-size:18px}.hardware{gap:5px}.caption small{font-size:12px}}

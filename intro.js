@@ -1,7 +1,7 @@
 import {buf,bindings,shader,Camera,euler} from './render.js'
 // The largest item mesh extends 23 mm from its centre in the XZ plane.
 // Sample a reproducible scatter with a separate clearance for each size.
-function scatter(){
+export function scatter(){
  let seed=6381
  function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
  const items=[]
@@ -29,7 +29,7 @@ export async function opening(device){
  const rig=bindings(device,pipe.getBindGroupLayout(0),[src,xyz,color,tick])
  const cam=new Camera([-.147,.083,-.055],1,.37,0),pieces=scatter()
  let baked=false
- return {draw(r,encoder,time,w,h){
+ return {draw(r,encoder,time,w,h,panTime=time){
   const t=time%10
   const x=t<6.38?1.001-.31*(t-2.23):-.2855+.67*(t-6.38)-.046*(t-6.38)**2
   device.queue.writeBuffer(tick,0,new Float32Array([t,x,0,0]))
@@ -37,8 +37,8 @@ export async function opening(device){
   pass.dispatchWorkgroups(Math.ceil((baked?cat:count)/128));pass.end()
   if(!baked){encoder.copyBufferToBuffer(xyz,cat*16,bed,0,(count-cat)*16);baked=true}
   const aspect=w/h
-  cam.az=-.08+.295*Math.sin(Math.PI*.2*time+.33)
-  cam.el=.356+.044*Math.sin(Math.PI*.2*time-.17)
+  cam.az=-.065+.078*Math.sin(Math.PI*.1*panTime+.33)
+  cam.el=.356+.010*Math.sin(Math.PI*.1*panTime-.17)
   cam.dist=1.14*Math.max(1,1.56/aspect)
   cam.look[1]=.107+Math.min(.073,Math.max(0,1-aspect)*.13)
   cam.ballX=x;cam.update(w,h)

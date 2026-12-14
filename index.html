@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f4ed">
-<meta name="description" content="Play Cat Drop and Poop Patrol or explore SIFT’s experimental granular physics models in your browser.">
+<meta name="description" content="Play Cat Drop, Poop Patrol, and Bottle or explore SIFT’s experimental granular physics models in your browser.">
 <title>Sift · Granular physics</title>
 <link rel="icon" href="./mark.svg">
-<link rel="stylesheet" href="./style.css?v=7">
+<link rel="stylesheet" href="./style.css?v=8">
 </head>
 <body>
 <canvas id="view" aria-label="3D granular scene"></canvas>
 <section id="intro" aria-label="A ginger tabby made of grains grooms a paw and bats a blue and yellow ball beside the litter box">
- <video id="film" autoplay loop muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+
  <button id="sound" hidden aria-label="Play meow" aria-pressed="false">♪ Hear meow</button>
  <div id="loading" role="status"><img src="./mark.svg" alt=""><b>Sift</b><progress id="progress" max="100" value="6"></progress><span id="loadingText">Waking the tabby…</span></div>
  <button id="start" hidden><img src="./assets/start.png" fetchpriority="high" alt="Start"></button>
@@ -36,7 +36,7 @@
   <span class="caption"><span><strong>Poop Patrol</strong><small>Rescue treasures and waste less litter.</small></span><span class="arrow">↗</span></span>
  </button>
  <button class="cover bottle" data-scene="bottle">
-  <img class="shot" loading="lazy" src="./assets/bottle.webp?v=7" alt="" width="1400" height="900">
+  <img class="shot" loading="lazy" src="./assets/bottle.webp?v=8" alt="" width="1400" height="900">
   <span class="caption"><span><strong>Bottle</strong><small>Squeeze, layer ten colors and shake.</small></span><span class="arrow">↗</span></span>
  </button>
  </div>
@@ -79,6 +79,6 @@
  <button id="retry">Check again</button>
 </dialog>
 <noscript>Enable JavaScript to run WebGPU and WebAssembly in this browser.</noscript>
-<script type="module" src="./app.js?v=7"></script>
+<script type="module" src="./app.js?v=8"></script>
 </body>
 </html>
