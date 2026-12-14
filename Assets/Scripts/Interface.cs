@@ -77,6 +77,7 @@ public partial class Studio {
         "EXAMM9"=>"EXAMM - 9",
         "EXAMM10"=>"EXAMM - 10",
         "EXAMM11"=>"EXAMM - 11",
+        "EXAMM12"=>"EXAMM - 12",
         _=>name
     };
     void Entry(float x,float y,int key,string name,string caption){
@@ -116,7 +117,7 @@ public partial class Studio {
     void Dashboard(){
         float right=Width-30;
         if(Button(30,27,114,49,"‹   Scenes"))Switch("Lab");
-        bool wide=contactStats || mode=="EXAMM8" || mode=="EXAMM9" || mode=="EXAMM11";
+        bool wide=contactStats || mode=="EXAMM8" || mode=="EXAMM9" || mode=="EXAMM11" || mode=="EXAMM12";
         float titleWidth=mode=="EXAMM10"?440:wide?324:mode=="EXAMM"?300:mode=="Grain"?279:234;
         float countX=mode=="EXAMM10"?425:wide?309:mode=="EXAMM"?285:263;
         Box(154,27,titleWidth,49,Paper,12);

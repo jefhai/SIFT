@@ -1,0 +1,8 @@
+pilot,edges,sender_mm,output_mm,coarse,pressure,exchange,mean_ms,p95_ms,f42_severe,f74_severe,f101_elevated,f184_severe,f184_height_mm,chosen
+1,standard,0.004,0.003,all,original,original,37.73057252174,53.096608,296,105,16941,0,24.17385407689,0
+2,standard,0.02,0.006,all,original,original,16.38777217391,31.158464,325,81,15800,0,24.45100978081,0
+3,standard,0.012,0.005,3D travel,original,original,17.137636,32.50304,319,96,15921,0,24.43432682711,0
+4,stress,0.02,0.005,3D travel,original,original,17.59178417391,34.861152,305,476,19669,0,24.56039185742,0
+5,standard,0.014,0.006,3D travel,lowered,original,19.22849634783,35.367648,240,69,17327,0,24.55619966296,0
+6,standard,0.016,0.006,lateral,original,radial cutoff,16.32976973913,30.770848,316,86,15998,0,24.45387625272,0
+7,standard,0.014,0.006,lateral,original,radial cutoff and cell range,15.33664678261,28.056032,345,88,15849,0,24.45245762807,1

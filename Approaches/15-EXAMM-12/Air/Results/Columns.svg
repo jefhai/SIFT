@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 546" width="900" height="546" role="img" aria-labelledby="releaseTitle">
+<title id="releaseTitle">Vertical position errors by stack depth after 100 milliseconds</title>
+<rect width="900" height="546" rx="14" fill="#f7f9fc"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#122942">
+<text x="32" y="36" font-size="14" font-weight="700" fill="#516883" text-anchor="start">SIFT   /   RELEASE FROM REST</text>
+<text x="32" y="74" font-size="30" font-weight="700" fill="#122942" text-anchor="start">Vertical error after 100 ms</text>
+<text x="32" y="103" font-size="17" font-weight="400" fill="#122942" text-anchor="start">RMSE in mm across every level of 12 columns at each depth. Lower is better.</text>
+<text x="32" y="153" font-size="16" font-weight="700" fill="#122942" text-anchor="start">Stack depth</text>
+<text x="683" y="153" font-size="15" font-weight="700" fill="#4c647f" text-anchor="start">EXAMM - 11</text>
+<text x="791" y="153" font-size="15" font-weight="700" fill="#007569" text-anchor="start">EXAMM - 12</text>
+<rect x="20" y="429" width="860" height="50" rx="6" fill="#f9ead4"/>
+<text x="155" y="153" font-size="14" font-weight="400" fill="#516883" text-anchor="middle">0</text>
+<path d="M155 163 V478" stroke="#d7dfe9" stroke-width="1"/>
+<text x="280" y="153" font-size="14" font-weight="400" fill="#516883" text-anchor="middle">6</text>
+<path d="M280 163 V478" stroke="#d7dfe9" stroke-width="1"/>
+<text x="405" y="153" font-size="14" font-weight="400" fill="#516883" text-anchor="middle">12</text>
+<path d="M405 163 V478" stroke="#d7dfe9" stroke-width="1"/>
+<text x="530" y="153" font-size="14" font-weight="400" fill="#516883" text-anchor="middle">18</text>
+<path d="M530 163 V478" stroke="#d7dfe9" stroke-width="1"/>
+<text x="655" y="153" font-size="14" font-weight="400" fill="#516883" text-anchor="middle">24</text>
+<path d="M655 163 V478" stroke="#d7dfe9" stroke-width="1"/>
+<text x="32" y="197" font-size="17" font-weight="600" fill="#122942" text-anchor="start">2 grains</text>
+<rect x="155" y="178" width="10.357" height="12" rx="1" fill="#4c647f"/>
+<text x="731" y="198" font-size="17" font-weight="700" fill="#4c647f" text-anchor="middle">0.497</text>
+<rect x="155" y="194" width="0.243" height="12" rx="1" fill="#007569"/>
+<text x="839" y="198" font-size="17" font-weight="700" fill="#007569" text-anchor="middle">0.012</text>
+<text x="32" y="249" font-size="17" font-weight="600" fill="#122942" text-anchor="start">5 grains</text>
+<rect x="155" y="230" width="87.024" height="12" rx="1" fill="#4c647f"/>
+<text x="731" y="250" font-size="17" font-weight="700" fill="#4c647f" text-anchor="middle">4.177</text>
+<rect x="155" y="246" width="2.312" height="12" rx="1" fill="#007569"/>
+<text x="839" y="250" font-size="17" font-weight="700" fill="#007569" text-anchor="middle">0.111</text>
+<text x="32" y="301" font-size="17" font-weight="600" fill="#122942" text-anchor="start">8 grains</text>
+<rect x="155" y="282" width="142.304" height="12" rx="1" fill="#4c647f"/>
+<text x="731" y="302" font-size="17" font-weight="700" fill="#4c647f" text-anchor="middle">6.831</text>
+<rect x="155" y="298" width="3.822" height="12" rx="1" fill="#007569"/>
+<text x="839" y="302" font-size="17" font-weight="700" fill="#007569" text-anchor="middle">0.183</text>
+<text x="32" y="353" font-size="17" font-weight="600" fill="#122942" text-anchor="start">12 grains</text>
+<rect x="155" y="334" width="245.285" height="12" rx="1" fill="#4c647f"/>
+<text x="731" y="354" font-size="17" font-weight="700" fill="#4c647f" text-anchor="middle">11.774</text>
+<rect x="155" y="350" width="3.718" height="12" rx="1" fill="#007569"/>
+<text x="839" y="354" font-size="17" font-weight="700" fill="#007569" text-anchor="middle">0.178</text>
+<text x="32" y="405" font-size="17" font-weight="600" fill="#122942" text-anchor="start">18 grains</text>
+<rect x="155" y="386" width="387.193" height="12" rx="1" fill="#4c647f"/>
+<text x="731" y="406" font-size="17" font-weight="700" fill="#4c647f" text-anchor="middle">18.585</text>
+<rect x="155" y="402" width="3.230" height="12" rx="1" fill="#007569"/>
+<text x="839" y="406" font-size="17" font-weight="700" fill="#007569" text-anchor="middle">0.155</text>
+<text x="32" y="457" font-size="17" font-weight="600" fill="#122942" text-anchor="start">22 grains</text>
+<rect x="155" y="438" width="464.908" height="12" rx="1" fill="#4c647f"/>
+<text x="731" y="458" font-size="17" font-weight="700" fill="#4c647f" text-anchor="middle">22.316</text>
+<rect x="155" y="454" width="303.949" height="12" rx="1" fill="#007569"/>
+<text x="839" y="458" font-size="17" font-weight="700" fill="#007569" text-anchor="middle">14.590</text>
+<text x="32" y="510" font-size="16" font-weight="600" fill="#854c19" text-anchor="start">The 22-grain columns exceed the maximum training depth of 18.</text>
+<text x="32" y="533" font-size="14" font-weight="400" fill="#516883" text-anchor="start">Full bed with 1,850,398 IDs. The reference is drag-free fall before impact.</text>
+</g></svg>

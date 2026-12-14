@@ -1,0 +1,36 @@
+[
+  {
+    "split": "valid",
+    "slow_indirect": {
+      "count": 22066,
+      "emitted": 21828,
+      "stationary_prediction_mm": 0.013138173148036003,
+      "model_mm": 0.005165657959878445,
+      "projected_positive": 20615
+    },
+    "quiet": {
+      "count": 999,
+      "emitted": 999,
+      "stationary_prediction_mm": 0.0004863028007093817,
+      "model_mm": 0.0014499655226245522,
+      "projected_positive": 598
+    }
+  },
+  {
+    "split": "test",
+    "slow_indirect": {
+      "count": 22694,
+      "emitted": 22388,
+      "stationary_prediction_mm": 0.012909688986837864,
+      "model_mm": 0.005616518668830395,
+      "projected_positive": 20952
+    },
+    "quiet": {
+      "count": 1062,
+      "emitted": 1062,
+      "stationary_prediction_mm": 0.0005258876481093466,
+      "model_mm": 0.0013270857743918896,
+      "projected_positive": 736
+    }
+  }
+]

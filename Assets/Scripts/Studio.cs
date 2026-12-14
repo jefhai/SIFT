@@ -30,7 +30,8 @@ public partial class Studio : MonoBehaviour {
         (-1,"EXAMM8","Learned grain motion · experimental"),
         (-2,"EXAMM9","Evolved grain motion · 120 Hz"),
         (-3,"EXAMM10","Evolved grain motion · 400 Hz"),
-        (-4,"EXAMM11","Learned release and flight · 400 Hz")
+        (-4,"EXAMM11","Learned release and flight · 400 Hz"),
+        (-5,"EXAMM12","Recurrent motion transfer · 400 Hz")
     };
     Camera cam;
     GameObject tray,scoop,desk;
@@ -53,8 +54,8 @@ public partial class Studio : MonoBehaviour {
     // Full stroke, slat changes and reset for each solver, then short reloads.
     // Every solver switch goes through Lab in the same player process.
     static readonly string[] checkOrder={
-        "EXAMM","Grain","Talus","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5","EXAMM6","EXAMM7","EXAMM8","EXAMM9","EXAMM10","EXAMM11",
-        "EXAMM","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5","EXAMM6","EXAMM7","EXAMM8","EXAMM9","EXAMM10","EXAMM11"
+        "EXAMM","Grain","Talus","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5","EXAMM6","EXAMM7","EXAMM8","EXAMM9","EXAMM10","EXAMM11","EXAMM12",
+        "EXAMM","EXAMM2","TRACE","EXAMM3","EXAMM4","EXAMM5","EXAMM6","EXAMM7","EXAMM8","EXAMM9","EXAMM10","EXAMM11","EXAMM12"
     };
     static int phase;
     static string checkDir;
@@ -248,7 +249,7 @@ public partial class Studio : MonoBehaviour {
                 if(Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))Switch(defaultScene);
                 foreach(var item in menuScenes){
                     if(item.key<0){
-                        var shortcut=item.key switch {-1=>KeyCode.F1,-2=>KeyCode.F2,-3=>KeyCode.F3,-4=>KeyCode.F4,_=>KeyCode.None};
+                        var shortcut=item.key switch {-1=>KeyCode.F1,-2=>KeyCode.F2,-3=>KeyCode.F3,-4=>KeyCode.F4,-5=>KeyCode.F5,_=>KeyCode.None};
                         if(Input.GetKeyDown(shortcut))Switch(item.name);
                         continue;
                     }
@@ -401,7 +402,7 @@ public partial class Studio : MonoBehaviour {
             }
             if(repeat && frameNo==16){
                 var t=scene.ReadStatus();
-                if((mode=="EXAMM8" || mode=="EXAMM9" || mode=="EXAMM10" || mode=="EXAMM11") && !CheckWorld())yield break;
+                if((mode=="EXAMM8" || mode=="EXAMM9" || mode=="EXAMM10" || mode=="EXAMM11" || mode=="EXAMM12") && !CheckWorld())yield break;
                 if(neural && (t.samples==0 || t.samples>16)){Debug.LogError(mode+" reload history invalid");Application.Quit(5);yield break;}
                 Debug.Log("SIFT | fresh reload "+mode);
                 if(index==checkOrder.Length-1){

@@ -1,0 +1,5 @@
+part,mode,adapter,host,host_sha256,completion
+All,3,NVIDIA GeForce RTX 5070 Ti,Trial.exe,ad6ae932d1aa6161527109be409bd7e4ab7d9f11bf81dd7ab3e63f203f47e1bb,PASS 42 runs of 184 frames
+Dense,dense,NVIDIA GeForce RTX 5070 Ti,Trial.exe,ad6ae932d1aa6161527109be409bd7e4ab7d9f11bf81dd7ab3e63f203f47e1bb,PASS 1840 observations
+Native,denseNative12,NVIDIA GeForce RTX 5070 Ti,Trial.exe,ad6ae932d1aa6161527109be409bd7e4ab7d9f11bf81dd7ab3e63f203f47e1bb,PASS 1226 observations
+Pulses,all,NVIDIA GeForce RTX 5070 Ti,Transmission.exe,546b886a2cd6f15b17422477717c3889244af3faef222aa24672f0ce53a31b7b,PASS matched pulse runs
