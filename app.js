@@ -1,7 +1,7 @@
 import {opening} from './intro.js?v=24'
 import {binTarget,dishTarget} from './patrol-layout.js?v=14'
 import {compact,camera,sizeCamera,zoomBy} from './layout.js?v=25'
-import {createRenderer,center,attitude,clamp} from './render.js?v=18'
+import {createRenderer,center,attitude,clamp} from './render.js?v=26'
 import {loadBed,figureCount} from './assets/figures/figures.js?v=23'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=8'
 import {CatDrop,coats,dropSlots} from './cat.js?v=23'
@@ -20,6 +20,7 @@ const keys=new Set(), touches=new Map(), checks=new Map()
 const stillCamera=matchMedia('(prefers-reduced-motion: reduce)')
 let intro,alternative,sceneTime=0,pan=0,alternativePending=false
 const warningKey='sift.hideSlow.v1'
+let grainShadows=true
 let device,renderer,active,problem='',loaded=false,epoch=0,paused=false,ignored=false,last=0,frames=0,elapsed=0,slowSec=0,pending=0
 try{ignored=localStorage.getItem(warningKey)==='yes'}catch{}
 $('dismiss').onclick=()=>{ignored=true;$('slow').hidden=true;try{localStorage.setItem(warningKey,'yes')}catch{}}
@@ -562,7 +563,7 @@ function update(a,dt,encoder){
   g.step(encoder,dt,ticks)
   g.draw(renderer,cam)
  }
- renderer.render(encoder,cam,kind==='cleanup'?1:kind==='bottle'?3:0)
+ renderer.render(encoder,cam,kind==='cleanup'?1:kind==='bottle'?3:0,grainShadows)
  hud(a)
 }
 function performanceSample(a,seconds){
@@ -570,7 +571,12 @@ function performanceSample(a,seconds){
  if(elapsed<1)return
  const fps=frames/elapsed
  slowSec=fps<24?slowSec+elapsed:0
- if(!ignored&&slowSec>=3.5)$('slow').hidden=false
+ // Keep the cheaper path across scene changes, even if the warning is muted.
+ // A new page load measures the device again.
+ if(slowSec>=3.5){
+  grainShadows=false
+  if(!ignored)$('slow').hidden=false
+ }
  if(fps<25)a.maxTicks=Math.max(1,a.maxTicks-1)
  else if(fps>47)a.maxTicks=Math.min(phone?6:9,a.maxTicks+1)
  text('stats',num(a.solver.count)+' grains · '+Math.round(fps)+' fps')

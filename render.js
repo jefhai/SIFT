@@ -74,7 +74,7 @@ export async function createRenderer(device,canvas,phone){
   }
   return rooms.get(tall)
  }
- const [module,models,initial]=await Promise.all([shader(device,'renderer'),loadMeshes(),background(innerWidth<.96*innerHeight).ready])
+ const [module,models,initial]=await Promise.all([shader(device,'renderer',26),loadMeshes(),background(innerWidth<.96*innerHeight).ready])
  models.sphere=makeSphere();models.glass=makeGlass()
  const context=canvas.getContext('webgpu')
  const format=navigator.gpu.getPreferredCanvasFormat()
@@ -138,7 +138,7 @@ export async function createRenderer(device,canvas,phone){
  function glass(hex,squeeze,x=0){
   glassId=record([x,0,0],unit,[1,1,1],0,squeeze)
  }
- function render(encoder,cam,clean=false){
+ function render(encoder,cam,clean=false,grainShadows=true){
   const dpr=Math.min(window.devicePixelRatio||1,phone?1.45:1.8,2100/Math.max(cam.w,cam.h))
   const w=Math.max(1,Math.round(cam.w*dpr)),h=Math.max(1,Math.round(cam.h*dpr))
   if(!depth||canvas.width!==w||canvas.height!==h){
@@ -147,7 +147,7 @@ export async function createRenderer(device,canvas,phone){
    targetView=depth.createView()
   }
   device.queue.writeBuffer(transform,0,new Float32Array([...cam.eye,1,...cam.side,cam.focal*2/cam.w,...cam.up,cam.focal*2/cam.h,
-   ...cam.front,1,...light,0,...across,1.7,...above,2.05,.02,.06,0,0,+clean,cam.contactX||0,cam.contactZ||0,0]))
+   ...cam.front,1,...light,0,...across,1.7,...above,2.05,.02,.06,0,0,+clean,cam.contactX||0,cam.contactZ||0,grainShadows?0:1]))
   device.queue.writeBuffer(slots,0,matrices)
   for(const depthOnly of [true,false]){
    const pass=encoder.beginRenderPass({colorAttachments:depthOnly?[]:[{view:context.getCurrentTexture().createView(),loadOp:'clear',clearValue:[.9,.9,.87,1],storeOp:'store'}],
@@ -158,10 +158,12 @@ export async function createRenderer(device,canvas,phone){
    for(const {i,mesh:[verts,indices,count]} of objects){
     pass.setVertexBuffer(0,verts);pass.setIndexBuffer(indices,'uint32');pass.drawIndexed(count,1,0,0,i)
    }
-   pass.setPipeline(depthOnly?castP:chips)
-   for(const b of batches){
-    if(depthOnly&&!b.shadows)continue
-    pass.setBindGroup(1,b.binding);pass.draw(b.count*6,1,b.first*6,b.i)
+   if(!depthOnly||grainShadows){
+    pass.setPipeline(depthOnly?castP:chips)
+    for(const b of batches){
+     if(depthOnly&&!b.shadows)continue
+     pass.setBindGroup(1,b.binding);pass.draw(b.count*6,1,b.first*6,b.i)
+    }
    }
    if(!depthOnly&&glassId>=0){
     const [vb,ib,count]=meshFor('glass')

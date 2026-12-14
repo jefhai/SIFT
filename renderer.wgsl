@@ -107,10 +107,11 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
  if(rr>1. || max(abs(a.x*.76+a.y*.65),abs(a.y*.81-a.x*.57))>.88+.12*i.color.a){discard;}
  let z=sqrt(max(0.,1.-rr));
  let n=a.x*v.side.xyz+a.y*v.up.xyz-z*v.front.xyz;
- let shadeLevel=shadow(i.world,.00155);
+ // A uniform branch skips the shadow-map lookup for every visible grain.
+ var shadeLevel=1.;
+ if(v.settings.w==0.){shadeLevel=shadow(i.world,.00155);}
  {
-   // Feather a large warm source across each grain. Keep the sun's occlusion
-   // separate so a grain in the window shadow still receives front light.
+   // Keep the rounded grain lighting and highlights at both quality levels.
    let softbox=normalize(vec3f(-.32,.61,-.88));
    let diffuse=clamp(.11+.89*dot(n,softbox),0.,1.);
    let key=vec3f(.42,.397,.36)*diffuse;
