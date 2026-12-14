@@ -1,4 +1,4 @@
-import {opening} from './intro.js?v=10'
+import {opening} from './intro.js?v=11'
 import {Camera,createRenderer,center,attitude,clamp} from './render.js?v=10'
 import {loadBed} from './assets/figures/figures.js?v=8'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=8'
@@ -163,7 +163,7 @@ async function useAlternative(){
  const other=document.createElement('canvas');other.id='glview'
  $('intro').prepend(other)
  try{
-  const {fallback}=await import('./gl-intro.js?v=10')
+  const {fallback}=await import('./gl-intro.js?v=11')
   const scene=await fallback(other)
   if($('intro').hidden){scene.destroy();return}
   alternative=scene;checks.set('Opening renderer','WebGL 2')

@@ -1,16 +1,16 @@
 import {buf,bindings,shader,Camera,euler} from './render.js'
-// Keep ten of the original scattered placements in both opening renderers.
+// Keep the ten scattered placements in sync across both opening renderers.
 // Mesh, x/z in bed-local metres, size, Euler angles and centre height above
 // the local litter surface in mm. Roll tips the long axis into the bed.
 const placements=[
  [3,-.17297, .11274,1.381,-.047,-1.478, .041, 5],
  [0, .04707,-.08735,1.318, .003,-.218, -.55,-1.4],
- [1, .06482, .11973,1.544, .018, 1.210,-.021, 5],
+ [1,-.01038, .11131,1.544, .018, 1.210,-.021, 5],
  [1,-.01558,-.05733,1.003,-.045, 1.274, .048, 5],
  [2,-.09026, .06678,1.477, .022, 2.565, .68, .4],
- [1, .18747, .11308,1.437, .025,-1.540,-.44,-.7],
+ [1, .21036,-.00912,1.437, .025,-1.540,-.44,-.7],
  [3,-.14556,-.08421,1.263,-.003, 1.214, .025, 5],
- [0, .11501, .00453, .992, .004,-2.774, .032, 5],
+ [0, .07801, .01053, .992, .004,-2.774, .032, 5],
  [0,-.14731,-.01903, .964, .007,-.476, .49,-.3],
  [0, .13585,-.09650,1.239, .037, .860,-.043, 5]
 ]
@@ -20,6 +20,13 @@ export function scatter(){
    return {mesh:'item'+id,position:[.045+x,surface+.001*scale*offset,.024+z],
            rotation:euler(pitch,yaw,roll),scale}
  })
+}
+// Only the opening uses this pose. The slats straddle the grain surface
+// and the underside of the grip meets the rolled rear lip, left of centre.
+export function restingScoop(){
+ const rad=Math.PI/180
+ return {mesh:'scoop12',position:[.174,.080,.12432],
+         rotation:euler(9*rad,152*rad,-74*rad),scale:1.16}
 }
 export async function opening(device){
  const [module,data]=await Promise.all([shader(device,'intro'),fetch(new URL('assets/intro.sgz?v=10',import.meta.url)).then(r=>{
@@ -33,7 +40,7 @@ export async function opening(device){
  const src=buf(device,cloud), xyz=buf(device,count*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC), color=buf(device,count*4), tick=buf(device,16,GPUBufferUsage.UNIFORM)
  const bed=buf(device,(count-cat)*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST)
  const rig=bindings(device,pipe.getBindGroupLayout(0),[src,xyz,color,tick])
- const cam=new Camera([-.147,.083,-.055],1,.37,0),pieces=scatter()
+ const cam=new Camera([-.147,.083,-.055],1,.37,0),pieces=[...scatter(),restingScoop()]
  let baked=false
  return {draw(r,encoder,time,w,h,panTime=time){
   const t=time%10

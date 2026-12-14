@@ -1,7 +1,7 @@
 // WebGL2 presentation path for the opening only. It uses the complete SIFT
 // point volume. All skeletal posing and facial paint run in the vertex stage.
 import {Camera,euler} from './render.js'
-import {scatter} from './intro.js?v=10'
+import {scatter,restingScoop} from './intro.js?v=11'
 import {loadMeshes} from './assets/meshes/meshes.js'
 
 const shared=`#version 300 es
@@ -340,7 +340,7 @@ export async function fallback(canvas){
    const count=cloud.length/3
    let castCount=count
    while(castCount&&cloud[3*castCount-2]>>>24===7)castCount--
-   const items=[{mesh:'tray',position:[.045,0,.024],rotation:euler(),scale:1},...scatter()]
+   const items=[{mesh:'tray',position:[.045,0,.024],rotation:euler(),scale:1},...scatter(),restingScoop()]
    const shapes={}
    for(const {mesh:name} of items){
      if(shapes[name])continue
