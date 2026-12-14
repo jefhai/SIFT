@@ -1,0 +1,283 @@
+import {Bed} from './bed.js';
+import {Pieces, multiply, interpolate} from './pieces.js';
+
+const bin = [.384,-.011,.063], dish = [.385,-.011,-.11];
+const up = [0,1,0], unit = [0,0,0,1];
+const tool = (x,y,z,pitch=0,yaw=0) => ({x,y,z,pitch,yaw,slats:14});
+const rack = tool(-.342,-.0079,.109), parked = tool(0,.85,0);
+const lerp = (a,b,t) => a+(b-a)*t;
+function blend(time, duration) {
+  const t = Math.min(1,time/duration);
+  return t*t*(3-2*t);
+}
+function between(a,b,t) {
+  return tool(lerp(a.x,b.x,t),lerp(a.y,b.y,t),lerp(a.z,b.z,t),
+    lerp(a.pitch,b.pitch,t),lerp(a.yaw,b.yaw,t));
+}
+function rotation({yaw,pitch}) {
+  const sy=Math.sin(.5*yaw), cy=Math.cos(.5*yaw), sp=Math.sin(.5*pitch), cp=Math.cos(.5*pitch);
+  return [cy*sp,sy*cp,-sy*sp,cy*cp];
+}
+function frame(p) {
+  const cy=Math.cos(p.yaw), sy=Math.sin(p.yaw), cx=Math.cos(p.pitch), sx=Math.sin(p.pitch);
+  const normal=[sx*sy,cx,sx*cy], front=[cx*sy,-sx,cx*cy];
+  return {
+    normal,
+    local([x,y,z]) {
+      x-=p.x; y-=p.y; z-=p.z;
+      return [cy*x-sy*z, sx*sy*x+cx*y+sx*cy*z, cx*sy*x-sx*y+cx*cy*z];
+    },
+    world(y,z) {
+      return [p.x+normal[0]*y+front[0]*z,p.y+normal[1]*y+front[1]*z,p.z+normal[2]*y+front[2]*z];
+    }
+  };
+}
+
+// Guided sweep from Cleanup.cs. Only Bed.extract moves grains out of the
+// solver. Off-tray cargo draws are disjoint from the retained particle IDs.
+export class Cleanup {
+  constructor(device,solver,small=false) {
+    this.solver = solver;
+    this.bed = new Bed(device,solver);
+    this.ready = this.bed.ready;
+    this.small = small;
+    this.bedHeight = small ? .0165 : .05;
+    this.surface = (x,z) => this.bed.hasSurface ? this.bed.surface(x,z) : this.bedHeight;
+    this.pieces = new Pieces(this.bedHeight);
+    this.pose = {...rack};
+    this.picked = null;
+    this.points = this.cleaned = this.rescued = this.lostGrams = this.lastAward = 0;
+    this.basketLoss = this.wasteCount = this.frame = this.settle = this.noticeTime = 0;
+    this.notice = '';
+    this.attached = this.sendWhenReady = this.sifting = this.dead = false;
+    this.start('Aim');
+  }
+  get onTray() {
+    return ['Dip','Slide','Lift','Ready','Sift'].includes(this.phase);
+  }
+  get canSend() {
+    return !!this.picked && (this.phase==='Approach' || this.onTray);
+  }
+  start(phase) {
+    this.phase = phase;
+    this.elapsed = 0;
+    this.from = {...this.pose};
+  }
+  note(message,seconds=1.5) {
+    this.notice = message;
+    this.noticeTime = seconds;
+  }
+  choose(index) {
+    if (this.phase!=='Aim') return false;
+    const item = this.pieces.items[index];
+    if (!item || item.saved) {
+      this.note('Click a clump or treasure to scoop it.');
+      return false;
+    }
+    this.picked = item;
+    this.spot = [...item.center];
+    this.notice = '';
+    this.loadPad = this.small ? .0036 : .011;
+    this.attached = this.sendWhenReady = this.sifting = false;
+    this.start('Approach');
+    return true;
+  }
+  dump() {
+    if (!this.canSend) return false;
+    this.sendWhenReady = true;
+    this.notice = '';
+    return true;
+  }
+  sift() {
+    if (!this.canSend || this.phase==='Sift' || this.sendWhenReady) return false;
+    this.sifting = true;
+    return true;
+  }
+  stroke(y,pitch,behind) {
+    const [x,,z] = this.spot;
+    return tool(x,y,z+(z<0?behind:-behind),pitch,z<0?Math.PI:0);
+  }
+  transfer() {
+    // The authoritative gather asynchronously submits its own GPU work.
+    // Leave the solver untouched while its 12-byte result is pending.
+    this.transferResult = null;
+    this.start('Extract');
+    this.bed.extract({...this.pose}).then(
+      result => { if (!this.dead) this.transferResult=result; },
+      error => { if (!this.dead) this.failure=error; }
+    );
+  }
+  collect(encoder) {
+    this.solver.step(encoder,null,0);
+    this.basketLoss = this.transferResult.grams;
+    this.wasteCount += this.transferResult.count;
+    const item = this.picked;
+    this.landing = item.treasure ?
+      [dish[0]+(item.id===4?-.040:item.id===5?.039:0),dish[1]+.008,dish[2]+(item.id===6?-.019:.018)] :
+      [bin[0]+(this.cleaned%2===0?-.021:.021),bin[1]+.015+.005*this.cleaned,bin[2]+(this.cleaned<2?.016:-.014)];
+    this.start('Carry');
+  }
+  deposit() {
+    const item = this.picked;
+    this.bed.deposit();
+    const bonus = 120/(1+this.basketLoss/45);
+    // C# Math.Round uses nearest-even at exact half points.
+    const floor = Math.floor(bonus);
+    this.lastAward = (item.treasure ? 150 : 100) +
+      (bonus-floor===.5 && floor%2===0 ? floor : Math.round(bonus));
+    this.points += this.lastAward;
+    this.lostGrams += this.basketLoss;
+    item.saved = true;
+    if (item.treasure) this.rescued++; else this.cleaned++;
+    this.note('+'+this.lastAward+' pts · '+this.basketLoss.toFixed(1)+' g lost',2.1);
+    this.picked = null;
+    this.attached = false;
+    this.start('Return');
+  }
+  motion(encoder,dt) {
+    this.elapsed += dt;
+    const time=this.elapsed, start=this.from;
+    switch (this.phase) {
+      case 'Approach': {
+        const t=blend(time,.39);
+        this.pose = between(start,this.stroke(.092,.17,.079),t);
+        this.pose.y += .138*Math.sin(t*Math.PI);
+        if (t>=1) this.start('Dip');
+        break;
+      }
+      case 'Dip': {
+        const end=this.small ? this.stroke(.011,.064,.079) : this.stroke(.033,.19,.079);
+        this.pose = between(start,end,blend(time,.19));
+        if (time>=.19) this.start('Slide');
+        break;
+      }
+      case 'Slide': {
+        const end=this.small ? this.stroke(.0092,.031,0) : this.stroke(.028,.092,0);
+        this.pose = between(start,end,blend(time,.285));
+        if (time>=.285) {
+          const [x,y,z]=frame(this.pose).local(this.picked.center);
+          if (Math.abs(x)>.052 || Math.abs(z)>.05 || y<-.003) {
+            this.note('Missed it. Try again.');
+            this.picked=null;
+            this.sendWhenReady=this.sifting=false;
+            this.start('Return');
+          } else this.start('Lift');
+        }
+        break;
+      }
+      case 'Lift':
+        this.pose = between(start,this.stroke(.145,-.22,0),blend(time,.354));
+        if (time>=.354) this.start('Ready');
+        break;
+      case 'Ready':
+        if (this.sifting) {
+          this.sifting=false;
+          this.start('Sift');
+        } else if (this.sendWhenReady && this.attached) {
+          this.sendWhenReady=false;
+          this.transfer();
+        }
+        break;
+      case 'Sift': {
+        const t=Math.min(1,time/.52), strength=Math.sin(t*Math.PI), wave=t*Math.PI*6;
+        this.pose={...start};
+        this.pose.x += .0085*Math.sin(wave)*strength;
+        this.pose.y += .0019*Math.sin(wave*2)*strength;
+        this.pose.pitch += .205*strength;
+        if (t>=1) { this.pose={...start}; this.start('Ready'); }
+        break;
+      }
+      case 'Extract':
+        if (this.transferResult) this.collect(encoder);
+        else if (time>6) throw Error('Basket transfer timed out');
+        break;
+      case 'Carry': {
+        const t=blend(time,.56);
+        const end=tool(this.landing[0],this.picked.treasure?.142:.235,this.landing[2]-.050,-.19);
+        this.pose=between(start,end,t);
+        this.pose.y += .073*Math.sin(t*Math.PI);
+        this.bed.move(encoder,this.pose,this.landing,this.picked.treasure,0);
+        if (t>=1) this.start('Tip');
+        break;
+      }
+      case 'Tip':
+        this.pose={...start,pitch:lerp(start.pitch,1.02,blend(time,.22))};
+        this.bed.move(encoder,this.pose,this.landing,this.picked.treasure,time-.115);
+        if (time>=.68) this.deposit();
+        break;
+      case 'Return': {
+        const t=blend(time,.52);
+        this.pose=between(start,rack,t);
+        this.pose.y += .123*Math.sin(t*Math.PI);
+        if (t>=1) this.start(this.cleaned+this.rescued===7?'Won':'Aim');
+        break;
+      }
+    }
+  }
+  updateItems(dt) {
+    const item=this.picked, pose=this.pose;
+    if (!this.attached && this.phase==='Lift' &&
+        frame(pose).local(item.center)[1]<=item.half+this.loadPad) {
+      const [x,y,z,w]=rotation(pose);
+      this.offset=multiply([-x,-y,-z,w],item.rotation);
+      this.attached=true;
+    }
+    if (!this.attached) {
+      this.pieces.update(dt,this.surface);
+      return;
+    }
+    if (this.phase==='Ready' || this.phase==='Sift') {
+      const y=.002+Math.min(.024,this.bed.basketGrams*.00013);
+      this.loadPad += Math.max(-.055*dt,Math.min(.055*dt,y-this.loadPad));
+    }
+    const t=this.phase==='Tip'?Math.max(0,this.elapsed-.14):0;
+    const slide=.5*7.3*t*t, basket=frame(pose);
+    item.center=basket.world(item.half+this.loadPad,Math.min(.064,slide));
+    item.rotation=multiply(rotation(pose),this.offset);
+    let support=basket.world(this.loadPad,0), normal=basket.normal;
+    if (slide>=.064) {
+      const fall=t-Math.sqrt(.128/7.3), tDrop=Math.min(1,fall/.154);
+      const y=this.landing[1]+item.half+.0002+Math.min(.0055,this.basketLoss*.0001);
+      item.center=[lerp(item.center[0],this.landing[0],tDrop),
+        Math.max(y,pose.y-.05-.5*9.80665*fall*fall),lerp(item.center[2],this.landing[2],tDrop)];
+      item.rotation=interpolate(item.rotation,unit,tDrop);
+      support=this.landing;
+      normal=up;
+    }
+    this.pieces.update(dt,this.surface,item.id,support,normal);
+  }
+  step(encoder,dt,ticks) {
+    if (this.dead) return;
+    if (this.failure || this.bed.failure) throw this.failure || this.bed.failure;
+    this.frame++;
+    if (this.notice && (this.noticeTime-=dt)<=0) this.notice='';
+    const time=this.onTray ? ticks/480 : dt;
+    this.motion(encoder,time);
+    if (this.phase!=='Extract' && ticks>0) {
+      if (this.onTray) {
+        this.solver.step(encoder,this.pose,ticks);
+        this.settle=.33;
+      } else if (this.settle>0) {
+        this.solver.step(encoder,null,ticks);
+        this.settle-=ticks/480;
+      }
+    }
+    this.updateItems(time);
+    if (this.phase!=='Extract' && (!this.bed.hasSurface || ((this.onTray || this.settle>0) && this.frame%3===0)))
+      this.bed.sample(encoder,this.onTray?this.pose:parked);
+  }
+  draw(renderer) {
+    renderer.drawMesh('tray');
+    renderer.drawMesh('bin',bin);
+    renderer.drawMesh('dish',dish);
+    renderer.drawMesh('scoop14',[this.pose.x,this.pose.y,this.pose.z],rotation(this.pose));
+    for (const mesh of this.pieces.meshes()) renderer.drawMesh(mesh.name,mesh.center,mesh.rotation);
+    renderer.grain(this.solver.positions,this.solver.count);
+    for (const batch of this.bed.buffers()) renderer.grain(batch.positions,batch.count);
+  }
+  afterSubmit() { return this.bed.afterSubmit(); }
+  destroy() {
+    this.dead=true;
+    this.bed.destroy();
+  }
+}
