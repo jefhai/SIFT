@@ -1,4 +1,4 @@
-import {Camera,dot} from './render.js?v=14'
+import {Camera,add,sub,mul,dot,clamp} from './render.js?v=14'
 import {bin,dish,rack} from './patrol-layout.js?v=14'
 
 export const compact=matchMedia('(max-width:760px), (max-height:540px), (pointer:coarse) and (max-width:1180px)')
@@ -26,6 +26,15 @@ export function camera(kind){
  if(kind==='cleanup')return new Camera([.04,.052,-.006],1,portrait?1.35:1.21,portrait?Math.PI/2:0)
  if(kind==='cat')return new Camera([0,.121,0],1,.54,wideCat.matches ? .18 : .349)
  return new Camera([0,.049,0],1,.88,portrait?-Math.PI/2:.22)
+}
+
+// Keep the camera outside the tray and glass. Beyond the original near
+// limit, narrow the field of view for up to 2x magnification on mobile.
+const closest=.58
+export function zoomBy(c,factor,mobile){
+ const scale=clamp(c.zoom/(c.magnification??1)*factor,mobile?closest/2:closest,1.9)
+ c.zoom=Math.max(closest,scale)
+ c.magnification=c.zoom/scale
 }
 
 // Solve the four frustum inequalities for the shortest camera distance at
@@ -61,7 +70,7 @@ export function sizeCamera(a,w,h){
   // Recenter can be followed by rotation before the camera's first frame.
   // Always use the current layout on first fit and when its angle changes.
   if(c.vertical!==vertical||c.defaultAz!==fresh.az){
-   c.az=fresh.az;c.el=fresh.el;c.zoom=1
+   c.az=fresh.az;c.el=fresh.el;c.zoom=1;c.magnification=1
   }
   const az=c.az,el=c.el
   c.look=fresh.look;c.az=fresh.az;c.el=fresh.el
@@ -104,4 +113,14 @@ export function sizeCamera(a,w,h){
   c.az=az;c.el=el
  }
  c.update(w,h)
+ if(c.magnification>1){
+  c.focal*=c.magnification
+  // The fitted views leave space for the falling figure or the bulb.
+  // Slide parallel to the image plane to frame the grains at full zoom.
+  if(kind==='cat'||kind==='bottle'){
+   const delta=sub([0,kind==='cat' ? .045 : .06,0],c.look)
+   const shift=sub(delta,mul(c.front,dot(delta,c.front)))
+   c.eye=add(c.eye,mul(shift,2*(1-1/c.magnification)))
+  }
+ }
 }

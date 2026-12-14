@@ -1,6 +1,6 @@
 import {opening} from './intro.js?v=24'
 import {binTarget,dishTarget} from './patrol-layout.js?v=14'
-import {compact,camera,sizeCamera} from './layout.js?v=19'
+import {compact,camera,sizeCamera,zoomBy} from './layout.js?v=25'
 import {createRenderer,center,attitude,clamp} from './render.js?v=18'
 import {loadBed,figureCount} from './assets/figures/figures.js?v=23'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=8'
@@ -482,7 +482,7 @@ function orbit(a,dx,dy){
  a.cam.az-=dx*.006;a.cam.el=clamp(a.cam.el+dy*.005,.12,1.53)
 }
 canvas.oncontextmenu=e=>e.preventDefault()
-canvas.onwheel=e=>{if(active&&!paused){e.preventDefault();active.cam.zoom=clamp(active.cam.zoom*Math.exp(e.deltaY*.0008),.58,1.9)}}
+canvas.onwheel=e=>{if(active&&!paused){e.preventDefault();zoomBy(active.cam,Math.exp(e.deltaY*.0008),phone)}}
 canvas.onpointerdown=e=>{
  if(!active||paused)return
  const {cam,game,kind}=active,x=e.clientX,y=e.clientY
@@ -501,7 +501,7 @@ canvas.onpointermove=e=>{
  const {cam,game}=active,x=e.clientX,y=e.clientY,dx=x-t.x,dy=y-t.y
  const old=touches.size>1?gesture():null;t.x=x;t.y=y
  if(old){
-  const now=gesture();cam.zoom=clamp(cam.zoom*old.d/now.d,.58,1.9);orbit(active,now.x-old.x,now.y-old.y)
+  const now=gesture();zoomBy(cam,old.d/now.d,phone);orbit(active,now.x-old.x,now.y-old.y)
  }else if(t.action==='cord')game.pointer('move',x,y,cam)
  else if(t.action==='tool')game.pointer('move',cam.ray(x,y))
  else orbit(active,dx,dy)
