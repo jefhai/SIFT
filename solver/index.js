@@ -1,7 +1,8 @@
 // Browser hosts for the archived SIFT scenes. The caller owns the device,
 // command encoder and rendering. All data passed to reset/drop are metres.
-import {createSubstepSolver} from './attention.js';
-export {supportsSubsteps} from './attention.js';
+import {createSubstepSolver} from './attention.js?v=29';
+export {supportsSubsteps} from './attention.js?v=29';
+import {launchVelocities} from './launch.js?v=29';
 
 const parked = Object.freeze({x:0, y:.85, z:0, pitch:0, yaw:0, slats:12});
 const kernels = ['IndexGrains','StepGrains','IndexEdges','Message','Finish'];
@@ -134,7 +135,6 @@ export async function createSolver(device,modelId='examm13',capacity=1850398,sca
   let count=0, phase=0, tick=0, offset=0, previous=null, command=null;
 
   function upload(points,at,restart,asleep,downSpeed=.08) {
-    if (!Number.isFinite(downSpeed) || downSpeed<0) throw RangeError('Downward speed must be a nonnegative magnitude in m/s');
     if (!(points instanceof Float32Array) || points.length%4 || !Number.isInteger(at) ||
         at<0 || at>count || at+points.length/4>n) throw RangeError('Invalid grain upload');
     const len=points.length/4;
@@ -144,13 +144,9 @@ export async function createSolver(device,modelId='examm13',capacity=1850398,sca
       if (assisted) device.queue.writeBuffer(fields[7],0,new Uint32Array(128));
     }
     if (!len) return;
-    const v=new Float32Array(points.length);
-    if (!restart) {
-      for (let i=0;i<len;i++) {
-        v[4*i+1]=-downSpeed*velocityScale;
-        v[4*i+3]=hz===400 ? 1 : 0;
-      }
-    } else if (!neural && asleep) {
+    const v=restart ? new Float32Array(points.length) :
+      launchVelocities(len,downSpeed,velocityScale,hz===400 ? 1 : 0);
+    if (restart && !neural && asleep) {
       for (let i=3;i<v.length;i+=4) v[i]=36;
     }
     device.queue.writeBuffer(positions,16*at,points);
@@ -185,7 +181,8 @@ export async function createSolver(device,modelId='examm13',capacity=1850398,sca
     const samples=slow ? Math.floor((start+steps)/4) : neural ? Math.floor((start+5*steps)/6) : steps;
     if (slow) phase=(start+steps)%4;
     else if (neural) phase=(start+5*steps)%6;
-    if (!count || !samples) { if(!slow) command=goal; return 0; }
+    // The bottle dispenser uses elapsed samples even before the first drop.
+    if (!count || !samples) { if(!slow) command=goal; return bottle ? samples : 0; }
 
     // A unique 256-byte slot per sample prevents a later writeBuffer from
     // overwriting substep constants in the same pending command submission.

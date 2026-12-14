@@ -1,5 +1,6 @@
 // EXAMM 5–7 share a 480 Hz contact host and a swept-tool local guard.
 // The three banks hold the two nominal histories and one split-step history.
+import {launchVelocities} from './launch.js?v=29';
 const parked = {x:0,y:.85,z:0,pitch:0,yaw:0,slats:12};
 const kernelNames = ['Predict','LocalPredict','Gather','Solve','BottleKick','BottleProject'];
 const pipelines = new WeakMap(), sources = new Map();
@@ -99,16 +100,12 @@ export async function createSubstepSolver(device,id,capacity,scale=1,{bottle=fal
 
   function upload(points,at,reset,asleep,speed=.08) {
     if (!(points instanceof Float32Array) || points.length%4 || !Number.isInteger(at) ||
-        at<0 || at>count || at+points.length/4>n || !Number.isFinite(speed) || speed<0)
+        at<0 || at>count || at+points.length/4>n)
       throw RangeError('Invalid grain upload');
     if (reset) { count=0; tick=0; previous=null; }
     const len=points.length/4;
     if (!len) return;
-    const flow=new Float32Array(points.length);
-    for (let i=0;i<len;i++) {
-      flow[4*i+1]=reset?0:-speed;
-      flow[4*i+3]=asleep?36:0;
-    }
+    const flow=launchVelocities(len,reset?0:speed,1,asleep?36:0);
     device.queue.writeBuffer(positions,16*at,points);
     device.queue.writeBuffer(velocities,16*at,flow);
     const encoder=device.createCommandEncoder();
@@ -129,7 +126,7 @@ export async function createSubstepSolver(device,id,capacity,scale=1,{bottle=fal
     if (!Number.isFinite(goal.x+goal.y+goal.z+goal.pitch+goal.yaw+goal.slats+ax+az) || goal.slats<1)
       throw RangeError('Invalid tool parameters');
     if (!previous || previous.y>.45 || goal.y>.45) previous=goal;
-    if (!count || !steps) { previous=goal; return 0; }
+    if (!count || !steps) { previous=goal; return bottle ? steps : 0; }
     let records=0, a=previous;
     for (let k=0;k<steps;k++,tick++) {
       const b=lerp(previous,goal,(k+1)/steps), div=divisions(a,b,variant);

@@ -10,6 +10,10 @@ function pigment(hex) {
   return (0xff000000 | ((rgb&255)<<16) | (rgb&0xff00) | (rgb>>>16)) >>> 0;
 }
 const colors=palette.map(pigment);
+const outlet=.277, gravity=9.81;
+// The browser advances up to nine nominal ticks, rounded to a native
+// sample. Bound any longer catch-up so the upload stays inside the neck.
+const pourWindow=12/480;
 
 // Keep the volume of dispensed grains nearly constant across budgets. The
 // lightest preset uses 3/4 of the 600k count with 4/3 of its mean grain
@@ -54,24 +58,34 @@ function reservoir(radius) {
         z+step*.17*(random()-.5),radius*(.91+.2*random()));
     }
   }
-  for (let j=0;j*step<.021;j++)
-  for (let i=-8;i<=8;i++)
-  for (let k=-8;k<=8;k++) {
-    if (((j+i+k)&1) || (i*i+k*k)*step*step>.0097**2) continue;
-    points.push(i*step,.293+j*step,k*step,radius);
+  // Fill the visible stem down to the upper collar. The live stream starts
+  // under the lower collar, with no shared volume even at full squeeze.
+  for (let j=0;j*step<.028;j++) {
+    const y=.286+j*step, width=.0097+.004*smooth((.3-y)/.012);
+    const n=Math.floor(width/step);
+    for (let i=-n;i<=n;i++)
+    for (let k=-n;k<=n;k++) {
+      if (((j+i+k)&1) || (i*i+k*k)*step*step>width*width) continue;
+      points.push(i*step,y,k*step,radius);
+    }
   }
   return new Float32Array(points);
 }
 
-// Each packet spans the 22 mm inlet. Rotate the hexagonal layout between
-// layers so the stream does not form permanent vertical columns.
-function inlet(spacing) {
+// Keep the original metering density in the 22 mm stem. Fan the lanes
+// slightly apart in the wider lower collar, then shuffle the firing order.
+function inlet(spacing,pitch) {
   const sites=[];
   const n=Math.ceil(.011/spacing)+1;
   for (let j=-n;j<=n;j++)
   for (let i=-n;i<=n;i++) {
     const x=spacing*(i+.5*(j&1)), z=spacing*j*Math.sqrt(.75);
-    if (x*x+z*z<=.011**2) sites.push([x,z]);
+    if (x*x+z*z<=.011**2) sites.push([x*pitch/spacing,z*pitch/spacing]);
+  }
+  const random=generator(0x5761c2);
+  for (let i=sites.length-1;i>0;i--) {
+    const j=Math.floor(random()*(i+1));
+    [sites[i],sites[j]]=[sites[j],sites[i]];
   }
   return sites;
 }
@@ -89,14 +103,15 @@ export class Bottle {
     this.strength=0;
     this.shaking=1;
     this.offset=0;
-    this.layer=this.next=0;
+    this.lane=this.angle=this.next=0;
     this.random=generator(0xf2874d21);
     this.low=profile.low;
     this.high=profile.high;
-    this.spacing=2*this.high+.0001;
-    this.sites=inlet(this.spacing);
-    this.speed=solver.hz===120 ? .18 : solver.hz===400 ? .4 : .5;
-    this.rate=this.speed*(solver.hz===400?.78:.92);
+    const spacing=2*this.high+.0001, pitch=2*this.high+.0009;
+    const feed=solver.hz===120 ? .1656 : solver.hz===400 ? .312 : .46;
+    this.sites=inlet(spacing,pitch);
+    this.interval=spacing/(feed*this.sites.length);
+    this.speed=feed*pitch/spacing;
     this.supply=reservoir(profile.supply);
     this.deformed=new Float32Array(this.supply.length);
     this.factors=new Float32Array(this.supply.length/4);
@@ -108,8 +123,9 @@ export class Bottle {
     this.pigments=buf(device,4*this.capacity);
     this.lastStrength=0;
     this.lastColor=-1;
-    this.packet=new Float32Array(this.sites.length*4*12);
+    this.packet=new Float32Array(4*(1+Math.ceil(pourWindow/this.interval)));
     this.paint=new Uint32Array(this.packet.length/4);
+    this.speeds=new Float32Array(this.paint.length);
     this.updateBulb();
   }
   get count() { return this.solver.count; }
@@ -140,27 +156,32 @@ export class Bottle {
   dispense(seconds) {
     const remaining=this.capacity-this.count;
     if (!this.held || !remaining || !seconds) return;
-    // Stage a short column above the inlet. Carry fractional spacing between
-    // frames so varying tick counts change neither the rate nor layer pitch.
-    const travel=Math.min(.018,this.rate*seconds);
+    // Each grain crosses the nozzle at its own time within this frame.
+    // Initialize its position AND speed at the end of the frame so a batch
+    // cannot separate into sheets as the grains accelerate down the bottle.
+    seconds=Math.min(seconds,pourWindow);
     let n=0;
-    while (this.next<travel && n<remaining) {
-      const a=2.39996323*this.layer++, c=Math.cos(a), s=Math.sin(a);
-      for (const [x,z] of this.sites) {
-        const j=4*n;
-        this.packet[j]=c*x-s*z;
-        this.packet[j+1]=.292+this.next;
-        this.packet[j+2]=s*x+c*z;
-        this.packet[j+3]=this.low+this.random()*(this.high-this.low);
-        if (++n===remaining) break;
-      }
-      this.next+=this.spacing;
+    while (this.next<seconds && n<remaining) {
+      const age=seconds-this.next, j=4*n;
+      const [x,z]=this.sites[this.lane];
+      const c=Math.cos(this.angle), s=Math.sin(this.angle);
+      this.packet[j]=c*x-s*z+.00014*(this.random()-.5);
+      // Small, bounded variation keeps successive grains in a lane from
+      // tracing an identical pattern without crowding the outlet.
+      const speed=this.speed+.024*(this.random()-.5);
+      this.packet[j+1]=outlet-age*(speed+.5*gravity*age);
+      this.packet[j+2]=s*x+c*z+.00014*(this.random()-.5);
+      this.packet[j+3]=this.low+this.random()*(this.high-this.low);
+      this.speeds[n++]=speed+gravity*age;
+      this.lane=(this.lane+1)%this.sites.length;
+      this.angle+=.006/this.sites.length;
+      this.next+=this.interval;
     }
-    this.next-=travel;
+    this.next-=seconds;
     if (!n) return;
     const first=this.count;
     this.paint.fill(colors[this.color],0,n);
-    this.solver.drop(this.packet.subarray(0,4*n),first,this.speed);
+    this.solver.drop(this.packet.subarray(0,4*n),first,this.speeds.subarray(0,n));
     this.device.queue.writeBuffer(this.pigments,first*4,this.paint,0,n);
     if (this.count>=this.capacity) {
       this.held=false;
@@ -174,7 +195,6 @@ export class Bottle {
     this.updateBulb();
     if (!ticks) return;
     const seconds=ticks/480;
-    this.dispense(seconds);
     // Three cycles with zero velocity and acceleration at both endpoints.
     // The camera sees x(t). Grains in bottle coordinates receive -x''(t).
     let ax=0;
@@ -187,7 +207,10 @@ export class Bottle {
       this.offset=amplitude*Math.sin(w*this.shaking)*Math.sin(Math.PI*this.shaking)**2;
       if (this.shaking===1) this.offset=0;
     }
-    if (this.count) this.solver.step(encoder,{ax,az:0},ticks);
+    // The solver records the old count. Only append after recording those
+    // steps, so new grains never advance twice or spawn on a zero-sample tick.
+    const samples=this.solver.step(encoder,{ax,az:0},ticks);
+    this.dispense(samples/this.solver.hz);
   }
   draw(renderer) {
     this.updateBulb();
