@@ -14,6 +14,13 @@ function between(a,b,t) {
   return tool(lerp(a.x,b.x,t),lerp(a.y,b.y,t),lerp(a.z,b.z,t),
     lerp(a.pitch,b.pitch,t),lerp(a.yaw,b.yaw,t));
 }
+// Lift before swinging the grip across the 116 mm rim. Lower only at the destination.
+function crossRim(a,b,t) {
+  const p=between(a,b,blend(Math.max(0,t-.22),.56));
+  const lift=blend(Math.max(0,Math.min(t,1-t)),.28);
+  p.y=lerp(t<.5?a.y:b.y,Math.max(.22,a.y,b.y),lift);
+  return p;
+}
 function rotation({yaw,pitch}) {
   const sy=Math.sin(.5*yaw), cy=Math.cos(.5*yaw), sp=Math.sin(.5*pitch), cp=Math.cos(.5*pitch);
   return [cy*sp,sy*cp,-sy*sp,cy*cp];
@@ -95,7 +102,9 @@ export class Cleanup {
   }
   stroke(y,pitch,behind) {
     const [x,,z] = this.spot;
-    return tool(x,y,z+(z<0?behind:-behind),pitch,z<0?Math.PI:0);
+    // Work along the long axis, keeping the grip toward the open middle.
+    const side=x<0?-1:1;
+    return tool(x-side*behind,y,z,pitch,side*Math.PI/2);
   }
   transfer() {
     // The authoritative gather asynchronously submits its own GPU work.
@@ -139,9 +148,8 @@ export class Cleanup {
     const time=this.elapsed, start=this.from;
     switch (this.phase) {
       case 'Approach': {
-        const t=blend(time,.39);
-        this.pose = between(start,this.stroke(.092,.17,.079),t);
-        this.pose.y += .138*Math.sin(t*Math.PI);
+        const t=Math.min(1,time/.56);
+        this.pose=crossRim(start,this.stroke(.092,.17,.079),t);
         if (t>=1) this.start('Dip');
         break;
       }
@@ -207,9 +215,8 @@ export class Cleanup {
         if (time>=.68) this.deposit();
         break;
       case 'Return': {
-        const t=blend(time,.52);
-        this.pose=between(start,rack,t);
-        this.pose.y += .123*Math.sin(t*Math.PI);
+        const t=Math.min(1,time/.68);
+        this.pose=crossRim(start,rack,t);
         if (t>=1) this.start(this.cleaned+this.rescued===7?'Won':'Aim');
         break;
       }
