@@ -1,9 +1,10 @@
-import {Bed,bedProfile} from './bed.js?v=14';
-import {Pieces, multiply, interpolate} from './pieces.js?v=14';
+import {Bed,bedProfile} from './bed.js?v=39';
+import {Pieces, multiply, interpolate} from './pieces.js?v=38';
 
 import {bin,dish,rack} from './patrol-layout.js?v=14';
 const up = [0,1,0], unit = [0,0,0,1];
 const tool = (x,y,z,pitch=0,yaw=0) => ({x,y,z,pitch,yaw,slats:14});
+const slots=[[-.066,.019],[-.016,.019],[-.027,-.021],[.056,.018],[.055,-.021]];
 const parked = tool(0,.85,0);
 const lerp = (a,b,t) => a+(b-a)*t;
 function blend(time, duration) {
@@ -57,6 +58,7 @@ export class Cleanup {
     this.basketLoss = this.wasteCount = this.frame = this.settle = this.noticeTime = 0;
     this.notice = '';
     this.attached = this.sendWhenReady = this.sifting = this.dead = false;
+    this.tossTime=-1;
     this.start('Aim');
   }
   get onTray() {
@@ -122,13 +124,13 @@ export class Cleanup {
     this.wasteCount += this.transferResult.count;
     const item = this.picked;
     this.landing = item.treasure ?
-      [dish[0]+(item.id===4?-.040:item.id===5?.039:0),dish[1]+.008,dish[2]+(item.id===6?-.019:.018)] :
+      [dish[0]+slots[item.id-4][0],dish[1]+.008,dish[2]+slots[item.id-4][1]] :
       [bin[0]+(this.cleaned%2===0?-.021:.021),bin[1]+.015+.005*this.cleaned,bin[2]+(this.cleaned<2?.016:-.014)];
     this.start('Carry');
   }
   deposit() {
     const item = this.picked;
-    this.bed.deposit();
+    this.bed.deposit(item.treasure);
     const bonus = 120/(1+this.basketLoss/45);
     // C# Math.Round uses nearest-even at exact half points.
     const floor = Math.floor(bonus);
@@ -217,7 +219,7 @@ export class Cleanup {
       case 'Return': {
         const t=Math.min(1,time/.68);
         this.pose=crossRim(start,rack,t);
-        if (t>=1) this.start(this.cleaned+this.rescued===7?'Won':'Aim');
+        if (t>=1) this.start(this.cleaned+this.rescued===this.pieces.items.length?'Won':'Aim');
         break;
       }
     }
@@ -254,6 +256,28 @@ export class Cleanup {
     }
     this.pieces.update(dt,this.surface,item.id,support,normal);
   }
+  pedal() {
+    if(this.tossTime>=0)return;
+    if(!this.cleaned)return this.note('Drop a clump in the bin first.');
+    if(this.phase==='Carry'||this.phase==='Tip')return this.note('Wait for the scoop to clear.');
+    this.binRest=this.pieces.items.slice(0,4).filter(item=>item.saved)
+      .map(item=>({item,center:item.center,rotation:item.rotation}));
+    this.tossTime=0;
+  }
+  tossContents(encoder,dt) {
+    if(this.tossTime<0)return;
+    this.tossTime+=dt;
+    for(const {item,center,rotation} of this.binRest){
+      const i=item.id,t=Math.max(0,this.tossTime-.015*i),duration=.45+.007*i;
+      if(t>=duration){item.center=center;item.rotation=rotation;continue}
+      const h=4.903325*t*(duration-t),spread=.027*blend(Math.max(0,h-.17),.10);
+      item.center=[center[0]+(i%2?spread:-spread),center[1]+h,center[2]+(i<2?spread:-spread)];
+      const a=Math.PI*t/duration,b=.3*i,k=Math.sin(a)/Math.hypot(1,b,1);
+      item.rotation=multiply([k,b*k,k,Math.cos(a)],rotation);
+    }
+    if(this.tossTime>=.64)this.tossTime=-1;
+    this.bed.toss(encoder,this.tossTime);
+  }
   step(encoder,dt,ticks) {
     if (this.dead) return;
     if (this.failure || this.bed.failure) throw this.failure || this.bed.failure;
@@ -271,6 +295,7 @@ export class Cleanup {
       }
     }
     this.updateItems(time);
+    this.tossContents(encoder,dt);
     if (this.phase!=='Extract' && (!this.bed.hasSurface || ((this.onTray || this.settle>0) && this.frame%3===0)))
       this.bed.sample(encoder,this.onTray?this.pose:parked);
   }

@@ -17,7 +17,7 @@ const cells = 7000, reportBytes = 4*(cells+3);
 const cache = new WeakMap();
 
 async function compile(device) {
-  const response = await fetch(new URL('./cleanup.wgsl?v=14', import.meta.url));
+  const response = await fetch(new URL('./cleanup.wgsl?v=39', import.meta.url));
   if (!response.ok) throw Error('Cleanup shader HTTP ' + response.status);
   const module = device.createShaderModule({label:'Cleanup',code:await response.text()});
   if (module.getCompilationInfo) {
@@ -26,7 +26,7 @@ async function compile(device) {
     if (errors.length) throw Error(errors.map(m => m.lineNum + ': ' + m.message).join('\n'));
   }
   const result = {};
-  await Promise.all(['Survey','Resolve','Extract','Pour'].map(async entryPoint => {
+  await Promise.all(['Survey','Resolve','Extract','Pour','Toss'].map(async entryPoint => {
     result[entryPoint] = await device.createComputePipelineAsync({
       label:'Cleanup ' + entryPoint,layout:'auto',compute:{module,entryPoint}
     });
@@ -90,6 +90,7 @@ export class Bed {
       const {STORAGE,COPY_SRC,COPY_DST,MAP_READ,UNIFORM} = GPUBufferUsage;
       this.surveyParams = this.buffer('Survey pose',80,UNIFORM|COPY_DST);
       this.extractParams = this.buffer('Extraction pose',80,UNIFORM|COPY_DST);
+      this.tossParams = this.buffer('Pedal time',80,UNIFORM|COPY_DST);
       this.pourParams = this.buffer('Carried pose',80,UNIFORM|COPY_DST);
       this.cells = this.buffer('Height bins',cells*22*4,STORAGE|COPY_DST);
       this.report = this.buffer('Surface and basket',reportBytes,STORAGE|COPY_DST|COPY_SRC);
@@ -228,21 +229,37 @@ export class Bed {
     dispatch(encoder,this.gpu.Pour,pour,count);
   }
 
-  deposit() {
+  toss(encoder,time) {
+    if(time<0){this.air=null;return;}
+    this.device.queue.writeBuffer(this.tossParams,0,new Float32Array([0,0,0,time]));
+    this.air=this.spills.map(batch=>{
+      if(!batch.launch)return batch;
+      dispatch(encoder,this.gpu.Toss,batch.launch,batch.count);
+      return {positions:batch.airborne,count:batch.count};
+    });
+  }
+
+  deposit(dish) {
     if (this.cargo) {
       const {positions,count,local} = this.cargo;
-      this.spills.push({positions,count});
-      // The caller may have just recorded the final move in an open encoder.
-      this.retired.push(local);
+      if(dish){
+        this.spills.push({positions,count});
+        this.retired.push(local);
+      }else{
+        // Reuse the basket's retired local buffer for the airborne copy.
+        const launch=bind(this.device,this.gpu.Toss,[this.tossParams,positions,null,null,null,local]);
+        this.spills.push({positions,count,launch,airborne:local});
+      }
       this.cargo = null;
     }
     this.basketCount = this.basketGrams = 0;
   }
 
   buffers() {
-    if (!this.cargo) return this.spills;
+    const batches=this.air||this.spills;
+    if (!this.cargo) return batches;
     const {positions,count} = this.cargo;
-    return [...this.spills,{positions,count}];
+    return [...batches,{positions,count}];
   }
 
   destroy() {

@@ -2,7 +2,7 @@ import {makeWhiskers} from './whiskers.js?v=1'
 import {makeGlass} from './glass.js?v=30'
 import {tubPoint,tubTilt,tubLift} from './auger-seed.js?v=36'
 import {makeAugerRig} from './auger-rig.js?v=36'
-import {loadMeshes} from './assets/meshes/meshes.js'
+import {loadMeshes} from './assets/meshes/meshes.js?v=38'
 import {makeSphere} from './assets/meshes/sphere.js'
 export const zero=[0,0,0], unit=[0,0,0,1]
 export const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]]

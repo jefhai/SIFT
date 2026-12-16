@@ -61,7 +61,7 @@ function decode(buffer) {
 }
 
 export async function loadMeshes() {
-  const response = await fetch(new URL('./meshes.bin', import.meta.url));
+  const response = await fetch(new URL('./meshes.bin?v=38', import.meta.url));
   if (!response.ok) throw new Error('SIFT mesh request failed: ' + response.status);
   const bytes = await response.arrayBuffer();
   const magic = new Uint8Array(bytes);

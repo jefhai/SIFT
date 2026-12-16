@@ -1,12 +1,12 @@
 import {opening} from './intro.js?v=30'
-import {binTarget,dishTarget} from './patrol-layout.js?v=14'
+import {bin,binTarget,dishTarget} from './patrol-layout.js?v=14'
 import {compact,camera,sizeCamera,zoomBy} from './layout.js?v=33'
 import {FreeCamera,bindFlightPad} from './free-camera.js?v=27'
-import {createRenderer,center,attitude,clamp} from './render.js?v=36'
+import {createRenderer,center,attitude,clamp} from './render.js?v=38'
 import {loadBed,figureCount} from './assets/figures/figures.js?v=23'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=29'
 import {CatDrop,coats,dropSlots} from './cat.js?v=27'
-import {Cleanup} from './cleanup.js?v=37'
+import {Cleanup} from './cleanup.js?v=39'
 import {Bottle,palette,bottleCapacity} from './bottle.js?v=30'
 import {Research} from './research.js?v=13'
 import {Impact} from './impact.js?v=8'
@@ -441,6 +441,9 @@ function setup(a){
    b.onclick=()=>{if(!paused)g.choose(i)}
    return b
   })
+  a.pedal=marker('Toss trash into the air')
+  a.pedal.title='Toss trash into the air'
+  a.pedal.onclick=()=>{if(!paused)g.pedal()}
   a.goal=marker('Deliver','destination');a.goal.onclick=()=>{if(!paused)g.dump()}
  }else if(kind==='bottle'){
   bar.innerHTML='<b id="fillLevel"></b>'
@@ -489,7 +492,7 @@ function hud(a){
   const mini=compact.matches
   text('score',g.points+' pts')
   text('cleaned',g.cleaned+(mini?'/4':' / 4 cleaned'))
-  text('rescued',g.rescued+(mini?'/3':' / 3 saved'))
+  text('rescued',g.rescued+(mini?'/5':' / 5 saved'))
   text('waste',g.lostGrams.toFixed(1)+(mini?'g':' g lost'))
   $('dock').classList.toggle('choosing',g.phase==='Aim'||g.phase==='Return')
   $('dock').classList.toggle('won',won)
@@ -501,6 +504,8 @@ function hud(a){
    b.hidden=item.saved||g.phase!=='Aim'||paused
    if(!b.hidden)place(b,c,item.center,Math.max(42,c.focal*.046/c.dist/c.zoom))
   })
+  a.pedal.hidden=paused
+  place(a.pedal,c,[bin[0],bin[1]+.013,bin[2]-.088],Math.max(42,c.focal*.055/c.dist/c.zoom))
   a.goal.hidden=!can||paused
   if(can){
    a.goal.textContent=treasure?'Dish':'Bin'

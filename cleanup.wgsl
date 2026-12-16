@@ -119,3 +119,16 @@ fn Pour(@builtin(global_invocation_id) id: vec3u) {
     }
     cargo[i] = vec4f(world,q.w);
 }
+
+// Keep the deposit untouched. Spread the grains only above the can rim.
+@compute @workgroup_size(256)
+fn Toss(@builtin(global_invocation_id) id: vec3u) {
+    let i=id.x;
+    if(i>=arrayLength(&points)){return;}
+    let q=points[i];
+    let t=max(0.,p.center.w-.072*noise(i+119u));
+    let h=max(0.,t*(2.08+.32*noise(i+711u)-4.903325*t));
+    let a=6.2831853*noise(i+921u);
+    let r=.071*noise(i+103u)*smoothstep(.17,.292,h);
+    cargo[i]=q+vec4f(r*cos(a),h,r*sin(a),0.);
+}

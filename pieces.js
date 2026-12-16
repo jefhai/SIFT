@@ -3,7 +3,7 @@ import {dish} from './patrol-layout.js?v=14';
 // in radians and quaternions stored as [x, y, z, w]. The grain surface is read-only.
 const initial = [
   [-.163, .079, 21], [.164, -.073, -29], [.157, .084, 37], [-.164, -.065, -16],
-  [-.063, .048, 0], [.048, .091, 18], [.006, -.081, -8]
+  [-.063, .048, 0], [.048, .091, 18], [.006, -.081, -8], [-.093, -.037, 14], [.098, -.008, -32]
 ];
 const up = [0, 1, 0], origin = [0, 0, 0], dishFloor = [dish[0], dish[1]+.008, dish[2]];
 const g = 9.80665, lug = .0185, length = .009, links = 4;
@@ -41,7 +41,7 @@ function rest(item, dt, surface) {
   const west = surface(x-r,z), east = surface(x+r,z);
   const south = surface(x,z-.009), north = surface(x,z+.009);
   const bed = Math.max((west+east+south+north)*.25, surface(x,z));
-  const target = bed + item.half - (item.id === 4 ? .0002 : .0006);
+  const target = bed + item.half - Math.min(.72*item.half,.55*bed);
   item.vy -= dt*g;
   item.center[1] += dt*item.vy;
   if (item.center[1] <= target) {
@@ -148,13 +148,13 @@ class Band {
 export class Pieces {
   constructor(bedHeight=.05) {
     this.items = initial.map(([x,z,yaw],id) => {
-      const half = id<4 ? .0085 : id===4 ? .0025 : id===5 ? .008 : .0046;
+      const half = id<4 ? .0085 : id===4 ? .0025 : id===5 ? .008 : id===6 ? .0046 : id===7 ? .0055 : .005;
       const height = typeof bedHeight==='function' ? bedHeight(x,z) : bedHeight;
-      return {id, center:[x,height+half,z], rotation:yawQ(yaw), half, yaw, saved:false, vy:0,
-        treasure:id>=4, label:id<4?'Cat poop':id===4?'Gold coin':id===5?'Fish':'Wristwatch'};
+      return {id, center:[x,height+half-Math.min(.72*half,.55*height),z], rotation:yawQ(yaw), half, yaw, saved:false, vy:0,
+        treasure:id>=4, label:id<4?'Cat poop':id===4?'Gold coin':id===5?'Fish':id===6?'Wristwatch':id===7?'Orange starfish':'Beach shovel'};
     });
     this.bands = [-1,1].map(sign => new Band(sign,this.items[6]));
-    this.views = this.items.map(({id}) => ({name:'item'+id}));
+    this.views = this.items.map(({id}) => ({name:'item'+(id<7?id:id+3)}));
     for (const band of this.bands) this.views.push(...band.views);
   }
   update(dtSeconds, surface, attachedIndex=-1, supportPoint=origin, supportNormal=up) {
