@@ -1,0 +1,261 @@
+// Three contact substeps per 400 Hz network sample. xyz in metres.
+// SiftWeb/tools/physics/auger.py exports this kernel to WGSL.
+#pragma kernel ClearGrid
+#pragma kernel Bin
+#pragma kernel Solve
+#pragma kernel Advance
+#pragma target 5.0
+
+struct GrainState { float4 v; float4 spin; float4 h; };
+struct Candidate { float4 pos; GrainState g; };
+struct Wall { float d; float3 n; float3 v; float key; };
+struct Gains { float4 k; float4 h; };
+RWStructuredBuffer<float4> points;
+RWStructuredBuffer<GrainState> states;
+RWStructuredBuffer<Candidate> pending;
+RWStructuredBuffer<uint> heads;
+RWStructuredBuffer<uint> links;
+float4 motor; // count, turns, rad/s, evaluate network
+float4 material;
+#include "AugerNet.cginc"
+
+[numthreads(128,1,1)]
+void ClearGrid(uint id:SV_DispatchThreadID){
+    heads[id]=0u;
+    if(id<uint(motor.x))states[id]=(GrainState)0;
+}
+
+// BEGIN SHARED
+uint address(int3 c){
+    return (uint(c.x)&127u) | ((uint(c.y)&63u)<<7u) | ((uint(c.z)&63u)<<13u);
+}
+int3 cell(float3 p){
+    return int3(floor(p*300.0));
+}
+float3 axis(){
+    return float3(0.8,0.6,0.0);
+}
+float3 upRadial(){
+    return float3(-0.6,0.8,0.0);
+}
+float3 origin(){
+    return float3(-0.055,0.0255,0.0);
+}
+float signNZ(float x){
+    if(x<0.0){return -1.0;}
+    return 1.0;
+}
+Wall nearer(Wall w,float d,float3 n,float3 v,float key){
+    Wall best=w;
+    if(d<w.d){
+        best.d=d;
+        best.n=n;
+        best.v=v;
+        best.key=key;
+    }
+    return best;
+}
+Wall walls(float3 p,float phase){
+    float3 still=float3(0.0,0.0,0.0);
+    float3 up=float3(0.0,1.0,0.0);
+    Wall w;
+    w.d=p.y+0.006;
+    w.n=up;
+    w.v=still;
+    w.key=1.0;
+    // Finite rounded rectangular basin, solid floor and a wall with a top lip.
+    float2 b=p.xz-clamp(p.xz,float2(-0.15,-0.095),float2(0.15,0.095));
+    float edge=length(b)-0.03;
+    if(edge<0.0){ w=nearer(w,p.y,up,still,2.0); }
+    if(edge> -0.010 && edge<0.015 && p.y<0.126){
+        float3 outN=float3(b.x,0.0,b.y)/length(b);
+        float side=abs(edge-0.002)-0.002;
+        if(p.y-0.116>side){
+            w=nearer(w,p.y-0.116,up,still,3.0);
+        }else{
+            w=nearer(w,side,outN*signNZ(edge-0.002),still,3.0);
+        }
+    }
+    float3 offset=p-origin();
+    float t=dot(offset,axis());
+    float3 ray=offset-t*axis();
+    float rr=max(length(ray),0.0000001);
+    if(rr>0.047 || t< -0.008 || t>0.539){return w;}
+    float3 radial=ray/rr;
+    if(rr<0.000001){radial=upRadial();}
+    float3 tangent=cross(axis(),radial);
+    float3 rotor= -motor.z*rr*tangent;
+    // Open-ended hollow cylinder. The axial caps only cover the annulus.
+    float axial=max(0.010-t,t-0.53);
+    float shell=abs(rr-0.03556)-0.00254;
+    if(axial>shell){
+        w=nearer(w,axial,axis()*signNZ(t-0.270),still,4.0);
+    }else{
+        w=nearer(w,shell,radial*signNZ(rr-0.03556),still,4.0);
+    }
+    float endGap=max(-t,t-0.53);
+    if(endGap>rr-0.006){
+        w=nearer(w,endGap,axis()*signNZ(t-0.265),rotor,5.0);
+    }else{
+        w=nearer(w,rr-0.006,radial,rotor,5.0);
+    }
+    // Same winding, pitch and angular phase as the rendered CD flight.
+    if(rr>0.004 && rr<0.034 && endGap<0.004){
+        float angle=atan2(ray.z,dot(ray,upRadial()));
+        float turns=t/0.106-phase-angle/6.283185307;
+        float dist=(turns-floor(turns+0.5))*0.106;
+        float3 grad=axis()-tangent*(0.016870424/rr);
+        float f=(abs(dist)-0.00115)/length(grad);
+        float3 face=normalize(grad)*signNZ(dist);
+        if(rr-0.03192>f){ f=rr-0.03192; face=radial; }
+        if(endGap>f){ f=endGap; face=axis()*signNZ(t-0.265); }
+        w=nearer(w,f,face,rotor,6.0);
+    }
+    return w;
+}
+float3 limitMagnitude(float3 v,float top){
+    return v*min(1.0,top/max(0.000001,length(v)));
+}
+
+// Evaluate the same trained EXAMM-16 branch as the desktop scoop model.
+GrainState friction(GrainState inputState,float3 n,float3 other,float3 otherSpin,float r,float peer,float gap,float key){
+    GrainState s=inputState;
+    float3 dv=s.v.xyz-other;
+    float vn=dot(dv,n);
+    float3 q=cross(s.spin.xyz+otherSpin,n);
+    float3 slip=dv-vn*n-q;
+    float a=length(slip);
+    float b=length(q);
+    float inv=1.0/(r*r*r);
+    float massSum=inv;
+    float wall=1.0;
+    if(peer>0.0){massSum+=1.0/(peer*peer*peer);wall=0.0;}
+    float share=inv/massSum;
+    float4 x0=float4(2.0*material.xy-float2(1.0,1.0),wall*(material.z-0.8)*2.0,material.w*12.0);
+    float4 x1=float4(wall,clamp(-gap*massSum*100.0,0.0,0.90),clamp(-vn*5.0,0.0,1.1),a/(0.025+a));
+    float2 x2=float2(b/(0.025+b),dot(slip,q)/((0.025+a)*(0.025+b)));
+    if(s.spin.w!=key){s.h=float4(0.0,0.0,0.0,0.0);}
+    Gains response=learned(x0,x1,x2,s.h);
+    float4 k=response.k;
+    s.h=response.h;
+    s.v=float4(s.v.xyz-share*(k.x*slip+k.y*q),0.0);
+    s.spin=float4(s.spin.xyz+share*cross(n,k.z*slip-k.w*q),key);
+    return s;
+}
+
+[numthreads(128,1,1)]
+void Bin(uint id:SV_DispatchThreadID){
+    if(id>=uint(motor.x)){return;}
+    uint at=address(cell(points[id].xyz));
+    uint old;
+    InterlockedExchange(heads[at],id+1u,old);
+    links[id]=old;
+}
+
+[numthreads(128,1,1)]
+void Solve(uint id:SV_DispatchThreadID){
+    if(id>=uint(motor.x)){return;}
+    float4 p=points[id];
+    GrainState s=states[id];
+    float3 u=s.v.xyz;
+    float r=p.w;
+    float3 start=p.xyz;
+    float3 dv=float3(0.0,0.0,0.0);
+    float3 dx=dv;
+    float deepest=0.0;
+    float3 normal=dv;
+    uint peer=id;
+    float contacts=0.0;
+    float reach=r+0.00165;
+    float3 span=float3(reach,reach,reach);
+    int3 lo=cell(start-span);
+    int3 hi=cell(start+span);
+    for(int z=lo.z;z<=hi.z;z++){
+      for(int y=lo.y;y<=hi.y;y++){
+        for(int x=lo.x;x<=hi.x;x++){
+            uint cursor=heads[address(int3(x,y,z))];
+            while(cursor!=0u){
+                uint j=cursor-1u;
+                cursor=links[j];
+                if(j==id){continue;}
+                float4 b=points[j];
+                float3 d=start-b.xyz;
+                float d2=dot(d,d);
+                float sum=r+b.w;
+                if(d2>sum*sum || d2<0.00000000000001){continue;}
+                float len=sqrt(d2);
+                float3 n=d/len;
+                float depth=sum-len;
+                float m=b.w*b.w*b.w;
+                float share=m/(m+r*r*r);
+                float approach=max(0.0,dot(states[j].v.xyz-u,n));
+                dv+=share*n*(0.82*approach+465.0*depth);
+                dx+=share*n*depth*0.32;
+                contacts+=1.0;
+                if(depth>deepest || (depth==deepest && j<peer)){
+                    deepest=depth;
+                    peer=j;
+                    normal=n;
+                }
+            }
+        }
+      }
+    }
+    float relax=1.0/max(1.0,0.32*contacts);
+    Wall w=walls(start,motor.y);
+    // Keep the incoming speed until the next network sample, even if the
+    // normal projection stops the grain on an earlier substep.
+    float approachSpeed=s.v.w;
+    s.v=float4(u+relax*dv-float3(0.0,0.008175,0.0),0.0);
+    if(motor.w>0.5){
+        if(w.d<r+0.00006){
+            float normalSpeed=dot(w.v-s.v.xyz,w.n);
+            float3 observed=w.v+w.n*max(0.0,approachSpeed-normalSpeed);
+            s=friction(s,w.n,observed,float3(0.0,0.0,0.0),1000.0*r,0.0,(w.d-r)*1000.0,w.key);
+        }else if(peer!=id){
+            s=friction(s,normal,states[peer].v.xyz,states[peer].spin.xyz,r*1000.0,points[peer].w*1000.0,-deepest*1000.0,float(peer)+10.0);
+        }else{
+            s.spin.w=0.0;
+        }
+        approachSpeed=0.0;
+    }
+    // Unilateral normal response for rigid surfaces, with the local blade velocity.
+    float3 v=s.v.xyz;
+    if(w.d<r+0.00006){
+        v+=w.n*max(0.0,dot(w.v-v,w.n));
+    }
+    v=limitMagnitude(v,3.8);
+    float3 pt=start+v*0.000833333333+limitMagnitude(dx*relax,0.0008);
+    float phi=motor.y+motor.z*0.000132629119;
+    for(int passId=0;passId<2;passId++){
+        Wall nextWall=walls(pt,phi);
+        if(nextWall.d>=r){break;}
+        pt+=nextWall.n*(r-nextWall.d);
+        float impactSpeed=max(0.0,dot(nextWall.v-v,nextWall.n));
+        if(nextWall.key<=2.0){approachSpeed=max(approachSpeed,impactSpeed);}
+        v+=nextWall.n*impactSpeed;
+    }
+    // The floor takes precedence at the narrow gap underneath the intake.
+    if(pt.y<r){
+        float2 bevel=max(abs(pt.xz)-float2(0.15,0.095),float2(0.0,0.0));
+        float baseHeight= -0.006;
+        if(dot(bevel,bevel)<0.0009){baseHeight=0.0;}
+        if(pt.y<baseHeight+r){pt.y=baseHeight+r;v.y=max(0.0,v.y);}
+    }
+    s.v=float4(v,approachSpeed);
+    s.spin=float4(limitMagnitude(s.spin.xyz,2.0),s.spin.w);
+    Candidate item;
+    item.pos=float4(pt,r);
+    item.g=s;
+    pending[id]=item;
+}
+
+[numthreads(128,1,1)]
+void Advance(uint id:SV_DispatchThreadID){
+    if(id>=uint(motor.x)){return;}
+    uint at=address(cell(points[id].xyz));
+    uint ignored;
+    InterlockedExchange(heads[at],0u,ignored);
+    points[id]=pending[id].pos;
+    states[id]=pending[id].g;
+}

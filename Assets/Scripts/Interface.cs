@@ -9,7 +9,7 @@ public partial class Studio {
     int MenuRows=>TwoColumns?(menuScenes.Length+1)/2:menuScenes.Length;
     bool FooterInGrid=>TwoColumns && menuScenes.Length%2==1;
     float MenuWidth=>TwoColumns?ColumnPitch+CardWidth:CardWidth;
-    float MenuHeight=>176+RowPitch*MenuRows+(FooterInGrid?0:87);
+    float MenuHeight=>176+FunHeight+RowPitch*MenuRows+(FooterInGrid?0:87);
     float Scale=>menu ? Mathf.Min(Screen.height/(MenuHeight+52),Screen.width/(TwoColumns?1520f:970f))
                       : Mathf.Min(Screen.height/900f,Screen.width/1160f);
     float Width=>Screen.width/Scale;
@@ -84,6 +84,7 @@ public partial class Studio {
         "EXAMM12"=>"EXAMM - 12",
         "EXAMM13"=>"EXAMM - 13",
         "EXAMM14"=>"EXAMM - 14",
+        "EXAMM16"=>"EXAMM - 16",
         _=>name
     };
     void Entry(float x,float y,int key,string name,string caption){
@@ -106,6 +107,8 @@ public partial class Studio {
         Logo(x+2,y,1);
         Say(x+51,y-1,300,30,"G R A N U L A R   P H Y S I C S",15,Muted,bold);
         Say(x-5,y+19,360,117,"Sift",92,Ink,heavy);
+        FunSection(x,y+132);
+        y+=FunHeight;
         Say(x+2,y+138,170,30,TwoColumns?"Earlier scenes":"Select a scene",21,Ink,bold);
         if(TwoColumns)Say(x+ColumnPitch+2,y+138,170,30,"Later scenes",21,Ink,bold);
         Say(x+MenuWidth-227,y+138,227,30,"B   Scoop / cannonball",16,Sea,bold,TextAnchor.MiddleRight);
@@ -137,7 +140,7 @@ public partial class Studio {
     void Dashboard(){
         float right=Width-30;
         if(Button(30,27,114,49,"‹   Scenes"))Switch("Lab");
-        bool wide=contactStats || mode=="EXAMM8" || mode=="EXAMM9" || mode=="EXAMM11" || mode=="EXAMM12" || mode=="EXAMM13" || mode=="EXAMM14";
+        bool wide=contactStats || mode=="EXAMM8" || mode=="EXAMM9" || mode=="EXAMM11" || mode=="EXAMM12" || mode=="EXAMM13" || mode=="EXAMM14" || mode=="EXAMM16";
         float titleWidth=mode=="EXAMM10"?440:wide?324:mode=="EXAMM"?300:mode=="Grain"?279:234;
         float countX=mode=="EXAMM10"?425:wide?309:mode=="EXAMM"?285:263;
         Box(154,27,titleWidth,49,Paper,12);
@@ -174,6 +177,7 @@ public partial class Studio {
             if(Button(tools+4,31,left,41,ballMode?"Scoop  B":"Scoop",!ballMode) && ballMode)swapTool=true;
             if(Button(tools+left+7,31,bar-left-11,41,ballMode?"Cannonball":"Cannonball  B",ballMode) && !ballMode)swapTool=true;
         }
+        if(mode=="EXAMM16")FrictionButton(tools);
         if(Button(right-315,27,90,49,"Reset"))ResetWorld();
         if(Button(right-215,27,91,49,paused?"Play":"Pause")){paused=!paused;ClearLaunch();}
         if(Button(right-114,27,114,49,"Settings",true))ToggleSettings();
@@ -209,6 +213,7 @@ public partial class Studio {
         bool scoopSubsteps=substeps && !ballMode;
         float h=710+(mode=="EXAMM10"?142:0)+(learnedControl?82:0)+(scoopSubsteps?82:0);
         float w=442,x=Width-w-30,y=(Height-h)/2;
+        if(mode=="EXAMM16")FrictionSettings(x-w-16,y,w,h);
         Box(x,y,w,h,Paper,22);
         x+=30;
         Say(x,y+22,280,46,"Settings",32,Ink,bold);
@@ -281,7 +286,10 @@ public partial class Studio {
         if(captureTarget && Event.current.type==EventType.Repaint)RenderTexture.active=captureTarget;
         InitUI();
         GUI.matrix=Matrix4x4.Scale(new Vector3(Scale,Scale,1));
-        if(menu)MainMenu();
+        if(mode=="CatDrop")CatUI();
+        else if(mode=="Auger")AugerUI();
+        else if(mode=="Cleanup")CleanupUI();
+        else if(menu)MainMenu();
         else if(settings)Options();
         else Dashboard();
         if(failure!=null){

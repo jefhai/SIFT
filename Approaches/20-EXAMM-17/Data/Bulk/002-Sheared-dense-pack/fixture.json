@@ -1,0 +1,54 @@
+{
+  "name": "002-Sheared-dense-pack",
+  "split": "training",
+  "seed": 17002,
+  "grains": 100,
+  "max_radius_mm": 1.3,
+  "grain_material": [
+    0.69,
+    0.54,
+    0.055,
+    0.26,
+    48
+  ],
+  "wall_material": [
+    0.74,
+    0.58,
+    0.05,
+    0.23,
+    44
+  ],
+  "density_kg_m3": 1600,
+  "gravity_m_s2": 9.81,
+  "solver_hz": 48000,
+  "sample_hz": 1200,
+  "window_samples": 16,
+  "windows_per_block": [
+    106,
+    140,
+    180,
+    191,
+    165,
+    146
+  ],
+  "wall_windows": 268,
+  "columns": [
+    "mu_static",
+    "mu_sliding",
+    "rolling",
+    "restitution",
+    "k_N_per_m",
+    "radius_mm",
+    "other_radius_mm",
+    "gap_mm",
+    "approach_m_s",
+    "slip_m_s",
+    "rolling_m_s",
+    "normal_impulse_per_reduced_mass_m_s"
+  ],
+  "generator": "../../bulk.py",
+  "window_range_half_open": [
+    1100,
+    2028
+  ]
+}

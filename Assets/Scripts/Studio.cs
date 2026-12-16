@@ -18,8 +18,8 @@ public partial class Studio : MonoBehaviour {
     // Preserve the published shortcuts when rearranging cards.
     static readonly (int key,string name,string caption)[] menuScenes={
         (1,"Talus","Heightfield and loose grains on CPU"),
-        (2,"Grain","GPU particle contacts"),
-        (5,"TRACE","Attention and a trained GRU"),
+        (2,"Grain","GPU contact baseline · uncalibrated"),
+        (5,"TRACE","Compact TRACE · learned model"),
         (3,"EXAMM","Scoop forecast and local passes"),
         (4,defaultScene,"Learned grain contacts"),
         (6,"EXAMM3","Attention and an evolved cell"),
@@ -33,7 +33,8 @@ public partial class Studio : MonoBehaviour {
         (-4,"EXAMM11","Learned release and flight · 400 Hz"),
         (-5,"EXAMM12","Recurrent motion transfer · 400 Hz"),
         (-6,"EXAMM13","Load transport and release · 400 Hz"),
-        (-7,"EXAMM14","Longer rollout training · 400 Hz")
+        (-7,"EXAMM14","Longer rollout training · 400 Hz"),
+        (-11,"EXAMM16","Learned friction · scoop · 400 Hz")
     };
     Camera cam;
     GameObject tray,scoop,desk;
@@ -68,7 +69,15 @@ public partial class Studio : MonoBehaviour {
         mode=gameObject.scene.name;
         Debug.Log("SIFT | entering "+mode);
         string[] args=Environment.GetCommandLineArgs();
+        int augerProbe=Array.IndexOf(args,"-sift-auger-check");
+        int cleanProbe=Array.IndexOf(args,"-sift-cleanup-check");
+        if(menu && cleanProbe>=0 && cleanProbe+1<args.Length)StartCoroutine(EnterCleanup());
+        int catProbe=Array.IndexOf(args,"-sift-cat-check");
+        if(menu && catProbe>=0 && catProbe+1<args.Length)StartCoroutine(EnterCats());
         int test=Array.IndexOf(args,"-sift-check");
+        if(augerProbe>=0)test=augerProbe;
+        int frictionProbe=Array.IndexOf(args,"-sift-friction-check");
+        if(frictionProbe>=0)test=frictionProbe;
         int checkBall=Array.IndexOf(args,"-sift-impact");
         checkingBall=checkBall>=0;
         if(checkingBall)test=checkBall;
@@ -114,7 +123,7 @@ public partial class Studio : MonoBehaviour {
             cam.targetTexture=captureTarget;
             cam.enabled=false;
         }
-        tray=Plastic.Tray();
+        if(mode!="Auger")tray=Plastic.Tray();
         desk=new GameObject("Worktop");
         ground=new Mesh();
         ground.vertices=new[]{new Vector3(-5,-.011f,-5),new Vector3(-5,-.011f,5),new Vector3(5,-.011f,5),new Vector3(5,-.011f,-5)};
@@ -122,14 +131,29 @@ public partial class Studio : MonoBehaviour {
         desk.AddComponent<MeshFilter>().sharedMesh=ground;
         table=new Material(Resources.Load<Shader>("Surface"));
         desk.AddComponent<MeshRenderer>().sharedMaterial=table;
+        if(mode=="CatDrop"){
+            OpenCats();
+            if(catProbe>=0 && catProbe+1<args.Length)StartCoroutine(CheckCats(args[catProbe+1]));
+            return;
+        }
         clay=new Material(Resources.Load<Shader>("Bentonite"));
+        if(mode=="Auger"){
+            OpenAuger();
+            if(checking)StartCoroutine(CheckAuger());
+            return;
+        }
+        if(mode=="Cleanup"){
+            OpenCleanup();
+            if(cleanProbe>=0 && cleanProbe+1<args.Length)StartCoroutine(CheckCleanup(args[cleanProbe+1]));
+            return;
+        }
         slats=checking?12:Mathf.Clamp(lastSlots<0?PlayerPrefs.GetInt("slats",12):lastSlots,5,23);
         SetSlats(slats);
         CameraHome();
         if(!menu)gyro=new GyroInput();
         ResetWorld();
         lastMouse=Input.mousePosition;
-        if(checking)StartCoroutine(checkingAllBalls?AllImpactChecks():checkingBall?ImpactChecks():reel?Comparison():Checks());
+        if(checking)StartCoroutine(augerProbe>=0?CheckAuger():checkingAllBalls?AllImpactChecks():checkingBall?ImpactChecks():reel?Comparison():frictionProbe>=0?CheckFriction():Checks());
     }
     void ResetWorld(){
         held=finishStroke=disturbed=false;paused=false;settings=false;accumulator=rollTime=0;
@@ -140,6 +164,7 @@ public partial class Studio : MonoBehaviour {
         scene?.Dispose();scene=null;
         try{
             scene=new ScenePhysics(mode,pose,variant);
+            if(mode=="EXAMM16")ApplyFriction();
             if(supportsBall){
                 ballVisual=new ImpactBall(scene.Sphere);
                 BindTool(initial:true);
@@ -244,6 +269,9 @@ public partial class Studio : MonoBehaviour {
     }
     void Update(){
         if(changing)return;
+        if(mode=="Auger"){UpdateAuger();return;}
+        if(mode=="CatDrop"){UpdateCats();return;}
+        if(mode=="Cleanup"){UpdateCleanup();return;}
         // Swap only between rendered frames, with a fresh native world and bed.
         if(pendingVariant>=0){
             variant=pendingVariant;pendingVariant=-1;
@@ -261,10 +289,13 @@ public partial class Studio : MonoBehaviour {
                 else Application.Quit();
             }
             if(menu){
+                if(Input.GetKeyDown(KeyCode.F9))Switch("CatDrop");
+                if(Input.GetKeyDown(KeyCode.F10))Switch("Cleanup");
+                if(Input.GetKeyDown(KeyCode.F12))Switch("Auger");
                 if(Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))Switch(defaultScene);
                 foreach(var item in menuScenes){
                     if(item.key<0){
-                        var shortcut=item.key switch {-1=>KeyCode.F1,-2=>KeyCode.F2,-3=>KeyCode.F3,-4=>KeyCode.F4,-5=>KeyCode.F5,-6=>KeyCode.F6,-7=>KeyCode.F7,_=>KeyCode.None};
+                        var shortcut=item.key switch {-1=>KeyCode.F1,-2=>KeyCode.F2,-3=>KeyCode.F3,-4=>KeyCode.F4,-5=>KeyCode.F5,-6=>KeyCode.F6,-7=>KeyCode.F7,-11=>KeyCode.F11,_=>KeyCode.None};
                         if(Input.GetKeyDown(shortcut))Switch(item.name);
                         continue;
                     }
@@ -315,6 +346,9 @@ public partial class Studio : MonoBehaviour {
         held=false;
     }
     void OnDestroy(){
+        if(mode=="CatDrop")CloseCats();
+        if(mode=="Cleanup")CloseCleanup();
+        if(mode=="Auger")CloseAuger();
         if(captureTarget){if(cam)cam.targetTexture=null;captureTarget.Release();Destroy(captureTarget);}
         ballVisual?.Dispose();scene?.Dispose();gyro?.Dispose();
         Plastic.Dispose(tray);Plastic.Dispose(scoop);

@@ -1,0 +1,12 @@
+{
+  "generator": "../../../Train/fit.py",
+  "function": "fixtures",
+  "split": "training",
+  "seed": 170712,
+  "total_windows": 9600,
+  "window_steps": 16,
+  "sample_hz": 1200,
+  "index_start": 0,
+  "index_stride": 6,
+  "windows": 1600
+}

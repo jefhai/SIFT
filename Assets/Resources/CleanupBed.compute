@@ -1,0 +1,90 @@
+// Read-only survey of the current GPU bed. Airborne grains and the contents
+// of a lifted scoop must not generate an elevated surface for the treasures.
+#pragma kernel Clear
+#pragma kernel Survey
+#pragma kernel Resolve
+#pragma kernel Pour
+
+StructuredBuffer<float4> _Points;
+RWStructuredBuffer<uint> _Cells;
+RWStructuredBuffer<uint> _Report;
+int _Count;
+float4x4 _Local;
+
+[numthreads(256,1,1)]
+void Clear(uint i:SV_DispatchThreadID){
+    if(i<7000*22)_Cells[i]=0;
+    if(i<7002)_Report[i]=0;
+}
+[numthreads(256,1,1)]
+void Survey(uint i:SV_DispatchThreadID){
+    if(i>=_Count)return;
+    float4 p=_Points[i];
+    int3 c=int3(floor((p.xyz+float3(.25,0,.175))*float3(200,250,200)));
+    if(all(c>=0)&&all(c<int3(100,22,70)))
+        InterlockedAdd(_Cells[c.x+100*c.z+7000*c.y],1);
+    float3 q=mul(_Local,float4(p.xyz,1)).xyz;
+    if(abs(q.x)<=.056 && q.z>=-.067 && q.z<=.068 && q.y>=-.003 && q.y<=.059){
+        float r=p.w*1000;
+        InterlockedAdd(_Report[7000],(uint)round(6702.064*r*r*r));
+        InterlockedAdd(_Report[7001],1);
+    }
+}
+[numthreads(128,1,1)]
+void Resolve(uint i:SV_DispatchThreadID){
+    if(i>=7000)return;
+    uint h=0;
+    // Only follow the connected bed. Reject isolated high bins, and interpolate
+    // the top 4 mm layer by its occupancy (about 13 grains per full voxel).
+    for(uint k=0;k<22;k++){
+        uint n=_Cells[i+k*7000];
+        if(n<2)break;
+        h=k*4000+min(n*320,4000u);
+    }
+    _Report[i]=h;
+}
+
+RWStructuredBuffer<float4> _Moved;
+float4x4 _Basket;
+float3 _Landing;
+float _TimePour;
+int _Dish;
+float noise(uint v){
+    v^=v>>16;v*=0x7feb352du;v^=v>>15;v*=0x846ca68bu;v^=v>>16;
+    return v/4294967296.;
+}
+[numthreads(256,1,1)]
+void Pour(uint i:SV_DispatchThreadID){
+    if(i>=_Count)return;
+    float4 q=_Points[i];
+    float elapsed=_TimePour-.095*(.065-q.z)/.13;
+    float t=max(0,elapsed);
+    float a=9.80665*.76;
+    float travel=max(0,.066-q.z);
+    float flight=max(0,t-sqrt(2*travel/a));
+    q.z+=min(travel,.5*a*t*t);
+    float3 p=mul(_Basket,float4(q.xyz,1)).xyz;
+    if(flight>0){
+        // Scatter across a soft-edged deposit. The bin and velvet dish are
+        // presentation surfaces outside the archived solver's tray domain.
+        float angle=noise(i+7285)*6.2831853;
+        float radial=sqrt(noise(i+107))*(.72+.28*noise(i+41));
+        float2 extent=_Dish?float2(.038,.025):float2(.047,.041);
+        float2 lateral=radial*extent*float2(cos(angle),sin(angle));
+        lateral.x+=q.x*.22;
+        float y=_Landing.y+q.w+min(.0055,_Count*.00000053)*noise(i+369)*(1-radial*radial);
+        p.y=max(y,p.y-.5*9.80665*flight*flight);
+        p.xz=lerp(p.xz,_Landing.xz+lateral,saturate(flight*6.5));
+        if(_Dish==1){
+            float2 a=p.xz-float2(.385,-.11);
+            p.xz-=2*sign(a)*max(0,abs(a)-float2(.083,.044));
+        }else{
+            // Stay inside the tapered liner, accounting for the grain radius.
+            float2 a=p.xz-float2(.384,.063);
+            float r=max(length(a),1.e-6);
+            float inner=clamp(.063+.1*p.y,.063,.078)-q.w;
+            p.xz-=a*(1.45*max(0,r-inner)/r);
+        }
+    }
+    _Moved[i]=float4(p,q.w);
+}

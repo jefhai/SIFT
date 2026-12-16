@@ -8,6 +8,10 @@
 > - **EXAMM** scenes are experiments. A fast model can still let grains overlap, enter the tray floor or stop in midair. The networks have no established real-world accuracy.
 > - **Testing is under development.** The chart uses one GPU, one bed and one scripted scoop path that we also used during development. Six runs per solver measure variation for the four latest comparisons. The eleven older rows use three archived runs each. They cannot establish general performance or physical accuracy.
 
+**EXAMM‑17 · Auger** · [Open SIFT in your browser](https://jefhai.github.io/SIFT/) · [Download Windows x64](https://github.com/jefhai/SIFT/releases/download/examm-17/SIFT-EXAMM-17-Windows-x64.zip) · [Release and checksum](https://github.com/jefhai/SIFT/releases/tag/examm-17)
+
+Open **Auger** (F12 on Windows) to compare EXAMM‑17 and [EXAMM‑16](Approaches/19-EXAMM-16/README.md). The [material controls](Documentation/Auger.md) adjust friction, rolling resistance, restitution and stiffness for grain pairs and five surfaces. The [EXAMM‑17 study](Approaches/20-EXAMM-17/README.md) reports pile stability, discharge and rebound against a separate DEM reference. The contact network works with a GPU impulse solver. The scoop charts below measure a different task.
+
 **EXAMM - 15** · [Replacing TRACE’s edge GRU](Approaches/18-EXAMM-15/README.md) · [Results](Approaches/18-EXAMM-15/Results/comparison.csv) · [Reproduction](Approaches/18-EXAMM-15/Reproduce.md)
 
 This offline Sand experiment keeps the authors’ graph, spatial attention and decoder fixed. We extracted 2,048 pair histories from recorded particle positions and held out 512 for evaluation. The compact cell used 9–10 stored values per edge versus 16 for the GRU. TRACE had lower position error on both short validation forecasts. The interactive scene comparison below is a separate experiment.
@@ -30,7 +34,7 @@ In an [equal-load lift](Approaches/16-EXAMM-13/Reference/README.md), moving grai
 
 **Offline Sand accuracy** was measured with a separate recurrent tensor model. Mean position error was 48.70% lower than the authors’ TRACE checkpoint across 30 2D cases and 74.36% lower than the published results across 100 3D cases. The direct 3D checkpoint replay covered one case. The offline model uses material-point priors and multiple internal rounds. The [controls and limitations](Approaches/15-EXAMM-12/Sand/README.md) explain why the accuracy and GPU figures cannot be combined into one result.
 
-SIFT runs on Windows and includes 16 loadable simulation scenes. Each scene owns a C++ solver. Unity renders the tray and grains, handles the camera and passes scoop poses to the DLL.
+The Windows player includes the research scenes and Auger. The scoop scenes use C++ solver DLLs. Unity renders the tray and grains, handles the camera and passes scoop poses to the active DLL.
 
 [Run SIFT](#run-sift) · [Earlier GPU timing](#gpu-timing) · [Inside EXAMM - 7](#inside-examm---7) · [Sand tests](#sand-tests) · [Scene archive](#scene-archive)
 

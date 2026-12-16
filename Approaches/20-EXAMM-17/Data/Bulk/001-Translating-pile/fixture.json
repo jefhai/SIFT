@@ -1,0 +1,54 @@
+{
+  "name": "001-Translating-pile",
+  "split": "training",
+  "seed": 17001,
+  "grains": 126,
+  "max_radius_mm": 1.2,
+  "grain_material": [
+    0.56,
+    0.448,
+    0.04,
+    0.2,
+    36
+  ],
+  "wall_material": [
+    0.42,
+    0.32,
+    0.025,
+    0.45,
+    52
+  ],
+  "density_kg_m3": 1600,
+  "gravity_m_s2": 9.81,
+  "solver_hz": 48000,
+  "sample_hz": 1200,
+  "window_samples": 16,
+  "windows_per_block": [
+    15,
+    257,
+    238,
+    211,
+    199,
+    180
+  ],
+  "wall_windows": 279,
+  "columns": [
+    "mu_static",
+    "mu_sliding",
+    "rolling",
+    "restitution",
+    "k_N_per_m",
+    "radius_mm",
+    "other_radius_mm",
+    "gap_mm",
+    "approach_m_s",
+    "slip_m_s",
+    "rolling_m_s",
+    "normal_impulse_per_reduced_mass_m_s"
+  ],
+  "generator": "../../bulk.py",
+  "window_range_half_open": [
+    0,
+    1100
+  ]
+}

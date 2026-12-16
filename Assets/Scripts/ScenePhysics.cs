@@ -45,6 +45,12 @@ public sealed class ScenePhysics : IDisposable {
     GetContacts contacts;
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate void SetSubsteps(IntPtr state,int enabled);
     SetSubsteps setSubsteps,setLearned;
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate void Friction(float grainStatic,float grainSliding,float surfaceRatio,float rolling);
+    Friction setFriction;
+    public void SetFriction(float grainStatic,float grainSliding,float surfaceRatio,float rolling){
+        if(world==IntPtr.Zero || setFriction==null)throw new InvalidOperationException("No friction model loaded");
+        setFriction(grainStatic,grainSliding,surfaceRatio,rolling);
+    }
     public void UseLearned(bool enable){
         if(world!=IntPtr.Zero)setLearned?.Invoke(world,enable?1:0);
     }
@@ -70,6 +76,13 @@ public sealed class ScenePhysics : IDisposable {
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr OpenVariant(IntPtr output,[MarshalAs(UnmanagedType.LPWStr)]string path,uint variant);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr Fetch();
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr Enqueue(IntPtr state,ref Pose pose,int n);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr InsertGrains(IntPtr state,int offset,int count,IntPtr xyzw);
+    InsertGrains insert;
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr ExtractBasket(IntPtr state,ref Pose pose);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int ActiveGrains(IntPtr state);
+    ExtractBasket extract;
+    ActiveGrains active;
+    Copy collected;
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate void Tick(IntPtr state,float dt,ref Pose pose);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Copy(IntPtr state,IntPtr dest,int capacity);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate double Weigh(IntPtr state);
@@ -98,8 +111,9 @@ public sealed class ScenePhysics : IDisposable {
     public ComputeBuffer Data=>grains;
     public const int FullCount=1850398;
     public bool Full=>queue!=null;
-    public ScenePhysics(string name,Pose pose,int variant=0){
+    public ScenePhysics(string name,Pose pose,int variant=0,bool emptyTray=false,bool cleanup=false){
         try{
+            if(cleanup && (name!="Grain" || emptyTray))throw new ArgumentException("Cleanup requires a full Grain bed");
             string root=Path.Combine(Application.streamingAssetsPath,"Approaches");
             if(name=="Lab"){
                 // A static slice from the same granular bed keeps the menu light.
@@ -131,14 +145,18 @@ public sealed class ScenePhysics : IDisposable {
                 "EXAMM12"=>"15-EXAMM-12",
                 "EXAMM13"=>"16-EXAMM-13",
                 "EXAMM14"=>"17-EXAMM-14",
+                "EXAMM16"=>"19-EXAMM-16",
                 _=>throw new InvalidOperationException("Unknown approach "+name)
             };
             string dir=Path.Combine(root,folder);
             // The player extensions retain each solver's own simulation.
             // Offline benchmarks continue to load the original DLLs directly.
-            string fileName=Path.Combine(dir,name switch {
+            if(emptyTray && name=="Talus")throw new NotSupportedException("Cat Drop needs a 3D grain solver");
+            string fileName=cleanup?Path.Combine(root,"Cleanup","Cleanup.dll"):
+                emptyTray?Path.Combine(root,"Fun",name+"Fun.dll"):Path.Combine(dir,name switch {
                 "EXAMM13"=>"Impact13.dll",
                 "EXAMM14"=>"Impact14.dll",
+                "EXAMM16"=>"EXAMM16.dll",
                 _=>name+"Impact.dll"
             });
             if(!code.TryGetValue(fileName,out module)){
@@ -147,16 +165,18 @@ public sealed class ScenePhysics : IDisposable {
                 code.Add(fileName,module);
             }
             release=Bind<Release>("Destroy");
-            sphere=new ComputeBuffer(1,16);
-            sphere.SetData(cpuSphere);
+            if(!emptyTray && !cleanup && name!="EXAMM16"){
+                sphere=new ComputeBuffer(1,16);
+                sphere.SetData(cpuSphere);
+            }
             if(name!="Talus"){
                 if(SystemInfo.graphicsDeviceType!=GraphicsDeviceType.Direct3D11)throw new Exception(name+" requires Direct3D 11");
                 if(HasForecast(name))status=Bind<GetStatus>("Status");
                 if(HasContacts(name))contacts=Bind<GetContacts>("Contacts");
                 if(UsesSubsteps(name))setSubsteps=Bind<SetSubsteps>("Substeps");
                 if(name=="EXAMM5" || name=="EXAMM6" || name=="EXAMM7")setLearned=Bind<SetSubsteps>("Learned");
-                Count=FullCount;
-                grains=new ComputeBuffer(Count,16);
+                Count=emptyTray?0:FullCount;
+                grains=new ComputeBuffer(FullCount,16);
                 queue=Bind<Enqueue>("Queue");
                 callback=Bind<Fetch>("Callback")();
                 events=new CommandBuffer(){name="Sift / advance GPU contacts"};
@@ -164,9 +184,18 @@ public sealed class ScenePhysics : IDisposable {
                     ? Bind<OpenVariant>("OpenVariant")(grains.GetNativeBufferPtr(),dir,checked((uint)variant))
                     : Bind<Open>("Open")(grains.GetNativeBufferPtr(),dir);
                 if(world==IntPtr.Zero)throw new Exception(Marshal.PtrToStringAnsi(Bind<Fetch>("Error")()));
-                ballStep=Bind<BallStep>("QueueBall");
-                if(Bind<AttachBall>("AttachBall")(world,sphere.GetNativeBufferPtr())!=1)
-                    throw new Exception("Cannot attach the sphere display buffer");
+                if(emptyTray)insert=Bind<InsertGrains>("Drop");
+                else if(cleanup){
+                    extract=Bind<ExtractBasket>("Extract");
+                    active=Bind<ActiveGrains>("Active");
+                    collected=Bind<Copy>("Collected");
+                }
+                else if(name=="EXAMM16")setFriction=Bind<Friction>("SiftSetFriction");
+                else{
+                    ballStep=Bind<BallStep>("QueueBall");
+                    if(Bind<AttachBall>("AttachBall")(world,sphere.GetNativeBufferPtr())!=1)
+                        throw new Exception("Cannot attach the sphere display buffer");
+                }
             }else{
                 tick=Bind<Tick>("Step");
                 cpuBallStep=Bind<CpuBallStep>("StepBall");
@@ -179,8 +208,38 @@ public sealed class ScenePhysics : IDisposable {
                 if(world==IntPtr.Zero)throw new Exception("Cannot initialize Talus");
             }
             Advance(pose,0);
-            Debug.Log($"SIFT | loaded {fileName}, {Count} display particles, {Kilograms:F6} kg");
+            Debug.Log(emptyTray?$"SIFT | empty tray with {fileName}":$"SIFT | loaded {fileName}, {Count} display particles, {Kilograms:F6} kg");
         }catch{Dispose();throw;}
+    }
+    public void Extract(Pose basket)=>Submit(extract(world,ref basket));
+    public bool TryCollect(out Vector4[] removed){
+        removed=null;
+        int n=active(world);
+        if(n==-1)return false;
+        if(n<0 || n>Count)throw new InvalidOperationException("Basket transfer failed");
+        removed=new Vector4[Count-n];
+        var dest=GCHandle.Alloc(removed,GCHandleType.Pinned);
+        try{
+            if(collected(world,dest.AddrOfPinnedObject(),removed.Length)!=removed.Length)
+                throw new InvalidOperationException("Basket count changed during transfer");
+        }finally{dest.Free();}
+        Count=n;
+        return true;
+    }
+    public void Drop(int offset,Vector4[] points){
+        if(insert==null || world==IntPtr.Zero)throw new InvalidOperationException("No empty-tray solver");
+        var source=GCHandle.Alloc(points,GCHandleType.Pinned);
+        IntPtr packet;
+        try{packet=insert(world,offset,points.Length,source.AddrOfPinnedObject());}
+        finally{source.Free();}
+        Submit(packet);
+        Count=Math.Max(Count,offset+points.Length);
+    }
+    void Submit(IntPtr packet){
+        if(packet==IntPtr.Zero)throw new InvalidOperationException(Marshal.PtrToStringAnsi(Bind<Fetch>("Error")()));
+        events.Clear();
+        events.IssuePluginEventAndData(callback,1,packet);
+        Graphics.ExecuteCommandBuffer(events);
     }
     public void AdvanceBall(int steps,Vector4 body=default,Vector3 velocity=default){
         var shot=new BallCommand{body=body,velocity=velocity};
@@ -196,9 +255,7 @@ public sealed class ScenePhysics : IDisposable {
     }
     public void Advance(Pose pose,int steps){
         if(Full){
-            events.Clear();
-            events.IssuePluginEventAndData(callback,1,queue(world,ref pose,steps));
-            Graphics.ExecuteCommandBuffer(events);
+            Submit(queue(world,ref pose,steps));
         }else if(tick!=null){
             tick(world,steps/480f,ref pose);
             if(cpuSphere[0].w!=0){

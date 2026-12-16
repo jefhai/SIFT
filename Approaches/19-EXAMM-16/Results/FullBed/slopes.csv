@@ -1,0 +1,10 @@
+arm,peak_excess_mm,x_mm,z_mm,fit_rings,apparent_deg,r_squared,p90_change_mm,status
+default,5.94349,42.5,42.5,4,9.38965,0.853383,0,resolved
+EXAMM13,4.97548,52.5,52.5,5,7.69118,0.976721,0,resolved
+low,6.64514,47.5,47.5,5,8.34436,0.985111,0,resolved
+high,6.37368,42.5,47.5,4,10.5666,0.950699,1.42118,moving
+replay,6.06883,42.5,42.5,3,,,,insufficient_support
+static_only,6.02173,47.5,42.5,5,9.39952,0.953873,0,resolved
+sliding_only,6.17163,47.5,47.5,5,8.07429,0.97122,0,resolved
+surface_only,5.99113,47.5,42.5,4,12.7073,0.94739,0,resolved
+rolling_only,6.19653,42.5,47.5,5,9.90194,0.990779,1.66498,moving

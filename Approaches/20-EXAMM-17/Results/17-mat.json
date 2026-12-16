@@ -1,0 +1,15 @@
+{
+  "gpu": {
+    "vendor": "nvidia",
+    "architecture": "blackwell",
+    "id": "",
+    "description": ""
+  },
+  "edge": "159.0.4402.55",
+  "hashes": {
+    "auger17.js": "a8fe901d0befd1255e09557738a88d9879b250ba13653e01eabe777ec62844d7",
+    "solver/auger17.wgsl": "878aeba1066a1bba600fbe27f5d125052757083ed435c2e3252b5210f4fe42e8",
+    "auger-seed.js": "00d7bbed9c0b2ac82eece1318eb4e0fd4bd084fb2f08a428d0b175d470f2785e"
+  },
+  "duration": 10
+}

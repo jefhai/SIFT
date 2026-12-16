@@ -59,4 +59,16 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/EXAMM14.unity
     guid: bdabbaf175e2c0b4c96ebe94756071ec
+  - enabled: 1
+    path: Assets/Scenes/CatDrop.unity
+    guid: fdbfec572adb3184db34eca4ca1dd7c2
+  - enabled: 1
+    path: Assets/Scenes/Cleanup.unity
+    guid: 063e729c469f3654bb1ce28d37156449
+  - enabled: 1
+    path: Assets/Scenes/EXAMM16.unity
+    guid: 7ed1131f76c04606b661e2640d55b9de
+  - enabled: 1
+    path: Assets/Scenes/Auger.unity
+    guid: 5c991566a3032524ab0253307cf8dd64
   m_configObjects: {}

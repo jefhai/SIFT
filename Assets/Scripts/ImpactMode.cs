@@ -6,7 +6,8 @@ using System.IO;
 // submitted at the next frame, without rebuilding grains or their history.
 public partial class Studio {
     bool checkingBall,checkingAllBalls;
-    bool supportsBall=>!menu;
+    static bool SupportsBall(string name)=>name!="Lab" && name!="EXAMM15" && name!="EXAMM16";
+    bool supportsBall=>SupportsBall(mode);
     bool ballMode,swapTool,mouseLaunching,spaceLaunching;
     ImpactBall ballVisual;
     float repeatTime;
@@ -128,7 +129,7 @@ public partial class Studio {
         RenderTexture.active=saved;
     }
 
-    // -sift-all-impact runs through the menu, all registered scenes and every
+    // -sift-all-impact runs through the menu, all impact scenes and every
     // EXAMM-10 variant. Pause across swaps so the grain comparison is exact.
     static int impactScene;
     int testLaunch;
@@ -144,6 +145,7 @@ public partial class Studio {
         var wait=new WaitForEndOfFrame();
         if(menu){
             yield return wait;
+            while(impactScene<menuScenes.Length && !SupportsBall(menuScenes[impactScene].name))impactScene++;
             if(impactScene==menuScenes.Length){
                 Debug.Log("SIFT | PASS all interactive scenes");
                 Application.Quit(0);

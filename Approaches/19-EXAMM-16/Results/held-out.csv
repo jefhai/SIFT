@@ -1,0 +1,13 @@
+family,method,cases,speed_rmse_mm_s,spin_surface_rmse_mm_s,position_rmse_mm,end_position_rmse_mm
+slide,fixed coefficients,66,72.86748,76.97818,3.706915,7.543937
+slide,conditioned,66,11.99733,13.76078,0.573538,1.164493
+roll,fixed coefficients,66,71.31585,70.65775,3.710134,7.621996
+roll,conditioned,66,17.08321,17.15522,0.884955,1.807578
+ramp,fixed coefficients,66,29.24164,75.52844,1.026548,2.478589
+ramp,conditioned,66,10.72299,15.53407,0.330823,0.882772
+cycle,fixed coefficients,66,45.30204,52.0231,2.688605,4.725095
+cycle,conditioned,66,10.49154,13.14166,0.461745,0.838015
+pulse,fixed coefficients,66,51.35316,51.14025,3.438276,4.876503
+pulse,conditioned,66,9.14094,10.71084,0.394807,0.542783
+all,fixed coefficients,330,56.46259,66.24866,3.085788,5.783701
+all,conditioned,330,12.20151,14.2295,0.564024,1.131331

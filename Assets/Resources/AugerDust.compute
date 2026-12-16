@@ -1,0 +1,20 @@
+// Contact streaks on the inner tube are visual only. Each refill gets a clean liner.
+#pragma kernel Mark
+StructuredBuffer<float4> _Points;
+RWStructuredBuffer<uint> _Deposits;
+uint _Count;
+[numthreads(128,1,1)]
+void Mark(uint id:SV_DispatchThreadID){
+    if(id>=_Count)return;
+    float4 g=_Points[id];
+    float3 p=g.xyz-float3(-.055,.0255,0);
+    float t=dot(p.xy,float2(.8,.6));
+    if(t<.010 || t>=.53)return;
+    float2 xy=float2(dot(p.xy,float2(-.6,.8)),p.z);
+    float d=length(xy);
+    if(d<.03302-1.3*g.w || d>.03302)return;
+    float u=frac(atan2(xy.y,xy.x)/6.283185307);
+    uint x=(uint)(u*64)&63u;
+    uint y=min(143u,(uint)((t-.010)/.520*144));
+    InterlockedAdd(_Deposits[x+y*64],1);
+}
