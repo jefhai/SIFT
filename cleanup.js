@@ -1,5 +1,5 @@
 import {Bed,bedProfile} from './bed.js?v=39';
-import {Pieces, multiply, interpolate} from './pieces.js?v=38';
+import {Pieces, multiply, interpolate} from './pieces.js?v=40';
 
 import {bin,dish,rack} from './patrol-layout.js?v=14';
 const up = [0,1,0], unit = [0,0,0,1];
@@ -304,7 +304,7 @@ export class Cleanup {
     renderer.drawMesh('bin',bin);
     renderer.drawMesh('dish',dish);
     renderer.drawMesh('scoop14',[this.pose.x,this.pose.y,this.pose.z],rotation(this.pose));
-    for (const mesh of this.pieces.meshes()) renderer.drawMesh(mesh.name,mesh.center,mesh.rotation);
+    for (const mesh of this.pieces.meshes()) renderer.drawMesh(mesh.name,mesh.center,mesh.rotation,mesh.size);
     renderer.grain(this.solver.positions,this.solver.count);
     for (const batch of this.bed.buffers()) renderer.grain(batch.positions,batch.count);
   }

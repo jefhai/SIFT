@@ -35,13 +35,23 @@ export function interpolate(a, b, t) {
 function right([x,y,z,w]) {
   return [1-2*(y*y+z*z), 2*(x*y+w*z), 2*(x*z-w*y)];
 }
+// A clump sits across the surface with one end buried. Thin beds use
+// flatter clumps so the exposed end remains visible above the tray floor.
+function restHeight(id,half,bed) {
+  return id<4 ? Math.max(half,bed-.0022*half/.0085) : bed+half-Math.min(.72*half,.55*bed);
+}
+function restRotation(id,half,yaw) {
+  if(id>=4)return yawQ(yaw);
+  const a=[17,-14,19,-16][id]*(half/.0085)*Math.PI/360;
+  return multiply(yawQ(yaw),[0,0,Math.sin(a),Math.cos(a)]);
+}
 function rest(item, dt, surface) {
   const [x,,z] = item.center;
   const r = item.id === 6 ? .015 : item.id === 4 ? .011 : .018;
   const west = surface(x-r,z), east = surface(x+r,z);
   const south = surface(x,z-.009), north = surface(x,z+.009);
   const bed = Math.max((west+east+south+north)*.25, surface(x,z));
-  const target = bed + item.half - Math.min(.72*item.half,.55*bed);
+  const target = restHeight(item.id,item.half,bed);
   item.vy -= dt*g;
   item.center[1] += dt*item.vy;
   if (item.center[1] <= target) {
@@ -53,7 +63,7 @@ function rest(item, dt, surface) {
   const dz = clamp((south-north)/.018, -.2, .2);
   const w = 1+Math.hypot(dx,1,dz), f = 1/Math.hypot(dx,dz,w);
   const tilt = [dz*f, 0, -dx*f, w*f];
-  item.rotation = interpolate(item.rotation, multiply(tilt, yawQ(item.yaw)), 1-Math.exp(-12*dt));
+  item.rotation = interpolate(item.rotation, multiply(tilt, item.restRotation), 1-Math.exp(-12*dt));
 }
 
 class Band {
@@ -148,13 +158,14 @@ class Band {
 export class Pieces {
   constructor(bedHeight=.05) {
     this.items = initial.map(([x,z,yaw],id) => {
-      const half = id<4 ? .0085 : id===4 ? .0025 : id===5 ? .008 : id===6 ? .0046 : id===7 ? .0055 : .005;
+      const half = id<4 ? .0085*clamp((typeof bedHeight==="number"?bedHeight:.05)/.0165,.56,1) : id===4 ? .0025 : id===5 ? .008 : id===6 ? .0046 : id===7 ? .0055 : .005;
       const height = typeof bedHeight==='function' ? bedHeight(x,z) : bedHeight;
-      return {id, center:[x,height+half-Math.min(.72*half,.55*height),z], rotation:yawQ(yaw), half, yaw, saved:false, vy:0,
+      const rotation=restRotation(id,half,yaw);
+      return {id, center:[x,restHeight(id,half,height),z], restRotation:rotation, rotation, half, yaw, saved:false, vy:0,
         treasure:id>=4, label:id<4?'Cat poop':id===4?'Gold coin':id===5?'Fish':id===6?'Wristwatch':id===7?'Orange starfish':'Beach shovel'};
     });
     this.bands = [-1,1].map(sign => new Band(sign,this.items[6]));
-    this.views = this.items.map(({id}) => ({name:'item'+(id<7?id:id+3)}));
+    this.views = this.items.map(({id,half}) => ({name:'item'+(id<7?id:id+3),size:id<4?[1,half/.0085,1]:1}));
     for (const band of this.bands) this.views.push(...band.views);
   }
   update(dtSeconds, surface, attachedIndex=-1, supportPoint=origin, supportNormal=up) {
