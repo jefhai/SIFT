@@ -1,5 +1,5 @@
-import {createAuger} from './auger.js?v=32'
-import {createAuger17} from './auger17.js?v=33'
+import {createAuger} from './auger.js?v=36'
+import {createAuger17} from './auger17.js?v=36'
 
 const $=id=>document.getElementById(id)
 const sizes=['1.6','2.0','2.4','2.8','3.2']

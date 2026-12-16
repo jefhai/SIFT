@@ -2,7 +2,7 @@ import {opening} from './intro.js?v=30'
 import {binTarget,dishTarget} from './patrol-layout.js?v=14'
 import {compact,camera,sizeCamera,zoomBy} from './layout.js?v=33'
 import {FreeCamera,bindFlightPad} from './free-camera.js?v=27'
-import {createRenderer,center,attitude,clamp} from './render.js?v=34'
+import {createRenderer,center,attitude,clamp} from './render.js?v=36'
 import {loadBed,figureCount} from './assets/figures/figures.js?v=23'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=29'
 import {CatDrop,coats,dropSlots} from './cat.js?v=27'
@@ -379,7 +379,7 @@ async function play(kind,model,settings,view){
   if(serial!==epoch)return
   sceneProgress(20,'Preparing '+modelLabel(model)+'…')
   if(kind==='auger'){
-   const {Auger}=await import('./auger-ui.js?v=33')
+   const {Auger}=await import('./auger-ui.js?v=36')
    if(serial!==epoch)return
    game=new Auger(settings)
    solver=await game.load(device)

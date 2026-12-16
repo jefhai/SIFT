@@ -1,7 +1,7 @@
-import {augerSeed} from './auger-seed.js?v=33'
+import {augerSeed} from './auger-seed.js?v=36'
 const cache=new WeakMap()
 async function compile(device){
- const src=await fetch(new URL('./solver/auger17.wgsl?v=33',import.meta.url))
+ const src=await fetch(new URL('./solver/auger17.wgsl?v=36',import.meta.url))
  if(!src.ok)throw Error('Could not load EXAMM-17.')
  const module=device.createShaderModule({label:'EXAMM-17 · Material contacts',code:await src.text()})
  const errors=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error')

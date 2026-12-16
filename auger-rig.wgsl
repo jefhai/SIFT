@@ -8,7 +8,9 @@
 fn markBore(@builtin(global_invocation_id) id:vec3u){
  if(id.x>=count){return;}
  let g=grains[id.x];
- let p=g.xyz-vec3f(-.055,.0255,0.);
+ let h=g.y-.0308;
+ let local=vec3f(.984807753*g.x-.173648178*h,.173648178*g.x+.984807753*h,g.z);
+ let p=local-vec3f(-.055,.0255,0.);
  let t=dot(p.xy,vec2f(.8,.6));
  if(g.w<=0. || t<.010 || t>=.53){return;}
  let radial=vec2f(dot(p.xy,vec2f(-.6,.8)),p.z);

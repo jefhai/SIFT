@@ -1,10 +1,10 @@
-import {augerSeed} from './auger-seed.js?v=32'
+import {augerSeed} from './auger-seed.js?v=36'
 
 // The layout and fixed timestep match Assets/Resources/Auger.compute. One uniform
 // slot per tick prevents later queue writes from moving the flight ahead of its grains.
 const programs=new WeakMap()
 async function compile(device){
- const response=await fetch(new URL('./solver/auger.wgsl?v=32',import.meta.url))
+ const response=await fetch(new URL('./solver/auger.wgsl?v=36',import.meta.url))
  if(!response.ok)throw Error('The auger compute shader could not be loaded.')
  const module=device.createShaderModule({label:'EXAMM-16 · Auger',code:await response.text()})
  const errors=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error')

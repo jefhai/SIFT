@@ -68,14 +68,23 @@ fn nearer(w:Wall, d:f32, n:vec3f, v:vec3f, key:f32)->Wall{
     }
     return best;
 }
-fn walls(p:vec3f, phase:f32)->Wall{
+// Rigid 10 degree tip about the basin's right foot. Keep gravity, room
+// floor and landing pad in world space. Transform the entire rig together.
+fn tubPoint(p:vec3f)->vec3f{
+    var y:f32=p.y-0.0308;
+    return vec3f(0.984807753*p.x-0.173648178*y,0.173648178*p.x+0.984807753*y,p.z);
+}
+fn roomVector(v:vec3f)->vec3f{
+    return vec3f(0.984807753*v.x+0.173648178*v.y,0.984807753*v.y-0.173648178*v.x,v.z);
+}
+fn tubWalls(p:vec3f, phase:f32)->Wall{
     var still:vec3f=vec3f(0.0,0.0,0.0);
     var up:vec3f=vec3f(0.0,1.0,0.0);
     var w:Wall;
-    w.d=p.y+0.006;
+    w.d=100.0;
     w.n=up;
     w.v=still;
-    w.key=1.0;
+    w.key=2.0;
     // Finite rounded rectangular basin, solid floor and a wall with a top lip.
     var b:vec2f=p.xz-clamp(p.xz,vec2f(-0.15,-0.095),vec2f(0.15,0.095));
     var edge:f32=length(b)-0.03;
@@ -125,6 +134,17 @@ fn walls(p:vec3f, phase:f32)->Wall{
         w=nearer(w,f,face,rotor,6.0);
     }
     return w;
+}
+fn walls(p:vec3f, phase:f32)->Wall{
+    var still:vec3f=vec3f(0.0,0.0,0.0);
+    var up:vec3f=vec3f(0.0,1.0,0.0);
+    var w:Wall;
+    w.d=p.y+0.006;
+    w.n=up;
+    w.v=still;
+    w.key=1.0;
+    var tub:Wall=tubWalls(tubPoint(p),phase);
+    return nearer(w,tub.d,roomVector(tub.n),roomVector(tub.v),tub.key);
 }
 fn limitMagnitude(v:vec3f, top:f32)->vec3f{
     return v*min(1.0,top/max(0.000001,length(v)));
@@ -248,12 +268,16 @@ fn friction(inputState:GrainState, n:vec3f, other:vec3f, otherSpin:vec3f, r:f32,
         v+=nextWall.n*impactSpeed;
     }
     // The floor takes precedence at the narrow gap underneath the intake.
-    if(pt.y<r){
-        var bevel:vec2f=max(abs(pt.xz)-vec2f(0.15,0.095),vec2f(0.0,0.0));
-        var baseHeight:f32= -0.006;
-        if(dot(bevel,bevel)<0.0009){baseHeight=0.0;}
-        if(pt.y<baseHeight+r){pt.y=baseHeight+r;v.y=max(0.0,v.y);}
+    var localPt:vec3f=tubPoint(pt);
+    if(localPt.y<r){
+        var bevel:vec2f=max(abs(localPt.xz)-vec2f(0.15,0.095),vec2f(0.0,0.0));
+        if(dot(bevel,bevel)<0.0009){
+            var normalUp:vec3f=roomVector(vec3f(0.0,1.0,0.0));
+            pt+=normalUp*(r-localPt.y);
+            v+=normalUp*max(0.0,-dot(v,normalUp));
+        }
     }
+    if(pt.y<r-0.006){pt.y=r-0.006;v.y=max(0.0,v.y);}
     s.v=vec4f(v,approachSpeed);
     s.spin=vec4f(limitMagnitude(s.spin.xyz,2.0),s.spin.w);
     var item:Candidate;

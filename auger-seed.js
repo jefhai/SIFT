@@ -1,5 +1,9 @@
 // Mirrored by AugerSeed.cs. All geometric tests use integer micrometres.
 // Using the largest populated diameter avoids intersections for any shuffle.
+// The rolled right foot rests on the room floor. Rotate around the Z axis.
+export const tubTilt=-Math.PI/18,tubLift=.0308
+const c=Math.cos(tubTilt),s=Math.sin(tubTilt)
+export const tubPoint=(x,y,z)=>[c*x-s*y,tubLift+s*x+c*y,z]
 const radii=[800,1000,1200,1400,1600]
 function random(seed){
  return ()=>{
@@ -52,7 +56,7 @@ export function augerSeed(count,weights){
      const rank=Math.floor(h/250)
      if(limit<0){bins[rank]++;continue}
      if(rank>limit||(rank===limit&&atLimit--<=0))continue
-     points[4*n]=x/1e6;points[4*n+1]=y/1e6;points[4*n+2]=z/1e6;points[4*n+3]=sizes[n]/1e6
+     points[4*n]=(c*x-s*y)/1e6;points[4*n+1]=tubLift+(s*x+c*y)/1e6;points[4*n+2]=z/1e6;points[4*n+3]=sizes[n]/1e6
      if(++n===count)return
     }
    }

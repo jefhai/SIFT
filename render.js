@@ -1,6 +1,7 @@
 import {makeWhiskers} from './whiskers.js?v=1'
 import {makeGlass} from './glass.js?v=30'
-import {makeAugerRig} from './auger-rig.js?v=3'
+import {tubPoint,tubTilt,tubLift} from './auger-seed.js?v=36'
+import {makeAugerRig} from './auger-rig.js?v=36'
 import {loadMeshes} from './assets/meshes/meshes.js'
 import {makeSphere} from './assets/meshes/sphere.js'
 export const zero=[0,0,0], unit=[0,0,0,1]
@@ -76,7 +77,7 @@ export async function createRenderer(device,canvas,phone){
   }
   return rooms.get(tall)
  }
- const [module,models,initial,dustShader]=await Promise.all([shader(device,'renderer',33),loadMeshes(),background(innerWidth<.96*innerHeight).ready,shader(device,'auger-rig',2)])
+ const [module,models,initial,dustShader]=await Promise.all([shader(device,'renderer',33),loadMeshes(),background(innerWidth<.96*innerHeight).ready,shader(device,'auger-rig',36)])
  models.whiskers=makeWhiskers()
  models.sphere=makeSphere();models.glass=makeGlass()
  const context=canvas.getContext('webgpu')
@@ -145,7 +146,7 @@ export async function createRenderer(device,canvas,phone){
   const i=record(offset,unit,[1,1,1],colors?1:0,boost)
   batches.push({i,count,binding:g.binding,shadows,first,positions})
  }
- const pickup=[-.055,.0255,0],incline=turn([0,0,1],Math.atan2(.6,.8))
+ const pickup=tubPoint(-.055,.0255,0),incline=turn([0,0,1],tubTilt+Math.atan2(.6,.8))
  let coating,phase,pipeSlot,matEnabled=false
  function auger(turns,mat=false){
   if(!coating){
@@ -156,7 +157,7 @@ export async function createRenderer(device,canvas,phone){
   phase=turns
   matEnabled=mat
   if(mat)drawMesh('rubberMat')
-  drawMesh('basin')
+  drawMesh('basin',[0,tubLift,0],turn([0,0,1],tubTilt))
   drawMesh('flight',pickup,quat(incline,turn([1,0,0],-2*Math.PI*turns)))
  }
  function prepareTube(encoder){
