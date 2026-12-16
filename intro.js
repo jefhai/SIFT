@@ -105,7 +105,7 @@ export function whiskerPose(t,swat,[groom,track,bat]){
  const yaw=.065*Math.sin(t*1.256637)+groom*.20+track*swat[3]
  return {mesh:'whiskers',scale:1,position:[-.362,-.010+.00185*(108+1.2*beat),-.061-.00185*(19+.53*beat)],rotation:euler(-pitch,-yaw)}
 }
-export const openingAsset=new URL('assets/intro.sgz?v=12',import.meta.url)
+export const openingAsset=new URL('assets/intro.sgz?v=13',import.meta.url)
 // Static grains (part 7) follow the animated parts. The final run is below
 // tray zero on the floor. Only that small run needs to cast grain shadows.
 export function openingRanges(cloud){

@@ -2,7 +2,7 @@ import {makeWhiskers} from './whiskers.js?v=1'
 // WebGL2 presentation path for the opening only. It uses the complete SIFT
 // point volume. All skeletal posing and facial paint run in the vertex stage.
 import {Camera,euler} from './render.js?v=34'
-import {scatter,restingScoop,openingPose,frameOpening,whiskerPose,openingAsset,openingRanges} from './intro.js?v=29'
+import {scatter,restingScoop,openingPose,frameOpening,whiskerPose,openingAsset,openingRanges} from './intro.js?v=30'
 import {loadMeshes} from './assets/meshes/meshes.js'
 
 const shared=`#version 300 es

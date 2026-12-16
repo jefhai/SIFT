@@ -1,4 +1,4 @@
-import {opening} from './intro.js?v=29'
+import {opening} from './intro.js?v=30'
 import {binTarget,dishTarget} from './patrol-layout.js?v=14'
 import {compact,camera,sizeCamera,zoomBy} from './layout.js?v=33'
 import {FreeCamera,bindFlightPad} from './free-camera.js?v=27'
@@ -260,7 +260,7 @@ async function useAlternative(){
  const other=document.createElement('canvas');other.id='glview'
  $('intro').prepend(other)
  try{
-  const {fallback}=await import('./gl-intro.js?v=29')
+  const {fallback}=await import('./gl-intro.js?v=30')
   const scene=await fallback(other)
   if($('intro').hidden){scene.destroy();return}
   alternative=scene;checks.set('Opening renderer','WebGL 2')
