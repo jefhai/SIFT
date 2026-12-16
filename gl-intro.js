@@ -2,7 +2,7 @@ import {makeWhiskers} from './whiskers.js?v=1'
 // WebGL2 presentation path for the opening only. It uses the complete SIFT
 // point volume. All skeletal posing and facial paint run in the vertex stage.
 import {Camera,euler} from './render.js?v=34'
-import {scatter,restingScoop,openingPose,frameOpening,whiskerPose,openingAsset,openingRanges} from './intro.js?v=30'
+import {scatter,restingScoop,openingPose,frameOpening,whiskerPose,openingAsset,openingRanges} from './intro.js?v=31'
 import {loadMeshes} from './assets/meshes/meshes.js'
 
 const shared=`#version 300 es
@@ -60,6 +60,8 @@ vec3 alignJoint(vec3 d,vec3 to){
  vec3 axis=cross(base,to);
  return d+cross(axis,d)+cross(axis,cross(axis,d))/(1.+dot(base,to));
 }
+uniform vec3 paw, elbow, wrist, tongue;
+uniform vec4 pawTurn;
 vec4 pose(vec3 p,float radius,uint part,inout uint color){
  float t=timing.x;
  if(part==7u)return vec4(p*.001+vec3(.045,0,.024),radius*.001*1.13);
@@ -68,16 +70,11 @@ vec4 pose(vec3 p,float radius,uint part,inout uint color){
    return vec4(rolled*.001+vec3(ball.x,.024,ball.y),radius*.001*1.04);
  }
  float beat=sin(1.8849556*t);
- float groom=cues.x,track=cues.y,bat=cues.z,recover=cues.w;
+ float groom=cues.x,track=cues.y,bat=cues.z;
  float lick=.5-.5*cos((t-1.14)*6.7);
  float pitch=.06+beat*.023+groom*(.37+.21*lick)+track*.54+bat*.14;
  float yaw=.065*sin(t*1.256637)+groom*.20+track*swat.w;
  vec3 breathe=vec3(0,1.2*beat,.53*beat);
- vec3 rest=vec3(21.2,11.75,64.08);
- vec3 wash=vec3(23,61.+2.*lick,84);
- vec3 raised=mix(mix(rest,wash,groom),vec3(37,58,72)+vec3(21,9,6)*recover,track);
- vec3 paw=mix(raised,swat.xyz,bat);
- float roll=-.63*groom+track*(-.29+.36*bat);
  if(part==1u||part==8u){
    if(part==8u&&lids.x<14.){
      float u=abs(p.x)/1.285-17.;
@@ -110,25 +107,22 @@ vec4 pose(vec3 p,float radius,uint part,inout uint color){
    float extensionT=smoothstep(.87,1.,groom)*smoothstep(.1,.89,lick);
    if(extensionT<.01){return vec4(0);}
    vec3 root=nod(vec3(1,125,72),pitch,yaw)+breathe;
-   vec3 goal=paw+vec3(-6,11,11);
    float f=.01*p.z;
    vec3 bend=vec3(0,1.5,9)*4.*f*(1.-f);
-   p=root+extensionT*(f*(goal-root)+bend)+vec3(p.x,p.y*.32,p.y)*sqrt(extensionT);
+   p=root+extensionT*(f*(tongue-root)+bend)+vec3(p.x,p.y*.32,p.y)*sqrt(extensionT);
  }else if(part==2u){
    float w=smoothstep(12.,105.,p.y)*smoothstep(43.,87.,-p.x);
    p+=vec3(9.*sin(t*1.8849556),3.*cos(t*1.8849556),13.*sin(t*2.513274))*w;
  }else if(part==3u){
    vec3 shoulder=vec3(20.56,70,46.87)+breathe*.65;
-   vec3 bend=mix(vec3(20.56,41.5,54.96),vec3(30,30,46),groom);
-   vec3 elbow=mix(bend,vec3(41,34,48)+vec3(-19,0,5)*bat,track);
-   vec3 wrist=paw+vec3(-.64,1.25,-1.02)+vec3(0,2,-7)*(track+groom);
    float f=clamp((70.-p.y)/57.,0.,1.);
    vec3 a=mix(shoulder,elbow,f);vec3 b=mix(elbow,wrist,f);
    vec3 orig=vec3(20.56,70.-57.*f,46.87+16.19*f);
-   p=mix(a,b,f)+alignJoint(p-orig,normalize(b-a));
+   // Taper the cuff under the raised paw, keeping the toe volume rigid.
+   p=mix(a,b,f)+alignJoint(p-orig,normalize(b-a))*(1.-.14*groom*smoothstep(.46,.88,f));
  }else if(part==4u){
-   vec3 u=p-rest;
-   p=paw+vec3(u.x,turn(u.yz,roll));
+   vec3 u=p-vec3(21.2,11.75,64.08);vec4 q=pawTurn;
+   p=paw+u+2.*cross(q.xyz,cross(q.xyz,u)+q.w*u);
  }else{
    float drift=smoothstep(8.,112.,p.y);
    p+=breathe*drift+vec3(.011*beat*p.x,0,.014*beat*p.z)*drift;
@@ -293,7 +287,7 @@ export async function fallback(canvas){
    gl.linkProgram(pipeline)
    if(!gl.getProgramParameter(pipeline,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pipeline))
    const u={pipeline}
-   for(const name of ['eye','front','side','up','casting','timing','ball','spin','swat','cues','lids','shadowMap','room','rotation','transform'])
+   for(const name of ['eye','front','side','up','casting','timing','ball','spin','swat','cues','lids','paw','pawTurn','elbow','wrist','tongue','shadowMap','room','rotation','transform'])
      u[name]=gl.getUniformLocation(pipeline,name)
    return u
  }
@@ -364,7 +358,7 @@ export async function fallback(canvas){
      const width=Math.max(1,Math.round(w*dpr)),height=Math.max(1,Math.round(h*dpr))
      if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
      const phase=reduced.matches?0:time
-     const {t,x,z,mouth,rotation,swat,cues,lids}=openingPose(time,w/h,speaking)
+     const {t,x,z,mouth,rotation,swat,cues,lids,leg}=openingPose(time,w/h,speaking)
      items[items.length-1]=whiskerPose(t,swat,cues)
      cam.az=-.065+.078*Math.sin(Math.PI*.1*phase+.33)
      cam.el=.356+.010*Math.sin(Math.PI*.1*phase-.17)
@@ -378,6 +372,10 @@ export async function fallback(canvas){
        gl.uniform3fv(u.side,cam.side);gl.uniform3fv(u.up,cam.up)
        gl.uniform2f(u.ball,x,z);gl.uniform4fv(u.spin,rotation)
        gl.uniform4fv(u.swat,swat);gl.uniform4fv(u.cues,cues);gl.uniform4fv(u.lids,lids)
+       if(u.paw){
+         gl.uniform3fv(u.paw,leg.paw);gl.uniform4fv(u.pawTurn,leg.pawTurn)
+         gl.uniform3fv(u.elbow,leg.elbow);gl.uniform3fv(u.wrist,leg.wrist);gl.uniform3fv(u.tongue,leg.tongue)
+       }
        gl.uniform4f(u.timing,t,mouth,width,height);gl.uniform1i(u.casting,cast)
        gl.uniform1i(u.shadowMap,1);gl.uniform1i(u.room,0)
      }

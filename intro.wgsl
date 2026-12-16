@@ -2,7 +2,8 @@
 @group(0) @binding(0) var<storage,read> model:array<u32>;
 @group(0) @binding(1) var<storage,read_write> points:array<vec4f>;
 @group(0) @binding(2) var<storage,read_write> paint:array<u32>;
-struct Motion {clock:vec4f,spin:vec4f,swat:vec4f,cues:vec4f,lids:vec4f}
+struct Motion {clock:vec4f,spin:vec4f,swat:vec4f,cues:vec4f,lids:vec4f,
+               paw:vec4f,pawTurn:vec4f,elbow:vec4f,wrist:vec4f,tongue:vec4f}
 @group(0) @binding(3) var<uniform> motion:Motion;
 fn turn(a:vec2f,t:f32)->vec2f{
  return vec2f(a.x*cos(t)-a.y*sin(t),a.x*sin(t)+a.y*cos(t));
@@ -40,16 +41,11 @@ fn animate(@builtin(global_invocation_id) tid:vec3u){
     paint[id]=color;return;
  }
  let beat=sin(1.8849556*t);
- let groom=motion.cues.x;let track=motion.cues.y;let bat=motion.cues.z;let recover=motion.cues.w;
+ let groom=motion.cues.x;let track=motion.cues.y;let bat=motion.cues.z;
  let lick=.5-.5*cos((t-1.14)*6.7);
  let pitch=.06+beat*.023+groom*(.37+.21*lick)+track*.54+bat*.14;
  let yaw=.065*sin(t*1.256637)+groom*.20+track*motion.swat.w;
  let breathe=vec3f(0,1.2*beat,.53*beat);
- let rest=vec3f(21.2,11.75,64.08);
- let wash=vec3f(23,61+2*lick,84);
- let raised=mix(mix(rest,wash,groom),vec3f(37,58,72)+vec3f(21,9,6)*recover,track);
- let paw=mix(raised,motion.swat.xyz,bat);
- let roll=-.63*groom+track*(-.29+.36*bat);
  if(part==1u||part==8u){
    let lids=motion.lids;
    if(part==8u&&lids.x<14.){
@@ -83,25 +79,23 @@ fn animate(@builtin(global_invocation_id) tid:vec3u){
    let show=smoothstep(.87,1.,groom)*smoothstep(.1,.89,lick);
    if(show<.01){points[id]=vec4f(0);return;}
    let root=nod(vec3f(1,125,72),pitch,yaw)+breathe;
-   let goal=paw+vec3f(-6,11,11);
    let f=.01*p.z;
    let bend=vec3f(0,1.5,9)*4.*f*(1.-f);
-   p=root+show*(f*(goal-root)+bend)+vec3f(p.x,p.y*.32,p.y)*sqrt(show);
+   p=root+show*(f*(motion.tongue.xyz-root)+bend)+vec3f(p.x,p.y*.32,p.y)*sqrt(show);
  }else if(part==2u){
    let w=smoothstep(12.,105.,p.y)*smoothstep(43.,87.,-p.x);
    p+=vec3f(9.*sin(t*1.8849556),3.*cos(t*1.8849556),13.*sin(t*2.513274))*w;
  }else if(part==3u){
    let shoulder=vec3f(20.56,70,46.87)+breathe*.65;
-   let bend=mix(vec3f(20.56,41.5,54.96),vec3f(30,30,46),groom);
-   let elbow=mix(bend,vec3f(41,34,48)+vec3f(-19,0,5)*bat,track);
-   let wrist=paw+vec3f(-.64,1.25,-1.02)+vec3f(0,2,-7)*(track+groom);
+   let elbow=motion.elbow.xyz;let wrist=motion.wrist.xyz;
    let f=clamp((70.-p.y)/57.,0.,1.);
    let a=mix(shoulder,elbow,f);let b=mix(elbow,wrist,f);
    let orig=vec3f(20.56,70.-57.*f,46.87+16.19*f);
-   p=mix(a,b,f)+alignJoint(p-orig,normalize(b-a));
+   // Taper the cuff under the raised paw, keeping the toe volume rigid.
+   p=mix(a,b,f)+alignJoint(p-orig,normalize(b-a))*(1.-.14*groom*smoothstep(.46,.88,f));
  }else if(part==4u){
-   let u=p-rest;
-   p=paw+vec3f(u.x,turn(u.yz,roll));
+   let u=p-vec3f(21.2,11.75,64.08);let q=motion.pawTurn;
+   p=motion.paw.xyz+u+2.*cross(q.xyz,cross(q.xyz,u)+q.w*u);
  }else{
    let drift=smoothstep(8.,112.,p.y);
    p+=breathe*drift+vec3f(.011*beat*p.x,0,.014*beat*p.z)*drift;

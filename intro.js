@@ -1,4 +1,4 @@
-import {buf,bindings,shader,Camera,euler,turn,quat,clamp,smooth} from './render.js?v=34'
+import {buf,bindings,shader,Camera,euler,turn,quat,clamp,smooth,add,rotate} from './render.js?v=34'
 // Keep the ten scattered placements in sync across both opening renderers.
 // Mesh, x/z in bed-local metres, size, Euler angles and centre height above
 // the local litter surface in mm. Roll tips the long axis into the bed.
@@ -80,6 +80,29 @@ function eyelids(t){
  return [Math.min(14*(1-blink),14-12.6*squint),1.5+.25*squint,
          .048+.016*squint,.018*squint]
 }
+// Cat-local millimetres. The paw pivots inward as it lifts off the floor.
+// Derive the heel and grooming target from that same rigid rotation so
+// the wrist and tongue follow the fur through the lick and its release.
+const restPaw=[21.2,11.75,64.08]
+const blend3=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
+function frontLeg(t,swat,[groom,track,bat,recover]){
+ const lick=.5-.5*Math.cos((t-1.14)*6.7)
+ const arc=4*groom*(1-groom)
+ const lift=add(blend3(restPaw,[21,65+2*lick,89],groom),[4*arc,0,8*arc])
+ const ready=[37+21*recover,58+9*recover,72+6*recover]
+ const paw=blend3(blend3(lift,ready,track),swat,bat)
+ const tilt=-(.435+.060*lick)*groom+track*(-.29+.36*bat)
+ const curl=-(.48+.035*lick)*groom
+ const pawTurn=euler(tilt,curl)
+ const heel=rotate(pawTurn,[0,0,-14])
+ const wrist=add(paw,blend3([-.64,1.25+2*track,-1.02-7*track],heel,groom))
+ const tongue=add(paw,rotate(pawTurn,[0,5,17]))
+ // Keep the elbow to the outside of the wrist instead of folding the
+ // middle of the foreleg back through the pad.
+ const bend=blend3([20.56,41.5,54.96],[50,33,57],groom)
+ const elbow=blend3(bend,[41-19*bat,34,48+5*bat],track)
+ return {paw,pawTurn,elbow,wrist,tongue}
+}
 // Sample the rig once per frame. WebGPU and WebGL share the same cues,
 // including shadow position, head tracking and the fast contact stroke.
 export function openingPose(time,aspect,speaking){
@@ -91,7 +114,8 @@ export function openingPose(time,aspect,speaking){
  // Muted playback keeps a silent mouth cue. Audio uses the recorded envelope.
  const age=t-(t>6?8.75:.10)
  const mouth=speaking??(smooth(age/.18)*(1-smooth((age-.31)/.22)))
- return {t,x,z,mouth,rotation,swat,cues:[groom,track,bat,recover],lids:eyelids(t)}
+ const cues=[groom,track,bat,recover]
+ return {t,x,z,mouth,rotation,swat,cues,lids:eyelids(t),leg:frontLeg(t,swat,cues)}
 }
 // Leave room at left for the tail shadow during the entire desktop pan.
 export function frameOpening(cam,aspect){
@@ -116,20 +140,22 @@ export function openingRanges(cloud){
  return {count,moving,spillStart}
 }
 export async function opening(device){
- const [module,data]=await Promise.all([shader(device,'intro',24),fetch(openingAsset).then(r=>{
+ const [module,data]=await Promise.all([shader(device,'intro',25),fetch(openingAsset).then(r=>{
    if(!r.ok)throw Error('Opening asset unavailable')
    return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
  })])
  const cloud=new Uint32Array(data),{count,moving:cat,spillStart}=openingRanges(cloud)
  const pipe=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'animate'}})
- const src=buf(device,cloud), xyz=buf(device,count*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC), color=buf(device,count*4), tick=buf(device,80,GPUBufferUsage.UNIFORM)
+ const src=buf(device,cloud), xyz=buf(device,count*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC), color=buf(device,count*4), tick=buf(device,160,GPUBufferUsage.UNIFORM)
  const bed=buf(device,(count-cat)*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST)
  const rig=bindings(device,pipe.getBindGroupLayout(0),[src,xyz,color,tick])
  const cam=new Camera([-.147,.083,-.055],1,.37,0),pieces=[...scatter(),restingScoop()]
  let baked=false
  return {draw(r,encoder,time,w,h,panTime=time,speaking){
-  const {t,x,z,mouth,rotation,swat,cues,lids}=openingPose(time,w/h,speaking)
-  device.queue.writeBuffer(tick,0,new Float32Array([t,x,z,mouth,...rotation,...swat,...cues,...lids]))
+  const {t,x,z,mouth,rotation,swat,cues,lids,leg}=openingPose(time,w/h,speaking)
+  const {paw,pawTurn,elbow,wrist,tongue}=leg
+  device.queue.writeBuffer(tick,0,new Float32Array([t,x,z,mouth,...rotation,...swat,...cues,...lids,
+    ...paw,0,...pawTurn,...elbow,0,...wrist,0,...tongue,0]))
   const pass=encoder.beginComputePass();pass.setPipeline(pipe);pass.setBindGroup(0,rig)
   pass.dispatchWorkgroups(Math.ceil((baked?cat:count)/128));pass.end()
   if(!baked){encoder.copyBufferToBuffer(xyz,cat*16,bed,0,(count-cat)*16);baked=true}
