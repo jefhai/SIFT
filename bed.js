@@ -17,7 +17,7 @@ const cells = 7000, reportBytes = 4*(cells+3);
 const cache = new WeakMap();
 
 async function compile(device) {
-  const response = await fetch(new URL('./cleanup.wgsl?v=41', import.meta.url));
+  const response = await fetch(new URL('./cleanup.wgsl?v=42', import.meta.url));
   if (!response.ok) throw Error('Cleanup shader HTTP ' + response.status);
   const module = device.createShaderModule({label:'Cleanup',code:await response.text()});
   if (module.getCompilationInfo) {

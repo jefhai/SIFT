@@ -70,9 +70,12 @@ fn Extract(@builtin(global_invocation_id) id: vec3u) {
         weigh(g.w);
         // Preserve other particle IDs, including learned history and colours.
         points[i].w = 0.;
-        velocity[i] = vec4f(0.);
+        // The contact solvers store velocity, spin and recurrent state in
+        // one 48-byte record. A zero-radius slot is excluded by all their passes.
+        if(arrayLength(&velocity)==3u*arrayLength(&points)){velocity[3u*i]=vec4f();}
+        else{velocity[i]=vec4f();}
     } else if (abs(q.x) <= .061 && abs(q.z) <= .073 && q.y >= -.008 && q.y <= .064) {
-        velocity[i].w = 0.; // wake only immediate neighbours of the departing load
+        if(arrayLength(&velocity)!=3u*arrayLength(&points)){velocity[i].w = 0.;} // wake only immediate neighbours of the departing load
     }
 }
 

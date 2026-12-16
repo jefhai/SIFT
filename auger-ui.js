@@ -4,7 +4,7 @@ import {createAuger17} from './auger17.js?v=36'
 const $=id=>document.getElementById(id)
 const sizes=['1.6','2.0','2.4','2.8','3.2']
 const contacts=['Grain ↔ grain','Basin','Pipe','Blade + shaft','Floor','Rubber mat']
-const defaults=()=>({
+export const defaults=()=>({
  model:'examm17',count:120000,rpm:150,weights:[5,20,40,25,10],
  mat:true,contact:0,material:[.56,.448,.68,.02],
  materials:[
@@ -13,14 +13,14 @@ const defaults=()=>({
  ]
 })
 const format=n=>n.toLocaleString('en-US')
-const legacyProperties=[
+export const legacyProperties=[
  ['Static','Static friction',.25,.95,.01],
  ['Sliding','Sliding friction',0,1,.0001],
  ['Surface','Surface multiplier',.35,1.35,.01],
  ['Rolling','Rolling resistance',0,.12,.001]
 ]
 
-const contactProperties=[
+export const contactProperties=[
  ['Static','Static friction',.1,1.2,.01],
  ['Sliding','Sliding friction',.05,1.2,.001],
  ['Rolling','Rolling resistance',0,.15,.001],

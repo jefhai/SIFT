@@ -86,6 +86,11 @@ function frame(data,i,p,w) {
 
 export async function createSolver(device,modelId='examm13',capacity=1850398,scale=1,{bottle=false}={}) {
   const id = modelId.toLowerCase().replace(/[-_ ]/g,'');
+  if (id==='examm16' || id==='examm17') {
+    if(scale!==1)throw RangeError('Game solvers use native metre coordinates');
+    const {createGameSolver}=await import('./game.js?v=42');
+    return createGameSolver(device,id,capacity,bottle);
+  }
   if (['examm5','examm6','examm7'].includes(id)) {
     return createSubstepSolver(device,id,capacity,scale,{bottle});
   }

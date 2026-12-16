@@ -2,8 +2,8 @@ import {dish} from './patrol-layout.js?v=14';
 // CleanupPieces.cs in Unity coordinates. Distances in metres, angular state
 // in radians and quaternions stored as [x, y, z, w]. The grain surface is read-only.
 const initial = [
-  [-.163, .079, 21], [.164, -.073, -29], [.157, .084, 37], [-.164, -.065, -16],
-  [-.063, .048, 0], [.048, .091, 18], [.006, -.081, -8], [-.093, -.037, 14], [.098, -.008, -32]
+  [-.173, .101, 21], [.076, -.097, -29], [.160, .061, 37], [-.177, -.097, -16],
+  [-.051, .081, 0], [.063, .105, 18], [-.050, -.087, -8], [-.092, -.001, 14], [.161, -.034, -32]
 ];
 const up = [0, 1, 0], origin = [0, 0, 0], dishFloor = [dish[0], dish[1]+.008, dish[2]];
 const g = 9.80665, lug = .0185, length = .009, links = 4;
@@ -133,6 +133,13 @@ class Band {
           if (delta>Math.PI) delta -= 2*Math.PI;
           if (delta<=-Math.PI) delta += 2*Math.PI;
           bend = clamp(bend+clamp(delta,-.79,.79),-1.55,1.55);
+          // At a scoop-aligned face, bound the hinge angle itself. Projecting
+          // a pin before enforcing link length can put it back below the blade.
+          if(!surface && dot(vertical,normal)>.99999){
+            const room=dot(a,normal)-dot(plane,normal)-.0034;
+            const lower=Math.asin(clamp(-room/length,-1,1));
+            bend=Math.max(bend,lower,j<links?-.79:-1.55);
+          }
           this.bends[j-1] = bend;
           const c = length*Math.cos(bend), u = length*Math.sin(bend);
           for (let k=0; k<3; k++) p[k] = a[k]+axis[k]*c+vertical[k]*u;

@@ -11,7 +11,7 @@
 <link rel="icon" href="./mark.svg">
 <link rel="preload" as="image" href="./assets/bedroom-tall.png" media="(aspect-ratio < 24/25)">
 <link rel="preload" as="image" href="./assets/bedroom.png" media="(min-aspect-ratio:24/25)">
-<link rel="stylesheet" href="./style.css?v=33">
+<link rel="stylesheet" href="./style.css?v=42">
 </head>
 <body>
 <canvas id="view" aria-label="3D granular scene"></canvas>
@@ -98,6 +98,11 @@
   <button id="reset" aria-label="Restart scene" title="Restart scene">↻</button>
  </header>
  <div id="markers"></div>
+ <button id="materialButton" class="panel" aria-label="Materials" title="Materials" aria-controls="gameMaterials" aria-expanded="false" hidden>
+  <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M2 6h5m4 0h11M2 12h11m4 0h5M2 18h6m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
+  <span>Materials</span>
+ </button>
+ <section class="panel" id="gameMaterials" aria-label="Material values" hidden></section>
  <div id="dock" class="panel"></div>
  <div id="flightControls" hidden>
   <div class="flightKeys">
@@ -157,6 +162,6 @@
  <button id="retry">Check again</button>
 </dialog>
 <noscript>Enable JavaScript to run WebGPU and WebAssembly in this browser.</noscript>
-<script type="module" src="./app.js?v=41"></script>
+<script type="module" src="./app.js?v=42"></script>
 </body>
 </html>

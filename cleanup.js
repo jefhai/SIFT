@@ -1,10 +1,11 @@
-import {Bed,bedProfile} from './bed.js?v=41';
-import {Pieces, multiply, interpolate} from './pieces.js?v=40';
+import {Bed,bedProfile} from './bed.js?v=42';
+import {Pieces, multiply, interpolate} from './pieces.js?v=42';
 
 import {bin,dish,rack} from './patrol-layout.js?v=14';
 const up = [0,1,0], unit = [0,0,0,1];
 const tool = (x,y,z,pitch=0,yaw=0) => ({x,y,z,pitch,yaw,slats:14});
 const slots=[[-.066,.019],[-.016,.019],[-.027,-.021],[.056,.018],[.055,-.021]];
+const entryYaw=[.0868,2.9703,.9368,3.0807,-.9731,-.0243,-2.1837,-1.6288,2.0146];
 const parked = tool(0,.85,0);
 const lerp = (a,b,t) => a+(b-a)*t;
 function blend(time, duration) {
@@ -102,11 +103,14 @@ export class Cleanup {
     this.sifting = true;
     return true;
   }
+  // Include the watch links and the widest tip-to-tip dimension of each item.
+  get reach(){return [.026,.026,.026,.026,.017,.030,.057,.032,.032][this.picked.id]}
+  get approachDistance(){return .078+this.reach}
   stroke(y,pitch,behind) {
     const [x,,z] = this.spot;
-    // Work along the long axis, keeping the grip toward the open middle.
-    const side=x<0?-1:1;
-    return tool(x-side*behind,y,z,pitch,side*Math.PI/2);
+    // Each path clears the rim and all eight neighbours, even on the first dig.
+    const yaw=entryYaw[this.picked.id];
+    return tool(x-Math.sin(yaw)*behind,y,z-Math.cos(yaw)*behind,pitch,yaw);
   }
   transfer() {
     // The authoritative gather asynchronously submits its own GPU work.
@@ -151,12 +155,12 @@ export class Cleanup {
     switch (this.phase) {
       case 'Approach': {
         const t=Math.min(1,time/.56);
-        this.pose=crossRim(start,this.stroke(.092,.17,.079),t);
+        this.pose=crossRim(start,this.stroke(.092,.17,this.approachDistance),t);
         if (t>=1) this.start('Dip');
         break;
       }
       case 'Dip': {
-        const end=this.stroke(...this.profile.dip,.079);
+        const end=this.stroke(...this.profile.dip,this.approachDistance);
         this.pose = between(start,end,blend(time,.19));
         if (time>=.19) this.start('Slide');
         break;
@@ -233,6 +237,23 @@ export class Cleanup {
       this.attached=true;
     }
     if (!this.attached) {
+      if(item && (this.phase==='Slide'||this.phase==='Lift')){
+        // The connected bed stops at the underside of a blade. Resolve the
+        // item against the slats before its centre is over the basket.
+        const basket=frame(pose),[x,y,z]=basket.local(item.center)
+        const face=rotation(pose),a=.5*(item.yaw*Math.PI/180-pose.yaw)
+        const level=multiply(face,[0,Math.sin(a),0,Math.cos(a)])
+        const t=blend(Math.max(0,.078+this.reach-z),.012)
+        if(Math.abs(x)<.051 && t>0){
+          item.rotation=interpolate(item.rotation,level,t)
+          const rise=(item.half+.0008-y)/basket.normal[1]
+          item.center[1]=Math.max(item.center[1]-9.80665*dt*dt,
+            this.surface(item.center[0],item.center[2])+.28*item.half,item.center[1]+rise*t)
+          item.vy=0
+          this.pieces.update(dt,this.surface,item.id,basket.world(.001,0),basket.normal)
+          return
+        }
+      }
       this.pieces.update(dt,this.surface);
       return;
     }
@@ -242,14 +263,15 @@ export class Cleanup {
     }
     const t=this.phase==='Tip'?Math.max(0,this.elapsed-.14):0;
     const slide=.5*7.3*t*t, basket=frame(pose);
-    item.center=basket.world(item.half+this.loadPad,Math.min(.064,slide));
+    const clear=.066+this.reach;
+    item.center=basket.world(item.half+this.loadPad,Math.min(clear,slide));
     item.rotation=multiply(rotation(pose),this.offset);
     let support=basket.world(this.loadPad,0), normal=basket.normal;
-    if (slide>=.064) {
-      const fall=t-Math.sqrt(.128/7.3), tDrop=Math.min(1,fall/.154);
+    if (slide>=clear) {
+      const fall=t-Math.sqrt(2*clear/7.3), tDrop=Math.min(1,fall/.154);
       const y=this.landing[1]+item.half+.0002+Math.min(.0055,this.basketLoss*.0001);
       item.center=[lerp(item.center[0],this.landing[0],tDrop),
-        Math.max(y,pose.y-.05-.5*9.80665*fall*fall),lerp(item.center[2],this.landing[2],tDrop)];
+        Math.max(y,item.center[1]-.5*9.80665*fall*fall),lerp(item.center[2],this.landing[2],tDrop)];
       item.rotation=interpolate(item.rotation,unit,tDrop);
       support=this.landing;
       normal=up;

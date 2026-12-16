@@ -1,12 +1,13 @@
+import {materialSettings,mountMaterials} from './game-materials.js?v=42'
 import {opening} from './intro.js?v=30'
 import {bin,binTarget,dishTarget} from './patrol-layout.js?v=14'
 import {compact,camera,sizeCamera,zoomBy} from './layout.js?v=33'
 import {FreeCamera,bindFlightPad} from './free-camera.js?v=27'
 import {createRenderer,center,attitude,clamp} from './render.js?v=38'
 import {loadBed,figureCount} from './assets/figures/figures.js?v=23'
-import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=29'
+import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=42'
 import {CatDrop,coats,dropSlots} from './cat.js?v=27'
-import {Cleanup} from './cleanup.js?v=41'
+import {Cleanup} from './cleanup.js?v=42'
 import {Bottle,palette,bottleCapacity} from './bottle.js?v=30'
 import {Research} from './research.js?v=13'
 import {Impact} from './impact.js?v=8'
@@ -112,6 +113,7 @@ function configure(){
   $('models').append(btn)
   if(!notes[id]&&(!device||supported(id,300000)))pick.add(new Option(name,id))
  }
+ for(const id of ['examm16','examm17'])pick.add(new Option(modelLabel(id),id))
  pick.value='examm13'
  function updateLimit(){
   const limit=Number(count.value)
@@ -133,6 +135,9 @@ function menu(){
  epoch++
  const old=active;active=null
  old?.impact?.destroy();old?.game.destroy?.();old?.solver.destroy()
+ $('materialButton').onclick=null
+ $('materialButton').hidden=$('gameMaterials').hidden=true
+ $('gameMaterials').replaceChildren()
  closeOpening();renderer?.clear()
  keys.clear();touches.clear()
  $('studio').hidden=canvas.hidden=$('intro').hidden=$('slow').hidden=true
@@ -379,12 +384,13 @@ async function play(kind,model,settings,view){
   if(serial!==epoch)return
   sceneProgress(20,'Preparing '+modelLabel(model)+'…')
   if(kind==='auger'){
-   const {Auger}=await import('./auger-ui.js?v=36')
+   const {Auger}=await import('./auger-ui.js?v=42')
    if(serial!==epoch)return
    game=new Auger(settings)
    solver=await game.load(device)
   }else solver=await createSolver(device,model,cap,1,{bottle:kind==='bottle'})
   if(serial!==epoch)return
+  if(solver.materials)Object.assign(solver.materials,materialSettings(model,kind))
   if(kind==='cleanup'||kind==='research'){
    sceneProgress(52,'Unpacking '+num(cap)+' grains…')
    const bed=await loadBed(limit)
@@ -415,6 +421,7 @@ function hold(el,handler){
 function setup(a){
  const {kind,game:g}=a,bar=$('topBar'),dock=$('dock'),markers=$('markers')
  $('studio').dataset.scene=kind
+ mountMaterials(g,a.solver,kind)
  dock.className='panel '+kind
  const hint='<span class="hint" id="hint"></span>'
  function marker(label,css=''){
