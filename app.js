@@ -1,8 +1,8 @@
 import {opening} from './intro.js?v=28'
 import {binTarget,dishTarget} from './patrol-layout.js?v=14'
-import {compact,camera,sizeCamera,zoomBy} from './layout.js?v=25'
+import {compact,camera,sizeCamera,zoomBy} from './layout.js?v=33'
 import {FreeCamera,bindFlightPad} from './free-camera.js?v=27'
-import {createRenderer,center,attitude,clamp} from './render.js?v=30'
+import {createRenderer,center,attitude,clamp} from './render.js?v=33'
 import {loadBed,figureCount} from './assets/figures/figures.js?v=23'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=29'
 import {CatDrop,coats,dropSlots} from './cat.js?v=27'
@@ -15,7 +15,8 @@ const $=id=>document.getElementById(id), canvas=$('view')
 const phone=matchMedia('(pointer:coarse)').matches||navigator.userAgentData?.mobile||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
 const names={grain:'GPU',trace:'Compact TRACE',examm1:'EXAMM-1',examm2:'EXAMM-2',examm3:'EXAMM-3',examm4:'EXAMM-4',examm5:'EXAMM-5',examm6:'EXAMM-6',examm7:'EXAMM-7',examm8:'EXAMM-8',examm9:'EXAMM-9',examm10:'EXAMM-10 Hybrid',
  examm10dem:'EXAMM-10 DEM',examm10mpm:'EXAMM-10 MPM',examm11:'EXAMM-11',examm12:'EXAMM-12',examm13:'EXAMM-13',examm14:'EXAMM-14'}
-const titles={cat:'Cat Drop',cleanup:'Poop Patrol',bottle:'Bottle',research:'Research'}
+const titles={cat:'Cat Drop',cleanup:'Poop Patrol',bottle:'Bottle',research:'Research',auger:'Auger'}
+const modelLabel=id=>id==='examm17'?'EXAMM-17':id==='examm16'?'EXAMM-16':names[id]
 const notes={examm8:'Research only. Dropped shapes can stall.',examm10mpm:'Research only. Dropped shapes can stall.'}
 const keys=new Set(), touches=new Map(), checks=new Map()
 const stillCamera=matchMedia('(prefers-reduced-motion: reduce)')
@@ -333,12 +334,13 @@ function pause(value){
  if(value&&compact.matches&&active){
   const {kind,model,game,solver}=active
   text('pauseTitle',titles[kind]+' paused')
-  text('pauseModel','AI Model · '+names[model])
+  text('pauseModel','AI Model · '+modelLabel(model))
   text('pauseStats',$('stats').textContent||num(solver.count)+' grains')
   text('help',active.flight?(phone?'Move with the thumbstick. Drag to look and use the arrows for height.':'Move with WASD. Drag to look and use Q or E for height.'):
    kind==='cleanup'?'Tap a clump or treasure. Sift to save litter, then tap the bin or dish.':
    kind==='cat'?'Pull red for cats. Green drops the tree, Kringle, then Nari. Drag to orbit.':
    kind==='bottle'?'Choose a color. Hold the bulb to pour and tap Shake to settle the grains.':
+   kind==='auger'?'Adjust RPM and contact properties live. Changing the model, mat or grain count refills the basin. Drag to orbit, pinch to zoom.':
    (game.mode==='scoop'?'Drag to scoop. ':'Tap to drop a sphere. ')+'Use two fingers to orbit or pinch to zoom.')
   if(!options.open)options.showModal()
  }else options.close()
@@ -358,24 +360,30 @@ $('options').onclick=e=>{
  if(!e.target.closest('.actions button'))pause(false)
 }
 $('options').oncancel=e=>{e.preventDefault();pause(false)}
-$('reset').onclick=$('startOver').onclick=()=>{if(active)play(active.kind,active.model)}
-async function play(kind,model){
+$('reset').onclick=$('startOver').onclick=()=>{if(active)play(active.kind,active.model,active.game.settings)}
+async function play(kind,model,settings,view){
  if(!loaded)return diagnostic()
  if(!device)return
+ if(kind==='auger')model=settings?.model||'examm17'
  menu()
  if(phone)document.body.append(screenButton)
  const serial=epoch,limit=Number($('grainCount').value)
  problem=''
  const cap=kind==='cat'?dropSlots*figureCount(limit):kind==='bottle'?bottleCapacity(limit):limit
  $('studio').hidden=$('wait').hidden=canvas.hidden=false;$('menu').hidden=true;document.body.style.overflow='hidden'
- sceneProgress(8,'Loading '+names[model]+'…');text('title',titles[kind]);text('runningModel',names[model])
+ sceneProgress(8,'Loading '+modelLabel(model)+'…');text('title',titles[kind]);text('runningModel',modelLabel(model))
  text('stats','');pause(false)
  let game,solver,impact
  try{
   renderer??=await createRenderer(device,canvas,phone)
   if(serial!==epoch)return
-  sceneProgress(20,'Preparing '+names[model]+'…')
-  solver=await createSolver(device,model,cap,1,{bottle:kind==='bottle'})
+  sceneProgress(20,'Preparing '+modelLabel(model)+'…')
+  if(kind==='auger'){
+   const {Auger}=await import('./auger-ui.js?v=33')
+   if(serial!==epoch)return
+   game=new Auger(settings)
+   solver=await game.load(device)
+  }else solver=await createSolver(device,model,cap,1,{bottle:kind==='bottle'})
   if(serial!==epoch)return
   if(kind==='cleanup'||kind==='research'){
    sceneProgress(52,'Unpacking '+num(cap)+' grains…')
@@ -384,12 +392,12 @@ async function play(kind,model){
    solver.reset(bed.points)
   }
   sceneProgress(kind==='cleanup'||kind==='research'?82:60,'Preparing '+titles[kind]+'…')
-  game=kind==='cat'?new CatDrop(device,solver,limit):kind==='cleanup'?new Cleanup(device,solver,limit):
+  game??=kind==='cat'?new CatDrop(device,solver,limit):kind==='cleanup'?new Cleanup(device,solver,limit):
     kind==='bottle'?new Bottle(device,solver,limit):new Research(limit)
   await game.ready
   if(serial!==epoch)return
   if(kind==='research')impact=new Impact(device,solver)
-  active={game,solver,kind,model,impact,cam:camera(kind),balance:0,maxTicks:phone?3:7}
+  active={game,solver,kind,model,impact,cam:view||camera(kind),balance:0,maxTicks:phone?3:7}
   sizeCamera(active,canvas.clientWidth,canvas.clientHeight)
   setup(active);sceneProgress(95,'Drawing the first frame…');frames=elapsed=slowSec=last=0
   problem=''
@@ -413,7 +421,9 @@ function setup(a){
   const b=document.createElement('button')
   b.className=css;b.setAttribute('aria-label',label);markers.append(b);return b
  }
- if(kind==='cat'){
+ if(kind==='auger'){
+  g.mount(bar,dock,settings=>play(kind,a.model,settings,a.cam))
+ }else if(kind==='cat'){
   bar.innerHTML='<label class="nextCat"><span>Next cat</span><select id="coat"></select></label>'
   coats.forEach((name,i)=>$('coat').add(new Option(name,i)))
   $('coat').onchange=e=>g.coat=+e.target.value
@@ -501,7 +511,7 @@ function hud(a){
   place(a.bulb,c,pos,Math.max(54,Math.abs(q[0]-p[0])*2))
   text('fillLevel',Math.floor(g.count/g.capacity*100)+'% full')
   text('hint',g.notice||'Hold the bulb to pour')
- }else if(+$('slats').value!==g.slats)$('slats').value=g.slats
+ }else if(kind==='research'&&+$('slats').value!==g.slats)$('slats').value=g.slats
 }
 function gesture(){
  const [a,b]=Array.from(touches.values())
@@ -565,7 +575,7 @@ window.addEventListener('keydown',e=>{
  if(!$('intro').hidden&&e.target!==$('sound')&&['Enter','Space'].includes(e.code)){e.preventDefault();$('start').click();return}
  if(!active)return
  if(e.target.tagName==='OPTION'||(e.target.tagName==='SELECT'&&CSS.supports('selector(:open)')&&e.target.matches(':open')))return
- if(e.code==='Escape'){if(active.flight)setFreeCamera(false);else menu();return}
+ if(e.code==='Escape'){if(active.flight)setFreeCamera(false);else if(!active.game.closePanel?.())menu();return}
  if(e.target.tagName==='SELECT'||e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible')&&['Enter','Space'].includes(e.code))return
  if(e.code==='KeyP'&&!e.repeat){pause(!paused);return}
  if(paused)return

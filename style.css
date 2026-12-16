@@ -537,3 +537,149 @@ body:has(.flying) #view:active{cursor:grabbing}
 @media(max-height:360px){
  #flightTouch{--padBottom:calc(48px + max(8px,env(safe-area-inset-bottom)))}
 }
+
+/* Auger experiment */
+.augerCard{
+ display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+ margin:0 0 10px;padding:9px 16px;background:#e8f3eb;border:1px solid #c7ded1
+}
+.augerCard:hover{background:#d9ede2}
+.augerCard svg,.augerCard b{flex:none}
+.augerCard small{display:block;font-size:13px;font-weight:500;color:var(--dull)}
+.augerCard b{font-size:13px;margin-left:auto}
+.augerCard:after{content:'›';font-size:21px;color:#49776d}
+.compact .augerCard{padding:7px 10px;gap:9px;margin-bottom:8px}
+.compact .augerCard svg{width:48px;height:37px}
+.compact .augerCard b{font-size:12px}
+.compact .augerCard small{font-size:12px;line-height:1.2}
+#dock.auger{font-variant-numeric:tabular-nums}
+#dock.auger [aria-expanded=true]{background:var(--dark);color:white}
+.auger input{accent-color:#168271;touch-action:none;margin:0;min-width:0}
+.throttle{display:flex;align-items:center;gap:10px;padding:0 12px;font-weight:700;min-width:0}
+.throttle output{min-width:72px;text-align:right}
+.throttle input{width:clamp(120px,18vw,245px);height:36px}
+.augerPanel{
+ left:50%;translate:-50% 0;bottom:calc(100% + 9px);
+ width:min(385px,94vw);max-height:calc(100dvh - 180px);
+ padding:11px 16px 15px;overflow:auto;overscroll-behavior:contain;
+ background:#fffef9;box-shadow:0 5px 24px #26362638
+}
+.augerPanel header,.mixActions{display:flex;align-items:center;gap:10px}
+.augerPanel header{margin-bottom:8px}
+.augerPanel p,.augerPanel small{font-size:13px;color:var(--dull)}
+#dock.auger header button{margin-left:auto;font-size:21px;min-height:34px;width:34px;padding:0;border-radius:50%}
+.frictionRow{
+ display:grid;grid-template-columns:9em minmax(0,1fr) 3.6em;align-items:center;
+ gap:8px;min-height:42px;font-size:14px;font-weight:550;border-top:1px solid var(--line)
+}
+.frictionRow input{width:100%;height:36px}
+.frictionRow output{text-align:right;color:#116550}
+#frictionPanel p{margin-top:6px}
+.bins{display:grid;grid-template-columns:repeat(5,1fr);font-weight:650;font-size:14px}
+.bins label{display:grid;justify-items:center;gap:6px;cursor:pointer}
+.bins output{font-size:12px;color:var(--dull)}
+.bins input{
+ writing-mode:vertical-lr;direction:rtl;appearance:none;
+ height:clamp(78px,17dvh,150px);width:75%;border-radius:8px;
+ background:linear-gradient(to top,#7bc6ae var(--weight),#e6efe8 var(--weight))
+}
+.bins input::-webkit-slider-thumb{appearance:none;background:var(--dark);width:100%;height:10px;border-radius:5px}
+.bins input::-moz-range-thumb{background:var(--dark);width:100%;height:10px;border:0;border-radius:5px}
+.mixActions{margin-top:12px;justify-content:space-between}
+.mixActions button{white-space:nowrap}
+.compact .augerPanel{
+ max-height:calc(100dvh - var(--top) - var(--bottom) - 115px);
+ width:min(360px,100vw - 2 * var(--edgeX));padding:8px 12px 12px
+}
+.compact .throttle{display:grid;gap:0;padding:0 8px;font-size:12px}
+.compact .throttle output{text-align:center}
+.compact .throttle input{width:min(28vw,168px);height:25px}
+.compact #dock.auger>button{font-size:13px;padding:6px 12px;white-space:nowrap}
+@media(max-width:455px){
+ .compact #dock.auger>button{padding-inline:9px}
+ .compact .throttle{padding-inline:5px}
+ .compact .throttle input{width:clamp(70px,23vw,110px)}
+ .compact .frictionRow{font-size:12px;gap:4px}
+ .compact .bins output{font-size:11px}
+}
+@media(max-width:384px) and (orientation:portrait){
+ .compact:has(> #fullscreen:not([hidden])) .augerPanel{left:calc(50% - 25.5px)}
+}
+@media(max-height:450px){
+ .compact .augerPanel{padding:5px 12px 8px}
+ .compact .augerPanel header{margin-bottom:2px}
+ .compact .frictionRow{min-height:34px}
+ .compact .frictionRow input{height:32px}
+ .compact .mixActions{margin-top:6px}
+ .compact .bins label{gap:2px}
+}
+@media(max-height:350px) and (orientation:landscape){
+ .compact .bins input{height:54px}
+ .compact .mixActions{margin-top:2px}
+ .compact #dock.auger .mixActions button{min-height:32px}
+ .compact .frictionRow{min-height:27px}
+ .compact .frictionRow input{height:26px}
+ .compact #frictionPanel p{margin-top:2px}
+}
+/* In landscape, keep the pickup in sight while tuning the contacts. */
+@media(min-width:700px) and (orientation:landscape){
+ .compact .augerPanel{
+  left:auto;right:calc(50% - 50vw + var(--edgeX));translate:none;
+  width:clamp(305px,39vw,360px)
+ }
+ .compact .frictionRow{font-size:12px;gap:4px}
+}
+
+/* Every material is edited on its own contact pair. */
+[data-scene=auger] .sceneName small{display:none}
+[data-scene=auger] #topBar .unit{font-weight:550}
+.matSwitch{cursor:pointer;white-space:nowrap;padding:5px 3px;touch-action:manipulation}
+#augerMat{accent-color:#14796c;margin:0;width:18px;height:18px}
+.contactChoice{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 9px;font-size:14px}
+#augerContact{padding:6px 9px;min-width:58%}
+@media(max-width:925px){
+ [data-scene=auger] #topBar .unit{display:none}
+}
+.compact [data-scene=auger] #topBar .unit{display:none}
+.compact [data-scene=auger] #topBar label+label:not(.matSwitch){
+ border-left:1px solid var(--line);padding-left:5px
+}
+.compact #augerMat{width:16px;height:16px}
+.compact .contactChoice{margin-bottom:6px}
+@media(max-width:550px) and (orientation:portrait), (max-width:490px){
+ .compact #topBar .matSwitch{
+  position:absolute;right:0;top:50px;background:#fffdf5f5;
+  border:1px solid #ffffffdb;border-radius:20px;padding:8px 11px;
+  min-height:38px;box-shadow:0 2px 8px #45240c23
+ }
+}
+@media(max-width:380px){
+ .compact [data-scene=auger] #topBar{padding:1px 5px;gap:3px}
+ .compact [data-scene=auger] #topBar select{font-size:12px;padding-inline:2px}
+ .compact #dock.auger>button{padding-inline:7px;font-size:12px}
+}
+@media(max-height:450px){
+ .compact .contactChoice{margin:2px 0 5px;font-size:12px}
+ .compact #augerContact{padding:4px 7px}
+ .compact #frictionPanel:has(#augerContact) .frictionRow{min-height:28px}
+ .compact #frictionPanel:has(#augerContact) .frictionRow input{height:27px}
+}
+@media(max-height:350px){
+ .compact #frictionPanel:has(#augerContact) header small{display:none}
+ .compact #frictionPanel:has(#augerContact) .contactChoice{position:absolute;top:6px;right:54px;font-size:0}
+ .compact #frictionPanel:has(#augerContact) #augerContact{font-size:12px}
+}
+
+@media(min-width:1150px) and (orientation:landscape){
+ body:not(.compact) #dock.auger .augerPanel{
+  left:auto;right:calc(50% - 50vw + 22px);translate:none;
+  bottom:auto;top:calc(177px - 100dvh)
+ }
+}
+@media(max-height:740px) and (orientation:portrait){
+ .compact #frictionPanel:has(#augerContact){padding-block:5px}
+ .compact #frictionPanel:has(#augerContact) .frictionRow{min-height:29px}
+ .compact #frictionPanel:has(#augerContact) .frictionRow input{height:28px}
+ .compact .contactChoice{margin-block:0 3px;font-size:12px}
+ .compact #augerContact{padding:4px 7px}
+}

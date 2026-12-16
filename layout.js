@@ -1,4 +1,4 @@
-import {Camera,add,sub,mul,dot,clamp} from './render.js?v=14'
+import {Camera,add,sub,mul,dot,clamp} from './render.js?v=33'
 import {bin,dish,rack} from './patrol-layout.js?v=14'
 
 export const compact=matchMedia('(max-width:760px), (max-height:540px), (pointer:coarse) and (max-width:1180px)')
@@ -18,10 +18,17 @@ const patrol=[
 ]
 const bottle=[...bounds(-.077,.077,0,.282,-.077,.077),...bounds(-.056,.056,.302,.417,-.056,.056)]
 const cat=[...tray,...bounds(-.15,.15,.28,.35,-.09,.09)]
+const auger=[
+ ...bounds(-.19,.19,-.012,.12,-.135,.135),
+ ...bounds(-.226,.226,.106,.12,-.045,.045),
+ ...bounds(.29,.44,.30,.424,-.065,.065),
+ ...bounds(.26,.68,-.006,.012,-.19,.19)
+]
 const research=[...tray,...bounds(.008,.16,.024,.17,-.076,.096),...bounds(.075,.158,.18,.286,-.225,-.10)]
 
 export function camera(kind){
  const portrait=innerWidth/innerHeight<.85
+ if(kind==='auger')return new Camera([.16,.15,0],1,.63,portrait?-.65:-.3)
  if(kind==='bottle')return new Camera([0,.199,0],1,.10)
  if(kind==='cleanup')return new Camera([.04,.052,-.006],1,portrait?1.35:1.21,portrait?Math.PI/2:0)
  if(kind==='cat')return new Camera([0,.121,0],1,.54,wideCat.matches ? .18 : .349)
@@ -75,12 +82,15 @@ export function sizeCamera(a,w,h){
   const az=c.az,el=c.el
   c.look=fresh.look;c.az=fresh.az;c.el=fresh.el
   c.compact=small;c.vertical=vertical;c.defaultAz=fresh.az;c.refit=false
-  if(small||kind==='cleanup'){
+  if(small||kind==='cleanup'||kind==='auger'){
    const insets=getComputedStyle(document.getElementById('studio'))
    const edge=k=>Math.max(8,parseFloat(insets['padding'+k])||0)
    const wide=h<=540&&w>h
    const pad={left:edge('Left')+7,right:edge('Right')+7,top:edge('Top')+52,bottom:edge('Bottom')+60}
-   if(kind==='cleanup'){
+   if(kind==='auger'){
+    if(!small){pad.top=96;pad.bottom=98;pad.left=pad.right=38}
+    frame(c,auger,w,h,pad)
+   }else if(kind==='cleanup'){
     if(!small){pad.top=91;pad.bottom=100;pad.left=pad.right=32}
     c.contactX=bin[0];c.contactZ=bin[2]
     frame(c,patrol,w,h,pad)

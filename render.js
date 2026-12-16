@@ -1,4 +1,5 @@
 import {makeGlass} from './glass.js?v=30'
+import {makeAugerRig} from './auger-rig.js?v=3'
 import {loadMeshes} from './assets/meshes/meshes.js'
 import {makeSphere} from './assets/meshes/sphere.js'
 export const zero=[0,0,0], unit=[0,0,0,1]
@@ -74,7 +75,7 @@ export async function createRenderer(device,canvas,phone){
   }
   return rooms.get(tall)
  }
- const [module,models,initial]=await Promise.all([shader(device,'renderer',30),loadMeshes(),background(innerWidth<.96*innerHeight).ready])
+ const [module,models,initial,dustShader]=await Promise.all([shader(device,'renderer',33),loadMeshes(),background(innerWidth<.96*innerHeight).ready,shader(device,'auger-rig',2)])
  models.sphere=makeSphere();models.glass=makeGlass()
  const context=canvas.getContext('webgpu')
  const format=navigator.gpu.getPreferredCanvasFormat()
@@ -100,12 +101,19 @@ export async function createRenderer(device,canvas,phone){
  const buffers=[{arrayStride:36,attributes:[0,1,2].map(i=>({shaderLocation:i,offset:i*12,format:'float32x3'}))}]
  function pipeline(vs,fs,mesh=false,cull="none"){
   const layout=device.createPipelineLayout({bindGroupLayouts:fs?[globals,particles,lighting]:[globals,particles]})
+  const transparent=vs==='bottle'||fs==='polycarbonate'||vs==='floorContact'
   return device.createRenderPipelineAsync({label:vs,layout,vertex:{module,entryPoint:vs,buffers:mesh?buffers:[]},
-   ...(fs?{fragment:{module,entryPoint:fs,targets:[{format,...vs==='bottle'?{blend:{color:{srcFactor:'src-alpha',dstFactor:'one-minus-src-alpha'},alpha:{srcFactor:'one',dstFactor:'zero'}}}:{}}]}}:{}),
+   ...(fs?{fragment:{module,entryPoint:fs,targets:[{format,...transparent?{blend:{color:{srcFactor:'src-alpha',dstFactor:'one-minus-src-alpha'},alpha:{srcFactor:'one',dstFactor:'zero'}}}:{}}]}}:{}),
    primitive:{topology:'triangle-list',cullMode:cull},
-   depthStencil:{format:'depth24plus',depthCompare:'less',depthWriteEnabled:vs!=='table'&&vs!=='bottle'}})
+   depthStencil:{format:'depth24plus',depthCompare:'less',depthWriteEnabled:vs!=='table'&&!transparent}})
  }
- const [back,solid,chips,cast,castP,glassBack,glassFront]=await Promise.all([pipeline('table','surface'),pipeline('mesh','plastic',true),pipeline('grain','rock'),pipeline('shadowMesh',null,true),pipeline('castChip'),pipeline('bottle','windowGlass',true,'front'),pipeline('bottle','windowGlass',true,'back')])
+ const [back,solid,chips,cast,castP,glassBack,glassFront,metal,tubeBack,tubeFront,contact,rubber,dustPass]=await Promise.all([
+  pipeline('table','surface'),pipeline('mesh','plastic',true),pipeline('grain','rock'),pipeline('shadowMesh',null,true),pipeline('castChip'),
+  pipeline('bottle','windowGlass',true,'front'),pipeline('bottle','windowGlass',true,'back'),pipeline('mesh','steel',true),
+  pipeline('mesh','polycarbonate',true,'front'),pipeline('mesh','polycarbonate',true,'back'),
+  pipeline('floorContact','contactFalloff'),pipeline('mesh','rubber',true),
+  device.createComputePipelineAsync({layout:'auto',compute:{module:dustShader,entryPoint:'markBore'}})
+ ])
  const cache={}, light=normalize([.61,.94,.38]), across=normalize(cross([0,0,1],light)), above=cross(light,across)
  let depth, targetView, glassId=-1
  const objects=[],batches=[],matrices=new Float32Array(12*128)
@@ -123,7 +131,7 @@ export async function createRenderer(device,canvas,phone){
  }
  function drawMesh(name,position=zero,rotation=unit,size=1){
   const i=record(position,rotation,Array.isArray(size)?size:[size,size,size])
-  objects.push({i,mesh:meshFor(name)})
+  objects.push({i,mesh:meshFor(name),material:name==='flight'?metal:name==='rubberMat'?rubber:solid})
  }
  function grain(positions,count,colors,offset=zero,boost=1,shadows=false,first=0){
   if(!count)return
@@ -133,12 +141,46 @@ export async function createRenderer(device,canvas,phone){
    groups.set(positions,g)
   }
   const i=record(offset,unit,[1,1,1],colors?1:0,boost)
-  batches.push({i,count,binding:g.binding,shadows,first})
+  batches.push({i,count,binding:g.binding,shadows,first,positions})
+ }
+ const pickup=[-.055,.0255,0],incline=turn([0,0,1],Math.atan2(.6,.8))
+ let coating,phase,pipeSlot,matEnabled=false
+ function auger(turns,mat=false){
+  if(!coating){
+   Object.assign(models,makeAugerRig())
+   const dust=buf(device,64*144*4),count=buf(device,16,GPUBufferUsage.UNIFORM)
+   coating={dust,count,read:bindings(device,particles,[blank,dust])}
+  }
+  phase=turns
+  matEnabled=mat
+  if(mat)drawMesh('rubberMat')
+  drawMesh('basin')
+  drawMesh('flight',pickup,quat(incline,turn([1,0,0],-2*Math.PI*turns)))
+ }
+ function prepareTube(encoder){
+  pipeSlot=record(pickup,incline,[1,1,1])
+  const cloud=batches[0]
+  if(!cloud)return
+  if(cloud.positions!==coating.positions){
+   encoder.clearBuffer(coating.dust)
+   coating.positions=cloud.positions
+   coating.bind=bindings(device,dustPass.getBindGroupLayout(0),[cloud.positions,coating.dust,coating.count])
+   coating.phase=undefined
+  }
+  if(phase===coating.phase)return
+  coating.phase=phase
+  device.queue.writeBuffer(coating.count,0,new Uint32Array([cloud.count]))
+  const pass=encoder.beginComputePass()
+  pass.setPipeline(dustPass);pass.setBindGroup(0,coating.bind)
+  pass.dispatchWorkgroups(Math.ceil(cloud.count/128))
+  pass.end()
  }
  function glass(hex,squeeze,x=0){
   glassId=record([x,0,0],unit,[1,1,1],0,squeeze)
  }
  function render(encoder,cam,clean=false,grainShadows=true){
+  if(phase!==undefined){clean=4;prepareTube(encoder)}
+  else if(coating){coating.positions=coating.bind=undefined}
   const dpr=Math.min(window.devicePixelRatio||1,phone?1.45:1.8,2100/Math.max(cam.w,cam.h))
   const w=Math.max(1,Math.round(cam.w*dpr)),h=Math.max(1,Math.round(cam.h*dpr))
   if(!depth||canvas.width!==w||canvas.height!==h){
@@ -147,22 +189,39 @@ export async function createRenderer(device,canvas,phone){
    targetView=depth.createView()
   }
   device.queue.writeBuffer(transform,0,new Float32Array([...cam.eye,1,...cam.side,cam.focal*2/cam.w,...cam.up,cam.focal*2/cam.h,
-   ...cam.front,1,...light,0,...across,1.7,...above,2.05,.02,.06,0,0,+clean,cam.contactX||0,cam.contactZ||0,grainShadows?0:1]))
+   ...cam.front,1,...light,0,...across,1.7,...above,2.05,.02,.06,0,0,+clean,phase!==undefined?+matEnabled:cam.contactX||0,cam.contactZ||0,grainShadows?0:1]))
   device.queue.writeBuffer(slots,0,matrices)
   for(const depthOnly of [true,false]){
    const pass=encoder.beginRenderPass({colorAttachments:depthOnly?[]:[{view:context.getCurrentTexture().createView(),loadOp:'clear',clearValue:[.9,.9,.87,1],storeOp:'store'}],
     depthStencilAttachment:{view:depthOnly?shadow.createView():targetView,depthLoadOp:'clear',depthClearValue:1,depthStoreOp:depthOnly?'store':'discard'}})
    pass.setBindGroup(0,scene);pass.setBindGroup(1,empty)
    if(!depthOnly){pass.setBindGroup(2,lightingFor(cam.w<.96*cam.h));pass.setPipeline(back);pass.draw(6)}
-   pass.setPipeline(depthOnly?cast:solid)
-   for(const {i,mesh:[verts,indices,count]} of objects){
+   let active
+   for(const {i,mesh:[verts,indices,count],material} of objects){
+    const next=depthOnly?cast:material
+    if(active!==next){pass.setPipeline(next);active=next}
     pass.setVertexBuffer(0,verts);pass.setIndexBuffer(indices,'uint32');pass.drawIndexed(count,1,0,0,i)
+   }
+   if(!depthOnly&&phase!==undefined&&grainShadows){
+    pass.setPipeline(contact)
+    for(const b of batches)if(b.shadows){
+     pass.setBindGroup(1,b.binding);pass.draw(b.count*6,1,b.first*6,b.i)
+    }
+    pass.setBindGroup(1,empty)
    }
    if(!depthOnly||grainShadows){
     pass.setPipeline(depthOnly?castP:chips)
     for(const b of batches){
      if(depthOnly&&!b.shadows)continue
      pass.setBindGroup(1,b.binding);pass.draw(b.count*6,1,b.first*6,b.i)
+    }
+   }
+   if(!depthOnly&&phase!==undefined){
+    const [vb,ib,count]=meshFor('casing')
+    pass.setBindGroup(1,coating.read)
+    pass.setVertexBuffer(0,vb);pass.setIndexBuffer(ib,'uint32')
+    for(const material of [tubeBack,tubeFront]){
+     pass.setPipeline(material);pass.drawIndexed(count,1,0,0,pipeSlot)
     }
    }
    if(!depthOnly&&glassId>=0){
@@ -175,7 +234,8 @@ export async function createRenderer(device,canvas,phone){
    }
    pass.end()
   }
-  objects.length=batches.length=0
+  clear()
  }
- return {glass,drawMesh,grain,render,clear(){objects.length=batches.length=0}}
+ function clear(){objects.length=batches.length=0;phase=undefined;glassId=-1}
+ return {glass,auger,drawMesh,grain,render,clear}
 }

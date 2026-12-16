@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f5f4ed">
-<meta name="description" content="Play Cat Drop, Poop Patrol, and Bottle or explore SIFT’s experimental granular physics models in your browser.">
+<meta name="description" content="Try Auger, Cat Drop, Poop Patrol and Bottle or explore SIFT’s experimental granular physics models in your browser.">
 <title>Sift · Granular physics</title>
 <link rel="icon" href="./mark.svg">
 <link rel="preload" as="image" href="./assets/bedroom-tall.png" media="(aspect-ratio < 24/25)">
 <link rel="preload" as="image" href="./assets/bedroom.png" media="(min-aspect-ratio:24/25)">
-<link rel="stylesheet" href="./style.css?v=31">
+<link rel="stylesheet" href="./style.css?v=33">
 </head>
 <body>
 <canvas id="view" aria-label="3D granular scene"></canvas>
@@ -51,6 +51,19 @@
 </section>
 <section aria-labelledby="research" id="library">
  <div class="heading"><h2 id="research"><span>Research models</span><button id="researchToggle" aria-expanded="false" aria-controls="modelList">Research models</button></h2><a href="https://github.com/jefhai/SIFT" target="_blank" rel="noopener">Research notes ↗</a></div>
+ <button data-scene="auger" class="augerCard">
+  <svg aria-hidden="true" viewBox="0 0 68 46" width="68" height="46" fill="none" stroke-linecap="round">
+   <path d="M4 24h32l-5 17H9Z" fill="#83c3b2"/>
+   <g transform="rotate(-36 20 31)">
+    <rect x="16" y="22" width="50" height="18" rx="5" fill="#d4eee5" stroke="#539d8e"/>
+    <path d="M12 31H68" stroke="#255957" stroke-width="4"/>
+    <path d="m21 24 5 14m4-14 5 14m4-14 5 14m4-14 5 14m4-14 5 14" stroke="#318878" stroke-width="4"/>
+   </g>
+   <path d="M57 20h0m5 4h0m-5 4h0m7 4h0m-5 5h0m-6 3h0m12 1h0" stroke="#eb8546" stroke-width="4"/>
+  </svg>
+  <span><strong>Auger</strong><small>Control screw speed, materials and grain sizes</small></span>
+  <b>EXAMM-17</b>
+ </button>
  <div id="modelList">
   <div id="models"></div>
   <p class="captionNote">Experimental physics. Compact TRACE is SIFT’s adaptation of the published model. Browser results are unvalidated.</p>
@@ -144,6 +157,6 @@
  <button id="retry">Check again</button>
 </dialog>
 <noscript>Enable JavaScript to run WebGPU and WebAssembly in this browser.</noscript>
-<script type="module" src="./app.js?v=30"></script>
+<script type="module" src="./app.js?v=33"></script>
 </body>
 </html>

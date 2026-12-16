@@ -41,6 +41,27 @@ fn solidWorld(a:Mesh)->vec3f {
  return Solid(clipSpace(world),n,a.color,world);
 }
 @vertex fn shadowMesh(a:Mesh)->@builtin(position) vec4f{return litSpace(solidWorld(a));}
+// Signed distance in metres, with the same 23 mm corner radius as the solver.
+fn matDistance(xz:vec2f)->f32{
+ let p=abs(xz-vec2f(.47,0.))-vec2f(.187,.167);
+ return length(max(p,vec2f(0.)))+min(max(p.x,p.y),0.)-.023;
+}
+@fragment fn rubber(i:Solid)->@location(0) vec4f{
+ let distanceToEdge=-matDistance(i.world.xz);
+ let u=(i.world.x-.47)/.007;
+ // Fade the shallow longitudinal grooves as the pitch becomes subpixel.
+ let ribs=smoothstep(.008,.011,distanceToEdge)*(1.-smoothstep(.22,.55,fwidth(u)));
+ let lip=1.-smoothstep(.00055,.00165,abs(distanceToEdge-.005));
+ let rib=6.2831853*u;
+ let N=normalize(i.normal+vec3f(.34*cos(rib)*ribs,0.,0.));
+ let V=normalize(v.eye.xyz-i.world);
+ let light=shadow(i.world,.00036);
+ let key=max(0.,dot(N,v.light.xyz));
+ let diff=.53+.48*light*key+.18*N.y;
+ let sheen=pow(1.-clamp(dot(N,V),0.,1.),4.)*.065+.025*pow(max(0.,dot(N,normalize(V+v.light.xyz))),12.)*light;
+ let rubberColor=i.color*(diff+.12*sin(rib)*ribs+.23*lip);
+ return vec4f(rubberColor+sheen,1.);
+}
 @fragment fn plastic(i:Solid)->@location(0) vec4f{
  let N=normalize(i.normal);let V=normalize(v.eye.xyz-i.world);
  let L=v.light.xyz;let f=pow(1.-clamp(dot(N,V),0.,1.),4.);
@@ -71,6 +92,27 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
  let g=points[id];let b=instances[batch];
  return vec4f(g.xyz+b.center.xyz,g.w*b.center.w);
 }
+// The directional shadow map's depth bias is comparable to a small grain.
+// Place additional diffuse occlusion on the maple directly under a landing
+// grain, fading it out as soon as the grain bounces away from the surface.
+struct Contact { @builtin(position) clip:vec4f, @location(0) uv:vec2f, @location(1) weight:f32 }
+@vertex fn floorContact(@builtin(vertex_index) vert:u32,@builtin(instance_index) batch:u32)->Contact{
+ let g=worldGrain(vert/6u,batch);
+ let onMat=v.settings.y>.5 && matDistance(g.xz)<=0.;
+ let y=select(-.006,-.002,onMat);
+ let h=g.y-y;
+ if(g.w<=0. || h>3.*g.w || h<0. || v.eye.y<=y){
+  return Contact(vec4f(2,2,2,1),vec2f(0.),0.);
+ }
+ let c=corner[vert%6u];
+ let weight=1.-smoothstep(g.w,3.*g.w,h);
+ let xz=g.xz-.44*h*v.light.xz/v.light.y+c*(2.45*g.w+.25*h);
+ return Contact(clipSpace(vec3f(xz.x,y+.00004,xz.y)),c,weight);
+}
+@fragment fn contactFalloff(i:Contact)->@location(0) vec4f{
+ let falloff=max(0.,1.-dot(i.uv,i.uv));
+ return vec4f(.13,.075,.04,.40*falloff*falloff*i.weight);
+}
 @vertex fn castChip(@builtin(vertex_index) vert:u32,@builtin(instance_index) batch:u32)->@builtin(position) vec4f {
  let g=worldGrain(vert/6u,batch);
  let c=corner[vert%6u];
@@ -100,7 +142,7 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
      if(g.y<0.){col*=vec3f(1.08,1.02,.96);}
      else{col*=.78+.22*sqrt(clamp(gap*40.,0.,1.));}
    }else{
-     let d=vec2f(.25,.175)-abs(g.xz);
+     let d=select(vec2f(.25,.175),vec2f(.18,.125),v.settings.x==4.)-abs(g.xz);
      col*=select(1.,.78+.22*sqrt(clamp(min(d.x,d.y)*40.,0.,1.)),all(d>=vec2f(0)) && g.y<.09);
    }
  }
@@ -134,7 +176,8 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
 }
 @fragment fn surface(i:Solid)->@location(0) vec4f{
  let d=v.front.xyz+v.side.xyz*i.world.x/v.side.w+v.up.xyz*i.world.y/v.up.w;
- let p=v.eye.xyz+d*((-.011-v.eye.y)/min(d.y,-.01));
+ let conveyor=v.settings.x==4.;
+ let p=v.eye.xyz+d*((select(-.011,-.006,conveyor)-v.eye.y)/min(d.y,-.01));
  let occlusion=shadow(p,.001);
  let screen=i.world.xy*vec2f(.5,-.5)+.5;
  let aspect=v.up.w/v.side.w;
@@ -164,6 +207,11 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
  let trayCenter=select(vec2f(0.),vec2f(.045,.024),intro);
  let tray=length(max(vec2f(0),abs(p.xz-trayCenter)-vec2f(.222,.143)));
  var matte=1.-.31*exp(-max(0.,tray-.026)*38.);
+ if(conveyor){
+   let basin=length(max(vec2f(0),abs(p.xz)-vec2f(.15,.095)));
+   matte=1.-.37*exp(-max(0.,basin-.032)*51.);
+    if(v.settings.y>.5){matte*=1.-.32*exp(-max(0.,matDistance(p.xz))*163.);}
+ }
  if(intro){
    let paw=length((p.xz-vec2f(-.372,-.076))*vec2f(1.,.93));
    let under=length(p.xz-v.settings.yz);
@@ -228,4 +276,79 @@ fn worldGrain(id:u32,batch:u32)->vec4f{
    return vec4f(col*(1.-.55*cover),mix(alpha,.90,cover));
  }
  return vec4f(col,alpha);
+}
+
+// The straight feed uses the original steel and dark shaft colours.
+// Broad highlights follow the bedroom window and warm floor bounce.
+@fragment fn steel(i:Solid)->@location(0) vec4f{
+ let n=normalize(i.normal);
+ let eye=normalize(v.eye.xyz-i.world);
+ let r=reflect(-eye,n);
+ let key=normalize(vec3f(-.32,.61,-.88));
+ let sun=shadow(i.world,.00065);
+ let edge=pow(1.-clamp(dot(eye,n),0.,1.),4.);
+ let window=pow(max(0.,dot(r,key)),14.);
+ let gleam=pow(max(0.,dot(r,v.light.xyz)),44.)*sun;
+ let sky=vec3f(.78,.87,1.)*smoothstep(.03,.9,r.y);
+ let floorLight=vec3f(.89,.7,.54)*smoothstep(.15,.9,-r.y);
+ let diffuse=.32+.19*max(dot(n,key),0.)+.27*max(dot(n,v.light.xyz),0.)*sun;
+ let finish=i.color*(diffuse+.56*sky+.35*floorLight);
+ return vec4f(finish+.46*window+.65*gleam+.18*edge,1.);
+}
+
+// As in PlasticDust, wrap the angular neighbors and clamp at the two ends.
+// The casing draw binds the deposit field in the spare particle colour slot.
+fn powder(uv:vec2f)->f32{
+ let cell=uv*vec2f(64,144)-.5;
+ let a=vec2i(floor(cell));
+ let x=u32(a.x+64)&63u;
+ let b=(x+1u)&63u;
+ let row0=u32(clamp(a.y,0,143))*64u;
+ let row1=u32(clamp(a.y+1,0,143))*64u;
+ let f=fract(cell);
+ let lo=mix(f32(colors[row0+x]),f32(colors[row0+b]),f.x);
+ let hi=mix(f32(colors[row1+x]),f32(colors[row1+b]),f.x);
+ return mix(lo,hi,f.y);
+}
+fn fleck(uv:vec2f,dims:vec2f)->f32{
+ let p=uv*dims;
+ let fade=clamp(1.25-max(fwidth(p.x),fwidth(p.y)),0.,1.);
+ let j=vec2u(floor(p));
+ let w=u32(dims.x);
+ let x=j.x%w;
+ let b=(x+1u)%w;
+ let row=j.y*w;
+ let f=smoothstep(vec2f(0),vec2f(1),fract(p));
+ let lo=mix(hash(row+x),hash(row+b),f.x);
+ let hi=mix(hash(row+w+x),hash(row+w+b),f.x);
+ return (mix(lo,hi,f.y)-.5)*fade;
+}
+@fragment fn polycarbonate(i:Solid)->@location(0) vec4f{
+ let n=normalize(i.normal);
+ let eye=normalize(v.eye.xyz-i.world);
+ let d=dot(n,eye);
+ let grazing=1.-clamp(abs(d),0.,1.);
+ let rim=grazing*grazing;
+ let r=reflect(-eye,n);
+ let l=shadow(i.world,.001);
+ let uv=i.color.yz;
+ let grit=fleck(uv,vec2f(320,720))+.65*fleck(uv,vec2f(96,122))+.35*fleck(uv,vec2f(32,33));
+ if(i.color.x>.5 && i.color.x<1.5){
+  let amount=powder(uv);
+  let cover=amount/(amount+240.)*clamp(.31+.42*grit,.075,.56);
+  let light=.75+.32*max(0.,dot(v.light.xyz,select(-n,n,d>=0.)))*l;
+  return vec4f(vec3f(.88,.87,.81)*light,cover);
+ }
+ let end=i.color.x>1.5;
+ let sheen=pow(max(0.,dot(n,normalize(eye+v.light.xyz))),96.)*l;
+ let stripe=dot(r,normalize(vec3f(-.6,.8,0.)))-.88;
+ let glint=(.27*exp(-60.*stripe*stripe)+.54*exp(-2200.*stripe*stripe))*smoothstep(.0,.23,d);
+ let window=pow(max(0.,dot(r,normalize(vec3f(-.37,.67,-.66)))),18.);
+ let tint=vec3f(.68,.86,.99);
+ let env=tint*(.52+.28*max(0.,r.y)+.25*rim);
+ let shine=clamp(glint+.6*window+sheen,0.,1.);
+ let alpha=.13+.08*pow(grazing,5.)+.65*rim+.025*sheen;
+ let face=mix(env,vec3f(1.),shine);
+ let cap=mix(vec3f(.38,.65,.76),vec3f(.94,.99,1.),.35+.6*max(0.,n.y));
+ return vec4f(select(face,cap,end),clamp(alpha+.54*shine+select(0.,.38,end),0.,.97));
 }
