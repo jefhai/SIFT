@@ -1,7 +1,8 @@
+import {makeWhiskers} from './whiskers.js?v=1'
 // WebGL2 presentation path for the opening only. It uses the complete SIFT
 // point volume. All skeletal posing and facial paint run in the vertex stage.
-import {Camera,euler} from './render.js?v=18'
-import {scatter,restingScoop,openingPose,openingAsset,openingRanges} from './intro.js?v=28'
+import {Camera,euler} from './render.js?v=34'
+import {scatter,restingScoop,openingPose,frameOpening,whiskerPose,openingAsset,openingRanges} from './intro.js?v=29'
 import {loadMeshes} from './assets/meshes/meshes.js'
 
 const shared=`#version 300 es
@@ -18,7 +19,7 @@ const vec3 across=normalize(cross(vec3(0,0,1),sun));
 const vec3 above=cross(sun,across);
 const vec3 key=normalize(vec3(-.32,.61,-.88));
 vec3 lightSpace(vec3 world){
- vec3 v=world-vec3(.02,.06,0);
+ vec3 v=world-vec3(-.145,.06,0);
  return vec3(1.7*dot(v,across),2.05*dot(v,above),-1.28*dot(v,sun));
 }
 vec4 project(vec3 world){
@@ -335,6 +336,8 @@ export async function fallback(canvas){
    gl.enableVertexAttribArray(0);gl.vertexAttribIPointer(0,3,gl.UNSIGNED_INT,12,0)
    const {count,moving,spillStart}=openingRanges(cloud)
    const items=[{mesh:'tray',position:[.045,0,.024],rotation:euler(),scale:1},...scatter(),restingScoop()]
+   models.whiskers=makeWhiskers()
+   items.push(whiskerPose(0,[0,0,0,0],[0,0,0]))
    const shapes={}
    for(const {mesh:name} of items){
      if(shapes[name])continue
@@ -362,9 +365,10 @@ export async function fallback(canvas){
      if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
      const phase=reduced.matches?0:time
      const {t,x,z,mouth,rotation,swat,cues,lids}=openingPose(time,w/h,speaking)
+     items[items.length-1]=whiskerPose(t,swat,cues)
      cam.az=-.065+.078*Math.sin(Math.PI*.1*phase+.33)
      cam.el=.356+.010*Math.sin(Math.PI*.1*phase-.17)
-     cam.dist=1.14*Math.max(1,1.56/(w/h))
+     frameOpening(cam,w/h)
      cam.look[1]=.107+Math.min(.073,Math.max(0,1-w/h)*.13)
      cam.update(w,h)
      room=background(tall).texture||room

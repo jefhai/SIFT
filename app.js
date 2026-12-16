@@ -1,8 +1,8 @@
-import {opening} from './intro.js?v=28'
+import {opening} from './intro.js?v=29'
 import {binTarget,dishTarget} from './patrol-layout.js?v=14'
 import {compact,camera,sizeCamera,zoomBy} from './layout.js?v=33'
 import {FreeCamera,bindFlightPad} from './free-camera.js?v=27'
-import {createRenderer,center,attitude,clamp} from './render.js?v=33'
+import {createRenderer,center,attitude,clamp} from './render.js?v=34'
 import {loadBed,figureCount} from './assets/figures/figures.js?v=23'
 import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=29'
 import {CatDrop,coats,dropSlots} from './cat.js?v=27'
@@ -260,7 +260,7 @@ async function useAlternative(){
  const other=document.createElement('canvas');other.id='glview'
  $('intro').prepend(other)
  try{
-  const {fallback}=await import('./gl-intro.js?v=28')
+  const {fallback}=await import('./gl-intro.js?v=29')
   const scene=await fallback(other)
   if($('intro').hidden){scene.destroy();return}
   alternative=scene;checks.set('Opening renderer','WebGL 2')

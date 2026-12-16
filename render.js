@@ -1,3 +1,4 @@
+import {makeWhiskers} from './whiskers.js?v=1'
 import {makeGlass} from './glass.js?v=30'
 import {makeAugerRig} from './auger-rig.js?v=3'
 import {loadMeshes} from './assets/meshes/meshes.js'
@@ -76,6 +77,7 @@ export async function createRenderer(device,canvas,phone){
   return rooms.get(tall)
  }
  const [module,models,initial,dustShader]=await Promise.all([shader(device,'renderer',33),loadMeshes(),background(innerWidth<.96*innerHeight).ready,shader(device,'auger-rig',2)])
+ models.whiskers=makeWhiskers()
  models.sphere=makeSphere();models.glass=makeGlass()
  const context=canvas.getContext('webgpu')
  const format=navigator.gpu.getPreferredCanvasFormat()
@@ -189,7 +191,7 @@ export async function createRenderer(device,canvas,phone){
    targetView=depth.createView()
   }
   device.queue.writeBuffer(transform,0,new Float32Array([...cam.eye,1,...cam.side,cam.focal*2/cam.w,...cam.up,cam.focal*2/cam.h,
-   ...cam.front,1,...light,0,...across,1.7,...above,2.05,.02,.06,0,0,+clean,phase!==undefined?+matEnabled:cam.contactX||0,cam.contactZ||0,grainShadows?0:1]))
+   ...cam.front,1,...light,0,...across,1.7,...above,2.05,clean===2?-.145:.02,.06,0,0,+clean,phase!==undefined?+matEnabled:cam.contactX||0,cam.contactZ||0,grainShadows?0:1]))
   device.queue.writeBuffer(slots,0,matrices)
   for(const depthOnly of [true,false]){
    const pass=encoder.beginRenderPass({colorAttachments:depthOnly?[]:[{view:context.getCurrentTexture().createView(),loadOp:'clear',clearValue:[.9,.9,.87,1],storeOp:'store'}],

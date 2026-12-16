@@ -1,4 +1,4 @@
-import {buf,bindings,shader,Camera,euler,turn,quat,clamp,smooth} from './render.js?v=18'
+import {buf,bindings,shader,Camera,euler,turn,quat,clamp,smooth} from './render.js?v=34'
 // Keep the ten scattered placements in sync across both opening renderers.
 // Mesh, x/z in bed-local metres, size, Euler angles and centre height above
 // the local litter surface in mm. Roll tips the long axis into the bed.
@@ -93,7 +93,19 @@ export function openingPose(time,aspect,speaking){
  const mouth=speaking??(smooth(age/.18)*(1-smooth((age-.31)/.22)))
  return {t,x,z,mouth,rotation,swat,cues:[groom,track,bat,recover],lids:eyelids(t)}
 }
-export const openingAsset=new URL('assets/intro.sgz?v=11',import.meta.url)
+// Leave room at left for the tail shadow during the entire desktop pan.
+export function frameOpening(cam,aspect){
+ const wide=smooth((aspect-.95)/.39)
+ cam.look[0]=-.147-.026*wide
+ cam.dist=1.14*Math.max(1,(1.56+.13*wide)/aspect)
+}
+export function whiskerPose(t,swat,[groom,track,bat]){
+ const beat=Math.sin(1.8849556*t),lick=.5-.5*Math.cos((t-1.14)*6.7)
+ const pitch=.06+beat*.023+groom*(.37+.21*lick)+track*.54+bat*.14
+ const yaw=.065*Math.sin(t*1.256637)+groom*.20+track*swat[3]
+ return {mesh:'whiskers',scale:1,position:[-.362,-.010+.00185*(108+1.2*beat),-.061-.00185*(19+.53*beat)],rotation:euler(-pitch,-yaw)}
+}
+export const openingAsset=new URL('assets/intro.sgz?v=12',import.meta.url)
 // Static grains (part 7) follow the animated parts. The final run is below
 // tray zero on the floor. Only that small run needs to cast grain shadows.
 export function openingRanges(cloud){
@@ -124,12 +136,14 @@ export async function opening(device){
   const aspect=w/h
   cam.az=-.065+.078*Math.sin(Math.PI*.1*panTime+.33)
   cam.el=.356+.010*Math.sin(Math.PI*.1*panTime-.17)
-  cam.dist=1.14*Math.max(1,1.56/aspect)
+  frameOpening(cam,aspect)
   cam.look[1]=.107+Math.min(.073,Math.max(0,1-aspect)*.13)
   cam.contactX=x;cam.contactZ=z;cam.update(w,h)
   r.grain(xyz,cat,color,undefined,1.04,true)
   r.grain(bed,spillStart-cat,null,undefined,1.13)
   r.grain(bed,count-spillStart,null,undefined,1.13,true,spillStart-cat)
+  const whiskers=whiskerPose(t,swat,cues)
+  r.drawMesh(whiskers.mesh,whiskers.position,whiskers.rotation)
   r.drawMesh('tray',[.045,0,.024])
   for(const p of pieces)r.drawMesh(p.mesh,p.position,p.rotation,p.scale)
   r.render(encoder,cam,2)
