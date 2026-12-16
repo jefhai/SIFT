@@ -1,4 +1,4 @@
-import {Bed,bedProfile} from './bed.js?v=39';
+import {Bed,bedProfile} from './bed.js?v=41';
 import {Pieces, multiply, interpolate} from './pieces.js?v=40';
 
 import {bin,dish,rack} from './patrol-layout.js?v=14';
@@ -268,7 +268,10 @@ export class Cleanup {
     if(this.tossTime<0)return;
     this.tossTime+=dt;
     for(const {item,center,rotation} of this.binRest){
-      const i=item.id,t=Math.max(0,this.tossTime-.015*i),duration=.45+.007*i;
+      const i=item.id,elapsed=Math.max(0,this.tossTime-.015*i),duration=.45+.007*i;
+      // Ease time only after the apex, including the tumble.
+      const fall=Math.max(0,elapsed-duration*.5);
+      const t=elapsed-.28*fall*fall/duration;
       if(t>=duration){item.center=center;item.rotation=rotation;continue}
       const h=4.903325*t*(duration-t),spread=.027*blend(Math.max(0,h-.17),.10);
       item.center=[center[0]+(i%2?spread:-spread),center[1]+h,center[2]+(i<2?spread:-spread)];
