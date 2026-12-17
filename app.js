@@ -1,11 +1,11 @@
-import {materialSettings,mountMaterials} from './game-materials.js?v=44'
+import {materialSettings,mountMaterials} from './game-materials.js?v=46'
 import {opening} from './intro.js?v=31'
 import {bin,binTarget,dishTarget} from './patrol-layout.js?v=14'
 import {compact,camera,sizeCamera,zoomBy} from './layout.js?v=33'
 import {FreeCamera,bindFlightPad} from './free-camera.js?v=27'
 import {createRenderer,center,attitude,clamp} from './render.js?v=38'
 import {loadBed,figureCount} from './assets/figures/figures.js?v=23'
-import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=44'
+import {createSolver,supportsTrace,supportsEarly,supportsSubsteps} from './solver/index.js?v=46'
 import {CatDrop,coats,dropSlots} from './cat.js?v=27'
 import {Cleanup} from './cleanup.js?v=42'
 import {Bottle,palette,bottleCapacity} from './bottle.js?v=30'
@@ -17,7 +17,7 @@ const phone=matchMedia('(pointer:coarse)').matches||navigator.userAgentData?.mob
 const names={grain:'GPU',trace:'Compact TRACE',examm1:'EXAMM-1',examm2:'EXAMM-2',examm3:'EXAMM-3',examm4:'EXAMM-4',examm5:'EXAMM-5',examm6:'EXAMM-6',examm7:'EXAMM-7',examm8:'EXAMM-8',examm9:'EXAMM-9',examm10:'EXAMM-10 Hybrid',
  examm10dem:'EXAMM-10 DEM',examm10mpm:'EXAMM-10 MPM',examm11:'EXAMM-11',examm12:'EXAMM-12',examm13:'EXAMM-13',examm14:'EXAMM-14'}
 const titles={cat:'Cat Drop',cleanup:'Poop Patrol',bottle:'Bottle',research:'Research',auger:'Auger'}
-const modelLabel=id=>id==='examm18'?'EXAMM-18':id==='examm17'?'EXAMM-17':id==='examm16'?'EXAMM-16':names[id]
+const modelLabel=id=>id==='examm20'?'EXAMM-20':id==='examm19'?'EXAMM-19':id==='examm18'?'EXAMM-18':id==='examm17'?'EXAMM-17':id==='examm16'?'EXAMM-16':names[id]
 const notes={examm8:'Research only. Dropped shapes can stall.',examm10mpm:'Research only. Dropped shapes can stall.'}
 const keys=new Set(), touches=new Map(), checks=new Map()
 const stillCamera=matchMedia('(prefers-reduced-motion: reduce)')
@@ -113,7 +113,7 @@ function configure(){
   $('models').append(btn)
   if(!notes[id]&&(!device||supported(id,300000)))pick.add(new Option(name,id))
  }
- for(const id of ['examm16','examm17','examm18'])pick.add(new Option(modelLabel(id),id))
+ for(const id of ['examm16','examm17','examm18','examm19','examm20'])pick.add(new Option(modelLabel(id),id))
  pick.value='examm13'
  function updateLimit(){
   const limit=Number(count.value)
@@ -384,7 +384,7 @@ async function play(kind,model,settings,view){
   if(serial!==epoch)return
   sceneProgress(20,'Preparing '+modelLabel(model)+'…')
   if(kind==='auger'){
-   const {Auger}=await import('./auger-ui.js?v=44')
+   const {Auger}=await import('./auger-ui.js?v=46')
    if(serial!==epoch)return
    game=new Auger(settings)
    solver=await game.load(device)

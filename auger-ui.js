@@ -48,9 +48,12 @@ export class Auger{
  async load(device){
   const {count,weights}=this.settings
   // app.js owns the solver lifetime, including cancellation during scene changes.
-  const create=this.settings.model==='examm18'?(await import('./auger18.js?v=44')).createAuger18:
+  const fast=this.settings.model==='examm20' && !this.controlRate
+  const create=this.settings.model==='examm20'?(await import('./auger20.js?v=46')).createAuger20:
+    this.settings.model==='examm19'?(await import('./auger19.js?v=45')).createAuger19:
+    this.settings.model==='examm18'?(await import('./auger18.js?v=44')).createAuger18:
     this.legacy?createAuger:createAuger17
-  this.sim=await create(device,count,weights)
+  this.sim=await create(device,count,weights,false,fast)
   return this.sim
  }
  step(encoder,dt){
@@ -70,7 +73,7 @@ export class Auger{
   bar.innerHTML=`
    <label><span class="unit">AI Model</span>
     <select id="augerModel" aria-label="AI Model">
-     <option value="examm18">EXAMM-18</option><option value="examm17">EXAMM-17</option><option value="examm16">EXAMM-16</option>
+     <option value="examm20">EXAMM-20</option><option value="examm19">EXAMM-19</option><option value="examm18">EXAMM-18</option><option value="examm17">EXAMM-17</option><option value="examm16">EXAMM-16</option>
     </select>
    </label>
    <label><select id="augerCount" aria-label="Grain count"></select><span class="unit">grains</span></label>
@@ -92,7 +95,7 @@ export class Auger{
    <button id="augerFriction" aria-controls="frictionPanel" aria-expanded="false">${panelTitle}</button>
    <button id="augerMix" aria-controls="mixPanel" aria-expanded="false">Grain mix</button>
    <section class="panel augerPanel" id="frictionPanel" hidden>
-    <header><strong>${panelTitle}</strong><small>${this.legacy?'EXAMM-16':s.model==='examm18'?'EXAMM-18':'EXAMM-17'} · Live</small><button aria-label="Close ${panelTitle.toLowerCase()}">×</button></header>
+    <header><strong>${panelTitle}</strong><small>${this.legacy?'EXAMM-16':s.model==='examm20'?'EXAMM-20':s.model==='examm19'?'EXAMM-19':s.model==='examm18'?'EXAMM-18':'EXAMM-17'} · Live</small><button aria-label="Close ${panelTitle.toLowerCase()}">×</button></header>
     ${this.legacy?'':`<label class="contactChoice">Contact
      <select id="augerContact">${contacts.map((name,i)=>`<option value="${i}">${name}</option>`).join('')}</select>
     </label>`}
