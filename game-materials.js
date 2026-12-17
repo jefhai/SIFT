@@ -1,6 +1,6 @@
 // Material settings persist across restarts during this page session.
 // The auger has its own settings and uses the same calibrated input ranges.
-import {legacyProperties,contactProperties,defaults} from './auger-ui.js?v=42'
+import {legacyProperties,contactProperties,defaults} from './auger-ui.js?v=44'
 const presets=new Map()
 export function materialSettings(id,kind){
  const key=id+':'+kind
@@ -14,7 +14,7 @@ export function materialSettings(id,kind){
 }
 export function mountMaterials(game,solver,kind){
  const settings=solver.materials
- const multi=solver.modelId==='examm17'
+ const multi=solver.modelId==='examm17'||solver.modelId==='examm18'
  const button=document.querySelector('#materialButton')
  const panel=document.querySelector('#gameMaterials')
  button.hidden=!settings
@@ -24,7 +24,7 @@ export function mountMaterials(game,solver,kind){
  const fields=multi?contactProperties:legacyProperties
  const surfaces=['Grain to grain',kind==='bottle'?'Glass bottle':'Litter box']
  if(kind==='cleanup')surfaces[3]='Scoop'
- panel.innerHTML=`<header><strong>Materials</strong><small>${multi?'EXAMM-17':'EXAMM-16'} · Live</small>
+ panel.innerHTML=`<header><strong>Materials</strong><small>${solver.modelId==='examm18'?'EXAMM-18':multi?'EXAMM-17':'EXAMM-16'} · Live</small>
  <button aria-label="Close materials">×</button></header>
  ${multi?`<label class="contactChoice">Contact<select aria-label="Contact surface">
  ${surfaces.map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select></label>`:''}

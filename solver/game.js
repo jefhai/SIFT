@@ -10,9 +10,9 @@ function blend(a,b,t){
  const mix=k=>a[k]+(b[k]-a[k])*t
  return {x:mix('x'),y:mix('y'),z:mix('z'),pitch:mix('pitch'),yaw:mix('yaw'),slats:b.slats}
 }
-async function compile(device,multi){
- const id=multi?'game17':'game16'
- const response=await fetch(new URL('./'+id+'.wgsl?v=42',import.meta.url))
+async function compile(device,multi,compact){
+ const id=compact?'game18':multi?'game17':'game16'
+ const response=await fetch(new URL('./'+id+'.wgsl?v=44',import.meta.url))
  if(!response.ok)throw Error('Missing '+id+' shader')
  const module=device.createShaderModule({label:id,code:await response.text()})
  const errors=(await module.getCompilationInfo()).messages.filter(e=>e.type==='error')
@@ -27,11 +27,12 @@ async function compile(device,multi){
 }
 
 export async function createGameSolver(device,modelId,capacity,bottle){
- const multi=modelId==='examm17'
+ const compact=modelId==='examm18'
+ const multi=compact||modelId==='examm17'
  if(!Number.isInteger(capacity)||capacity<1||capacity>1850398)throw RangeError('Invalid capacity')
  if(!cache.has(device))cache.set(device,new Map())
  const programs=cache.get(device)
- if(!programs.has(modelId))programs.set(modelId,compile(device,multi))
+ if(!programs.has(modelId))programs.set(modelId,compile(device,multi,compact))
  const {group,kernels}=await programs.get(modelId)
  const limit=Math.min(device.limits.maxBufferSize,device.limits.maxStorageBufferBindingSize)
  // Two banks, 32 bytes per directed contact. Keep memory bounded on mobile.
@@ -104,6 +105,7 @@ export async function createGameSolver(device,modelId,capacity,bottle){
    frame(data,i,p);frame(data,i+16,last);last=p
    data.set([bottle?1:0,pose?.ax??0,pose?.az??0,slots,count,0,0,tick%3===0?1:0],i+32)
    if(multi){
+    if(compact)data[i+65]=capacity
     for(const m of [0,1,3]){
      const row=materials.materials[m]
      for(let k=0;k<4;k++)data[i+40+4*m+k]=row[k]
@@ -114,7 +116,7 @@ export async function createGameSolver(device,modelId,capacity,bottle){
    run(kernels[0]);run(kernels[1])
    if(multi){
     pass.setPipeline(kernels[2])
-    for(let j=0;j<8;j++){
+    for(let j=0;j<(compact?6:8);j++){
      pass.setBindGroup(0,j%2?normal:reverse,[at])
      pass.dispatchWorkgroups(blocks)
     }

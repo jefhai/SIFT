@@ -1,0 +1,81 @@
+import {augerSeed} from './auger-seed.js?v=36'
+const cache=new WeakMap()
+async function compile(device){
+ const src=await fetch(new URL('./solver/auger18.wgsl?v=36',import.meta.url))
+ if(!src.ok)throw Error('Could not load EXAMM-18.')
+ const module=device.createShaderModule({label:'EXAMM-18 · Material contacts',code:await src.text()})
+ const errors=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error')
+ if(errors.length)throw Error(errors.map(m=>m.lineNum+' '+m.message).join('\n'))
+ const group=device.createBindGroupLayout({entries:Array.from({length:9},(_,binding)=>({
+  binding,visibility:GPUShaderStage.COMPUTE,buffer:binding?{type:'storage'}:{type:'uniform',hasDynamicOffset:true}
+ }))})
+ const layout=device.createPipelineLayout({bindGroupLayouts:[group]})
+ const kernels=await Promise.all(['Bin','Gather','Relax','Advance'].map(entryPoint=>
+   device.createComputePipelineAsync({layout,compute:{module,entryPoint}})))
+ return {kernels,group}
+}
+export async function createAuger18(device,count,weights,probe=false){
+ if(!cache.has(device))cache.set(device,compile(device))
+ const {kernels,group}=await cache.get(device)
+ const seed=probe?new Float32Array(count*4):augerSeed(count,weights)
+ const stride=Math.max(256,device.limits.minUniformBufferOffsetAlignment)
+ const steps=30,data=new Float32Array(steps*stride/4),buffers=[]
+ const storage=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST
+ function make(size,usage=storage){
+  const b=device.createBuffer({size,usage,label:'EXAMM-18'})
+  buffers.push(b)
+  return b
+ }
+ const params=make(steps*stride,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST)
+ const positions=make(count*16,storage|GPUBufferUsage.COPY_SRC)
+ const state=make(count*48,storage|(probe?GPUBufferUsage.COPY_SRC:0))
+ make(count*48)
+ make(524288*4)
+ make(count*4)
+ make(count*12*32)
+ make(count*32)
+ make(count*12*32)
+ device.queue.writeBuffer(positions,0,seed)
+ function bind(items){
+  return device.createBindGroup({layout:group,entries:items.map((buffer,i)=>({
+   binding:i,resource:i?{buffer}:{buffer,size:208}
+  }))})
+ }
+ const normal=bind(buffers),swap=buffers.slice()
+ ;[swap[2],swap[3]]=[swap[3],swap[2]]
+ const reverse=bind(swap)
+ let phase=0,carry=0
+ return {positions,state,liveCount:count,count,get phase(){return phase},
+  step(encoder,dt,rpm,materials,mat){
+   carry=Math.min(steps,carry+1200*dt)
+   const n=Math.floor(carry)
+   if(!n||!this.liveCount)return
+   carry-=n
+   const blocks=Math.ceil(this.liveCount/128)
+   const pass=encoder.beginComputePass({label:'Auger · multi-contact iteration'})
+   for(let i=0;i<n;i++){
+    const j=i*stride/4
+    data[j]=this.liveCount;data[j+1]=phase;data[j+2]=rpm*Math.PI/30;data[j+3]=mat?1:0
+    for(let m=0;m<6;m++){
+     const row=materials[m]
+     for(let k=0;k<4;k++)data[j+4+4*m+k]=row[k]
+     data[j+28+4*m]=row[4]
+    }
+    data[j+29]=count // allocated stride, independent of liveCount
+    pass.setBindGroup(0,normal,[i*stride])
+    pass.setPipeline(kernels[0]);pass.dispatchWorkgroups(blocks)
+    pass.setPipeline(kernels[1]);pass.dispatchWorkgroups(blocks)
+    pass.setPipeline(kernels[2])
+    for(let k=0;k<6;k++){
+     pass.setBindGroup(0,k%2?normal:reverse,[i*stride])
+     pass.dispatchWorkgroups(blocks)
+    }
+    pass.setPipeline(kernels[3]);pass.dispatchWorkgroups(blocks)
+    phase=(phase+rpm/72000)%1
+   }
+   pass.end()
+   device.queue.writeBuffer(params,0,data.buffer,0,n*stride)
+  },
+  destroy(){for(const buffer of buffers)buffer.destroy()}
+ }
+}
