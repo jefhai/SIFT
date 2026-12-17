@@ -1,12 +1,12 @@
 using UnityEngine;
 
 public partial class Studio {
-    static readonly string[] cleanupModels={"Grain","EXAMM16","EXAMM17","EXAMM18"};
-    static readonly string[] cleanupLabels={"GPU","EXAMM - 16","EXAMM - 17","EXAMM - 18"};
+    static readonly string[] cleanupModels={"Grain","EXAMM16","EXAMM17","EXAMM18","EXAMM19","EXAMM20"};
+    static readonly string[] cleanupLabels={"GPU","EXAMM - 16","EXAMM - 17","EXAMM - 18","EXAMM - 19","EXAMM - 20"};
     static int cleanupModel;
     bool cleanupList,gameMaterialsOpen;
     string GameModel=>mode=="Cleanup"?cleanupModels[cleanupModel]:catModels[catModel].id;
-    bool HasGameMaterials=>GameModel=="EXAMM16" || GameModel=="EXAMM17" || GameModel=="EXAMM18";
+    bool HasGameMaterials=>GameModel=="EXAMM16" || GameModel=="EXAMM17" || GameModel=="EXAMM18" || GameModel=="EXAMM19" || GameModel=="EXAMM20";
     void ApplyGameMaterials(){
         if(HasGameMaterials)scene?.SetGameMaterials(
             new Vector4(grainStatic,grainSliding,surfaceRatio,rollingResistance),augerMaterials,augerStiffness);
@@ -32,7 +32,7 @@ public partial class Studio {
             return;
         }
         if(!gameMaterialsOpen || !HasGameMaterials || catList!=0)return;
-        bool multi=GameModel=="EXAMM17" || GameModel=="EXAMM18";
+        bool multi=GameModel=="EXAMM17" || GameModel=="EXAMM18" || GameModel=="EXAMM19" || GameModel=="EXAMM20";
         float x=Width-451,y=Mathf.Min(147,Height-(multi?502:410));
         Box(x,y,422,multi?490:396,Paper,16);
         Say(x+20,y+11,180,38,"Materials",21,Ink,bold);

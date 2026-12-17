@@ -1,0 +1,21 @@
+{
+  "margin": 0.023,
+  "sets": {
+    "train": {
+      "shape": [
+        23641,
+        16,
+        15
+      ],
+      "sha256": "9c400100a6acd1a8d72e75b3e9b7f409da7ab09afbe58fb76a5b7bb050fbe302"
+    },
+    "valid": {
+      "shape": [
+        3340,
+        16,
+        15
+      ],
+      "sha256": "4379ba16e9304cd9bb0be135a5434990d6459b5b31fee4537949c5cfd3f2043d"
+    }
+  }
+}

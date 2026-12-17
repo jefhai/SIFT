@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="636" viewBox="0 0 1020 636" role="img" aria-labelledby="title">
+<title id="title">EXAMM-20 pile error relative to each acceptance limit</title>
+<rect width="1020" height="636" rx="18" fill="#f7f8f5"/>
+<g font-family="Segoe UI, Arial, sans-serif" fill="#162f39">
+<text x="38" y="44" font-size="27" font-weight="650">EXAMM-20   /   Pile and pour accuracy</text>
+<text x="38" y="73" font-size="16" >Each bar is divided by its error limit. Shorter is better. The dashed line marks the pass threshold.</text>
+<rect x="39" y="98" width="22.000" height="7" rx="3" fill="#a3b2bf"/>
+<text x="70" y="107" font-size="15" >First 420 Hz solver</text>
+<rect x="257" y="98" width="22.000" height="7" rx="3" fill="#00786d"/>
+<text x="288" y="107" font-size="15" >Refitted solver with release substeps</text>
+<rect x="627" y="98" width="22.000" height="7" rx="3" fill="#b94125"/>
+<text x="658" y="107" font-size="15" >Still outside limit</text>
+<text x="38" y="150" font-size="13" font-weight="bold">MEASURE</text>
+<text x="781" y="150" font-size="14" text-anchor="end" font-weight="600">First</text>
+<text x="877" y="150" font-size="14" text-anchor="end" font-weight="600">Refit</text>
+<text x="972" y="150" font-size="14" text-anchor="end" font-weight="600">Limit</text>
+<text x="300" y="150" font-size="13" text-anchor="middle">0×</text>
+<path d="M300 156 V571" stroke="#dce2e4" stroke-dasharray="4,4"/>
+<text x="399" y="150" font-size="13" text-anchor="middle">1×</text>
+<path d="M399 156 V571" stroke="#00786d" stroke-dasharray="4,4"/>
+<text x="498" y="150" font-size="13" text-anchor="middle">2×</text>
+<path d="M498 156 V571" stroke="#dce2e4" stroke-dasharray="4,4"/>
+<text x="597" y="150" font-size="13" text-anchor="middle">3×</text>
+<path d="M597 156 V571" stroke="#dce2e4" stroke-dasharray="4,4"/>
+<text x="696" y="150" font-size="13" text-anchor="middle">4×</text>
+<path d="M696 156 V571" stroke="#dce2e4" stroke-dasharray="4,4"/>
+<text x="38" y="181" font-size="15" >Bare cone slope (°)</text>
+<rect x="300" y="168" width="277.628" height="7" rx="3" fill="#a3b2bf"/>
+<rect x="300" y="177" width="15.870" height="7" rx="3" fill="#00786d"/>
+<text x="781" y="182" font-size="15" text-anchor="end">8.41</text>
+<text x="877" y="182" font-size="15" text-anchor="end" fill="#00786d" font-weight="600">0.48</text>
+<text x="972" y="182" font-size="15" text-anchor="end">3</text>
+<text x="38" y="215" font-size="15" >Mat cone slope (°)</text>
+<rect x="300" y="202" width="147.017" height="7" rx="3" fill="#a3b2bf"/>
+<rect x="300" y="211" width="12.739" height="7" rx="3" fill="#00786d"/>
+<text x="781" y="216" font-size="15" text-anchor="end">4.46</text>
+<text x="877" y="216" font-size="15" text-anchor="end" fill="#00786d" font-weight="600">0.39</text>
+<text x="972" y="216" font-size="15" text-anchor="end">3</text>
+<text x="38" y="249" font-size="15" >Bare cone height (%)</text>
+<rect x="300" y="236" width="316.134" height="7" rx="3" fill="#a3b2bf"/>
+<rect x="300" y="245" width="22.946" height="7" rx="3" fill="#00786d"/>
+<text x="781" y="250" font-size="15" text-anchor="end">15.97</text>
+<text x="877" y="250" font-size="15" text-anchor="end" fill="#00786d" font-weight="600">1.16</text>
+<text x="972" y="250" font-size="15" text-anchor="end">5</text>
+<text x="38" y="283" font-size="15" >Mat cone height (%)</text>
+<rect x="300" y="270" width="254.627" height="7" rx="3" fill="#a3b2bf"/>
+<rect x="300" y="279" width="14.958" height="7" rx="3" fill="#00786d"/>
+<text x="781" y="284" font-size="15" text-anchor="end">12.86</text>
+<text x="877" y="284" font-size="15" text-anchor="end" fill="#00786d" font-weight="600">0.76</text>
+<text x="972" y="284" font-size="15" text-anchor="end">5</text>
+<text x="38" y="317" font-size="15" >Bare cone drift (mm)</text>
+<rect x="300" y="304" width="393.980" height="7" rx="3" fill="#a3b2bf"/>
+<rect x="300" y="313" width="46.837" height="7" rx="3" fill="#00786d"/>
+<text x="781" y="318" font-size="15" text-anchor="end">0.398</text>
+<text x="877" y="318" font-size="15" text-anchor="end" fill="#00786d" font-weight="600">0.047</text>
+<text x="972" y="318" font-size="15" text-anchor="end">0.1</text>
+<text x="38" y="351" font-size="15" >Mat cone drift (mm)</text>
+<rect x="300" y="338" width="208.395" height="7" rx="3" fill="#a3b2bf"/>
+<rect x="300" y="347" width="37.719" height="7" rx="3" fill="#00786d"/>
+<text x="781" y="352" font-size="15" text-anchor="end">0.210</text>
+<text x="877" y="352" font-size="15" text-anchor="end" fill="#00786d" font-weight="600">0.038</text>
+<text x="972" y="352" font-size="15" text-anchor="end">0.1</text>
+<text x="38" y="385" font-size="15" >Bare pour radius (%)</text>
+<rect x="300" y="372" width="49.041" height="7" rx="3" fill="#a3b2bf"/>
+<rect x="300" y="381" width="44.330" height="7" rx="3" fill="#00786d"/>
+<text x="781" y="386" font-size="15" text-anchor="end">9.91</text>
+<text x="877" y="386" font-size="15" text-anchor="end" fill="#00786d" font-weight="600">8.96</text>
+<text x="972" y="386" font-size="15" text-anchor="end">20</text>
+<text x="38" y="419" font-size="15" >Mat pour radius (%)</text>
+<rect x="300" y="406" width="116.460" height="7" rx="3" fill="#a3b2bf"/>
+<rect x="300" y="415" width="91.970" height="7" rx="3" fill="#00786d"/>
+<text x="781" y="420" font-size="15" text-anchor="end">23.53</text>
+<text x="877" y="420" font-size="15" text-anchor="end" fill="#00786d" font-weight="600">18.58</text>
+<text x="972" y="420" font-size="15" text-anchor="end">20</text>
+<text x="38" y="453" font-size="15" >Bare pour height (%)</text>
+<rect x="300" y="440" width="28.553" height="7" rx="3" fill="#a3b2bf"/>
+<rect x="300" y="449" width="107.277" height="7" rx="3" fill="#b94125"/>
+<text x="781" y="454" font-size="15" text-anchor="end">5.77</text>
+<text x="877" y="454" font-size="15" text-anchor="end" fill="#b94125" font-weight="600">21.67</text>
+<text x="972" y="454" font-size="15" text-anchor="end">20</text>
+<text x="38" y="487" font-size="15" >Mat pour height (%)</text>
+<rect x="300" y="474" width="1.680" height="7" rx="3" fill="#a3b2bf"/>
+<rect x="300" y="483" width="41.758" height="7" rx="3" fill="#00786d"/>
+<text x="781" y="488" font-size="15" text-anchor="end">0.34</text>
+<text x="877" y="488" font-size="15" text-anchor="end" fill="#00786d" font-weight="600">8.44</text>
+<text x="972" y="488" font-size="15" text-anchor="end">20</text>
+<text x="38" y="521" font-size="15" >Bare pour drift (mm)</text>
+<rect x="300" y="508" width="62.568" height="7" rx="3" fill="#a3b2bf"/>
+<rect x="300" y="517" width="26.869" height="7" rx="3" fill="#00786d"/>
+<text x="781" y="522" font-size="15" text-anchor="end">0.063</text>
+<text x="877" y="522" font-size="15" text-anchor="end" fill="#00786d" font-weight="600">0.027</text>
+<text x="972" y="522" font-size="15" text-anchor="end">0.1</text>
+<text x="38" y="555" font-size="15" >Mat pour drift (mm)</text>
+<rect x="300" y="542" width="286.268" height="7" rx="3" fill="#a3b2bf"/>
+<rect x="300" y="551" width="78.646" height="7" rx="3" fill="#00786d"/>
+<text x="781" y="556" font-size="15" text-anchor="end">0.289</text>
+<text x="877" y="556" font-size="15" text-anchor="end" fill="#00786d" font-weight="600">0.079</text>
+<text x="972" y="556" font-size="15" text-anchor="end">0.1</text>
+<text x="38" y="607" font-size="15" >7,557-grain cones and 5,043-grain pours. The separate 300,000-grain auger test measures speed and contact loss.</text>
+</g></svg>

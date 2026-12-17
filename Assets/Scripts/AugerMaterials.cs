@@ -2,6 +2,8 @@ using UnityEngine;
 
 public partial class Studio {
     int augerVersion=17;
+    bool augerFast;
+    string AugerModelLabel=>$"EXAMM - {augerVersion}";
     bool augerMulti=>augerVersion>=17;
     bool augerMat=true;
     int augerContact;

@@ -18,7 +18,7 @@ public partial class Studio {
             augerPanel=AugerPanel.None;
             RequestAugerReset();
         }
-        if(Button(x+511,top,157,48,$"EXAMM - {augerVersion}   ▾",augerPanel==AugerPanel.Model))
+        if(Button(x+511,top,157,48,$"{AugerModelLabel}   ▾",augerPanel==AugerPanel.Model))
             augerPanel=augerPanel==AugerPanel.Model?AugerPanel.None:AugerPanel.Model;
         if(augerMulti && Button(x+676,top,160,48,augerMat?"Rubber mat   On":"Rubber mat   Off",augerMat)){
             augerPanel=AugerPanel.None;
@@ -45,13 +45,14 @@ public partial class Studio {
         if(augerPanel==AugerPanel.None)return;
         Rect bounds;
         if(augerPanel==AugerPanel.Model){
-            bounds=new Rect(x+511,top+56,157,140);
+            bounds=new Rect(x+511,top+56,157,226);
             Box(bounds.x,bounds.y,bounds.width,bounds.height,Paper,14);
-            for(int i=0;i<3;i++){
-                int selected=18-i;
-                if(!Button(bounds.x+6,bounds.y+6+43*i,145,41,$"EXAMM - {selected}",selected==augerVersion))continue;
+            for(int i=0;i<5;i++){
+                int selected=20-i;
+                bool fast=selected==20;
+                if(!Button(bounds.x+6,bounds.y+6+43*i,145,41,$"EXAMM - {selected}",selected==augerVersion && fast==augerFast))continue;
                 augerPanel=AugerPanel.None;
-                if(augerVersion!=selected){augerVersion=selected;RequestAugerReset();}
+                if(augerVersion!=selected || fast!=augerFast){augerVersion=selected;augerFast=fast;RequestAugerReset();}
             }
         }else if(augerPanel==AugerPanel.Count){
             bounds=new Rect(x+113,top+56,193,226);
@@ -68,7 +69,7 @@ public partial class Studio {
             bounds=new Rect(x,dock-h-10,422,h);
             Box(x,bounds.y,422,h,Paper,18);
             Say(x+20,bounds.y+11,166,38,mix?"Grain mix":augerMulti?"Materials":"Friction",23,Ink,bold);
-            Say(x+156,bounds.y+13,196,36,mix?"Diameter in mm":$"EXAMM - {augerVersion}   ·   Live",16,Muted);
+            Say(x+156,bounds.y+13,196,36,mix?"Diameter in mm":$"{AugerModelLabel}   ·   Live",16,Muted);
             if(Button(x+367,bounds.y+9,42,40,"×")){augerPanel=AugerPanel.None;return;}
             if(mix)AugerMix(x+20,bounds.y+57);
             else if(augerMulti)AugerMaterialSettings(x+20,bounds.y+57);

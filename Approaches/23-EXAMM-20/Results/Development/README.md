@@ -1,0 +1,13 @@
+# Development record
+
+All rates refer to physical ticks per simulated second. All model fitting used native CPU EXAMM. Graphics devices ran the exported cell for inference. These screens influenced solver development. The reference cases are regression tests, with no claim of independent validation.
+
+## Timing and failure history
+
+1. A 480 Hz candidate fell short of 60 FPS in the [paired Windows test](480-paired.csv). The first 420 Hz candidate crossed 60 in [short trials](420-initial-paired.csv) but lost speed over the [longer Windows run](420-initial-long.csv) and averaged 59.48 FPS in [Edge](420-initial-edge.json). Its [physical checks](420-initial-checks.txt) also caught dropped contacts.
+2. The [first screening table](screen.csv) covers horizon, overlap response, substep frequency and capacity changes. B and C record coarse samples of a 300k bed. E compares different recovery parameters. P reduces the number of projections. M increases storage to 36 slots. Empty fields mean that no cone measurement was taken. The two-second snapshot sequence missed the worst peak at 0.15 s.
+3. A revised 420 Hz solver with four identical projections, a 26 µm horizon and coherent search order reached [63.02 FPS in Windows](uniform-windows.csv) and [67.59 in Edge](uniform-edge.json) after warm-up. It passed [13 of 22 checks](uniform-checks.txt). [Sampling every rendered frame](uniform-drive.csv) uncovered lost contacts on 28 of 600 frames, peaking at 24,391 directed contacts. This was sufficient reason to continue the experiment.
+4. [Iteration screens](iterations.csv) compare the effects of changing warm start retention (R1), varying the four projection gains (R2) and changing the response and look-ahead scales (R3). R4 repeats after the native refit, splitting each nominal interval in the first 0–400 ms after new particles enter. Each row reports absolute angle error in degrees, absolute radius and height errors in percent and last-second drift in mm on the four-second cones. Poured radius and height are evaluated after three seconds. These quick screens cannot certify ten-second stability.
+5. The final EXAMM-20 uses two half steps per interval for 250 ms after a release. [The first-second screen](release.csv) measured all 60 frames with a moving auger and 36 contact slots. The two-way split was the least expensive tested setting with zero sampled loss in that screen. The final [ten-second report](../Report.md) includes the release cost in both clients.
+
+The raw identifier `20fast` denotes the deployed EXAMM-20 Auger solver. The identifier `20` in comparative timings identifies its 1,200 Hz experimental control. The 19 and 20 cell numbers in the training audit identify network versions independently of integration settings.

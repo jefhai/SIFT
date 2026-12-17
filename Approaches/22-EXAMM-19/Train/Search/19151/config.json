@@ -1,0 +1,12 @@
+{
+  "version": 17,
+  "seed": 19151,
+  "width": 8,
+  "proposals": 320,
+  "iterations": 4,
+  "train_count": 320,
+  "validation_count": 192,
+  "learning_rate": 0.007,
+  "resume": null,
+  "rollout": false
+}

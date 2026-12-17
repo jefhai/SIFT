@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="646" viewBox="0 0 1200 646" role="img" aria-labelledby="title desc">
+<title id="title">SIFT • EXAMM-18 and EXAMM-19</title>
+<desc id="desc">Paired frame rates and per-response errors. The linked tables give raw measurements and repeatability.</desc>
+<rect width="1200" height="646" fill="#f2f6fa"/>
+<g font-family="Segoe UI,Arial,sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="36" y="44" text-anchor="start" fill="#112d40" font-size="26" font-weight="700">SIFT    /    EXAMM-19</text>
+<text x="36" y="74" text-anchor="start" fill="#496579" font-size="17" font-weight="400">Auger at 150 RPM   ·   20 physics ticks per frame   ·   1366 × 768   ·   RTX 5070 Ti</text>
+<rect x="892" y="35" width="16.00" height="16" rx="4" fill="#869aaa"/>
+<text x="915" y="50" text-anchor="start" fill="#112d40" font-size="17" font-weight="600">EXAMM-18</text>
+<rect x="1034" y="35" width="16.00" height="16" rx="4" fill="#007a79"/>
+<text x="1057" y="50" text-anchor="start" fill="#112d40" font-size="17" font-weight="600">EXAMM-19</text>
+<rect x="28" y="103" width="562.00" height="390" rx="14" fill="white"/>
+<rect x="610" y="103" width="562.00" height="390" rx="14" fill="white"/>
+<text x="49" y="141" text-anchor="start" fill="#112d40" font-size="23" font-weight="700">Rendered FPS</text>
+<text x="49" y="169" text-anchor="start" fill="#496579" font-size="16" font-weight="400">Higher is better. Each bar starts at zero.</text>
+<text x="632" y="141" text-anchor="start" fill="#112d40" font-size="23" font-weight="700">Contact error</text>
+<text x="632" y="169" text-anchor="start" fill="#496579" font-size="16" font-weight="400">Lower is better. EXAMM-18 sets 100% on each row.</text>
+<text x="49" y="229" text-anchor="start" fill="#112d40" font-size="17" font-weight="600">Win · 120k</text>
+<rect x="186" y="208" width="129.37" height="12" rx="3" fill="#869aaa"/>
+<text x="471" y="220" text-anchor="end" fill="#112d40" font-size="15" font-weight="600">63.42</text>
+<rect x="186" y="225" width="168.32" height="12" rx="3" fill="#007a79"/>
+<text x="471" y="238" text-anchor="end" fill="#112d40" font-size="15" font-weight="600">82.51</text>
+<text x="569" y="229" text-anchor="end" fill="#007a79" font-size="18" font-weight="700">+30.1%</text>
+<text x="49" y="299" text-anchor="start" fill="#112d40" font-size="17" font-weight="600">Win · 300k</text>
+<rect x="186" y="278" width="36.82" height="12" rx="3" fill="#869aaa"/>
+<text x="471" y="290" text-anchor="end" fill="#112d40" font-size="15" font-weight="600">18.05</text>
+<rect x="186" y="295" width="44.24" height="12" rx="3" fill="#007a79"/>
+<text x="471" y="308" text-anchor="end" fill="#112d40" font-size="15" font-weight="600">21.68</text>
+<text x="569" y="299" text-anchor="end" fill="#007a79" font-size="18" font-weight="700">+20.1%</text>
+<text x="49" y="369" text-anchor="start" fill="#112d40" font-size="17" font-weight="600">Web · 120k</text>
+<rect x="186" y="348" width="119.68" height="12" rx="3" fill="#869aaa"/>
+<text x="471" y="360" text-anchor="end" fill="#112d40" font-size="15" font-weight="600">58.67</text>
+<rect x="186" y="365" width="196.13" height="12" rx="3" fill="#007a79"/>
+<text x="471" y="378" text-anchor="end" fill="#112d40" font-size="15" font-weight="600">96.14</text>
+<text x="569" y="369" text-anchor="end" fill="#007a79" font-size="18" font-weight="700">+63.9%</text>
+<text x="49" y="439" text-anchor="start" fill="#112d40" font-size="17" font-weight="600">Web · 300k</text>
+<rect x="186" y="418" width="33.14" height="12" rx="3" fill="#869aaa"/>
+<text x="471" y="430" text-anchor="end" fill="#112d40" font-size="15" font-weight="600">16.24</text>
+<rect x="186" y="435" width="46.00" height="12" rx="3" fill="#007a79"/>
+<text x="471" y="448" text-anchor="end" fill="#112d40" font-size="15" font-weight="600">22.55</text>
+<text x="569" y="439" text-anchor="end" fill="#007a79" font-size="18" font-weight="700">+38.8%</text>
+<text x="632" y="229" text-anchor="start" fill="#112d40" font-size="17" font-weight="600">Sliding</text>
+<rect x="769" y="208" width="204.00" height="12" rx="3" fill="#869aaa"/>
+<text x="1054" y="220" text-anchor="end" fill="#112d40" font-size="15" font-weight="600">0.19338</text>
+<rect x="769" y="225" width="204.97" height="12" rx="3" fill="#007a79"/>
+<text x="1054" y="238" text-anchor="end" fill="#112d40" font-size="15" font-weight="600">0.19430</text>
+<text x="1152" y="229" text-anchor="end" fill="#a9401d" font-size="18" font-weight="700">+0.5%</text>
+<text x="632" y="299" text-anchor="start" fill="#112d40" font-size="17" font-weight="600">Rolling</text>
+<rect x="769" y="278" width="204.00" height="12" rx="3" fill="#869aaa"/>
+<text x="1054" y="290" text-anchor="end" fill="#112d40" font-size="15" font-weight="600">0.03233</text>
+<rect x="769" y="295" width="205.06" height="12" rx="3" fill="#007a79"/>
+<text x="1054" y="308" text-anchor="end" fill="#112d40" font-size="15" font-weight="600">0.03250</text>
+<text x="1152" y="299" text-anchor="end" fill="#a9401d" font-size="18" font-weight="700">+0.5%</text>
+<text x="632" y="369" text-anchor="start" fill="#112d40" font-size="17" font-weight="600">Rebound</text>
+<rect x="769" y="348" width="204.00" height="12" rx="3" fill="#869aaa"/>
+<text x="1054" y="360" text-anchor="end" fill="#112d40" font-size="15" font-weight="600">0.01256</text>
+<rect x="769" y="365" width="65.87" height="12" rx="3" fill="#007a79"/>
+<text x="1054" y="378" text-anchor="end" fill="#112d40" font-size="15" font-weight="600">0.00405</text>
+<text x="1152" y="369" text-anchor="end" fill="#007a79" font-size="18" font-weight="700">-67.7%</text>
+<text x="632" y="439" text-anchor="start" fill="#112d40" font-size="17" font-weight="600">Recovery</text>
+<rect x="769" y="418" width="204.00" height="12" rx="3" fill="#869aaa"/>
+<text x="1054" y="430" text-anchor="end" fill="#112d40" font-size="15" font-weight="600">0.00245</text>
+<rect x="769" y="435" width="72.37" height="12" rx="3" fill="#007a79"/>
+<text x="1054" y="448" text-anchor="end" fill="#112d40" font-size="15" font-weight="600">0.00087</text>
+<text x="1152" y="439" text-anchor="end" fill="#007a79" font-size="18" font-weight="700">-64.5%</text>
+<rect x="28" y="514" width="1144.00" height="108" rx="12" fill="#112d40"/>
+<text x="50" y="552" text-anchor="start" fill="white" font-size="20" font-weight="600">Mean relative RMSE   -32.8%       Pooled RMSE   +0.29%       Sample   5,000 histories</text>
+<text x="50" y="592" text-anchor="start" fill="#cee2ed" font-size="17" font-weight="400">EXAMM-19 passed 22/22 full checks and 39/40 repeated geometry checks. See the DEM table for individual errors.</text>
+</g></svg>

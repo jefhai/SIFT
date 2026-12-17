@@ -1,0 +1,30 @@
+Windows / auger
+SIFT | Auger EXAMM - 19
+SIFT | Auger through lip 5192 landed 3108
+SIFT | Auger EXAMM - 19
+SIFT | Auger EXAMM - 16
+SIFT | PASS Auger transport, throttle, refill and sizes, live profiles, mat toggle and switch to EXAMM - 16
+
+Windows / cat
+SIFT | game solver Game19(Clone) slots 8
+SIFT CAT DROP 1 count=295168 meanY=0.01124
+SIFT CAT DROP 2 count=590336 meanY=0.01525
+SIFT CAT FESTIVE Christmas tree meanY=0.01383
+SIFT CAT CHECK PASSED
+
+Windows / cleanup
+SIFT | game solver Game19(Clone) slots 8
+SIFT CLEANUP item=0 grains=3201 mass=16.745g award=187 total=187 flex=0.00000 gap=0.00000000
+SIFT CLEANUP item=6 grains=5 mass=0.026g award=270 total=457 flex=0.99978 gap=0.00000004
+SIFT CLEANUP CHECK PASSED
+
+WebGPU / Edge / local static client
+run examm19 bottle
+material ok
+1397 [ 'examm19', 3167, 600, 24, undefined, '3,000 grains · 177 fps' ]
+run examm19 cat
+material ok
+1642 [ 'examm19', 50000, 422, 24, 'cat', '0 grains · 178 fps' ]
+run examm19 cleanup
+material ok
+4888 [ 'examm19', 300000, 2085, 24, 217, '300,000 grains · 60 fps' ]

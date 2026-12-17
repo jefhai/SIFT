@@ -25,7 +25,7 @@ public partial class Studio {
             for(int j=0;j<15;j++)Box(x+15+i*12+j*.4f,y+28+j,4,3,Ink,1);
         GUI.matrix=saved;
         Say(x+78,y+6,180,31,"Auger",24,Ink,bold);
-        Say(x+78,y+37,MenuWidth-136,24,TwoColumns?"EXAMM - 18 / 17 / 16   ·   Variable speed, materials and grain sizes":"EXAMM - 18 / 17 / 16   ·   Grain transport",16,Muted);
+        Say(x+78,y+37,MenuWidth-136,24,TwoColumns?"EXAMM - 16 to 20   ·   Variable speed, materials and grain sizes":"EXAMM - 16 to 20   ·   Grain transport",16,Muted);
         Box(card.xMax-61,y+19,43,35,Ink,10);
         Say(card.xMax-61,y+18,43,35,"F12",17,Paper,bold,TextAnchor.MiddleCenter);
         if(Press(card))Switch("Auger");
@@ -34,6 +34,9 @@ public partial class Studio {
     void OpenAuger(){
         compareAuger=checking && Array.IndexOf(Environment.GetCommandLineArgs(),"-sift-compare")>=0;
         if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sift-auger-18")>=0)augerVersion=18;
+        if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sift-auger-19")>=0)augerVersion=19;
+        if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sift-control-20")>=0)augerVersion=20;
+        if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sift-auger-20")>=0){augerVersion=20;augerFast=true;}
         desk.transform.position=Vector3.up*.005f;
         Destroy(table);
         table=new Material(Resources.Load<Shader>("AugerFloor"));
@@ -53,7 +56,7 @@ public partial class Studio {
         augerReset=false;
         augerFlow?.Dispose();
         augerFlow=null;
-        augerFlow=new AugerFlow(augerCount,augerWeights,augerVersion,augerMat);
+        augerFlow=new AugerFlow(augerCount,augerWeights,augerVersion,augerMat,augerFast);
         augerRig.ShowMat(augerFlow.matEnabled);
         clay.SetBuffer("_Grains",augerFlow.positions);
         augerShadow.SetBuffer("_Grains",augerFlow.positions);
@@ -88,7 +91,10 @@ public partial class Studio {
         }
         if(augerFlow==null)return;
         if(!paused){
-            accumulator=Mathf.Min(30f,accumulator+(checking?(compareAuger?20f:30f):Time.unscaledDeltaTime*1200));
+            int hz=augerFlow.hz;
+            // Keep the fractional tick on the 25 ms diagnostic clock.
+            float budget=checking?(compareAuger?hz/60f:hz/40f):Time.unscaledDeltaTime*hz;
+            accumulator=Mathf.Min(Mathf.Ceil(hz/40f),accumulator+budget);
             int steps=(int)accumulator;
             accumulator-=steps;
             augerFlow.Tick(steps,augerRpm,new Vector4(grainStatic,grainSliding,surfaceRatio,rollingResistance),
@@ -112,7 +118,7 @@ public partial class Studio {
         var wait=new WaitForEndOfFrame();
         var pixel=new Texture2D(1,1,TextureFormat.RGBA32,false);
         var rows=new System.Collections.Generic.List<string>();
-        rows.Add("trial,model,count,rpm,steps,frames,width,height,seconds,fps");
+        rows.Add("trial,model,count,rpm,steps,frames,width,height,seconds,fps,physical_updates");
         void Drain(){
             var saved=RenderTexture.active;
             RenderTexture.active=captureTarget;
@@ -121,29 +127,61 @@ public partial class Studio {
         }
         QualitySettings.vSyncCount=0;
         Application.targetFrameRate=-1;
-        foreach(int n in new[]{120000,300000}){
-            foreach(int trial in new[]{0,1}){
-                foreach(int v in trial==0?new[]{17,18}:new[]{18,17}){
+        // Compare every centre and radius read back from the GPU. Sorting
+        // outside the timed block allows the layouts to use different IDs.
+        int CompareGrains(Vector4 a,Vector4 b){
+            int c=a.x.CompareTo(b.x);
+            if(c==0)c=a.y.CompareTo(b.y);
+            if(c==0)c=a.z.CompareTo(b.z);
+            return c==0?a.w.CompareTo(b.w):c;
+        }
+        bool endurance=Array.IndexOf(Environment.GetCommandLineArgs(),"-sift-long-20")>=0;
+        foreach(int n in endurance?new[]{300000}:new[]{120000,300000}){
+            Vector4[] reference=null;
+            foreach(int trial in endurance?new[]{0}:new[]{0,1}){
+                int newer=Array.IndexOf(Environment.GetCommandLineArgs(),"-sift-pair-19")>=0?19:18;
+                bool study20=Array.IndexOf(Environment.GetCommandLineArgs(),"-sift-pair-20")>=0;
+                var models=study20?new[]{"19","20","20fast"}:new[]{(newer-1).ToString(),newer.ToString()};
+                if(endurance)models=new[]{"20fast"};
+                if(trial==1)Array.Reverse(models);
+                foreach(string profile in models){
+                    augerFast=profile=="20fast";
+                    int v=augerFast?20:int.Parse(profile);
                     augerVersion=v;augerCount=n;augerRpm=150;augerMat=true;
                     ResetAuger();
-                    for(int warm=0;warm<16;warm++)yield return wait;
-                    if(failure!=null || augerFlow==null || augerFlow.compact!=(v==18) ||
+                    var actual=new Vector4[n];
+                    augerFlow.positions.GetData(actual);
+                    Array.Sort(actual,CompareGrains);
+                    if(reference==null)reference=actual;
+                    else for(int k=0;k<n;k++){
+                        if(!actual[k].Equals(reference[k])){
+                            Debug.LogError("Initial grain mismatch "+k);
+                            Application.Quit(11);yield break;
+                        }
+                    }
+                    Debug.Log("SIFT BENCH SEED OK "+profile+" "+n);
+                    for(int warm=0;warm<(endurance?0:16);warm++)yield return wait;
+                    if(failure!=null || augerFlow==null || augerFlow.compact!=(v>=18) ||
                        !augerFlow.multi || !augerFlow.matEnabled || augerFlow.count!=n){
                         Debug.LogError("Invalid benchmark state "+failure);
                         Application.Quit(9);yield break;
                     }
                     Drain();
-                    var start=frameNo;
-                    var clock=System.Diagnostics.Stopwatch.StartNew();
-                    for(int i=0;i<40;i++)yield return wait;
-                    Drain();
-                    double seconds=clock.Elapsed.TotalSeconds;
-                    if(frameNo-start!=40 || !(seconds>0) || failure!=null){
-                        Debug.LogError("Unexpected frame count or failed benchmark");
-                        Application.Quit(10);yield break;
+                    int frames=endurance?60:40;
+                    for(int block=0;block<(endurance?10:1);block++){
+                        var start=frameNo;
+                        long stepsAtStart=augerFlow.updates;
+                        var clock=System.Diagnostics.Stopwatch.StartNew();
+                        for(int i=0;i<frames;i++)yield return wait;
+                        Drain();
+                        double seconds=clock.Elapsed.TotalSeconds;
+                        if(frameNo-start!=frames || !(seconds>0) || failure!=null){
+                            Debug.LogError("Unexpected frame count or failed benchmark");
+                            Application.Quit(10);yield break;
+                        }
+                        var row=FormattableString.Invariant($"{trial+block},{profile},{n},150,{augerFlow.hz/60},{frames},{captureTarget.width},{captureTarget.height},{seconds:F7},{frames/seconds:F5},{augerFlow.updates-stepsAtStart}");
+                        rows.Add(row);Debug.Log("SIFT BENCH "+row);
                     }
-                    var row=FormattableString.Invariant($"{trial},{v},{n},150,20,40,{captureTarget.width},{captureTarget.height},{seconds:F7},{40/seconds:F5}");
-                    rows.Add(row);Debug.Log("SIFT BENCH "+row);
                 }
             }
         }
@@ -157,7 +195,7 @@ public partial class Studio {
         yield return wait;
         if(menu){Switch("Auger");yield break;}
         if(compareAuger){yield return CompareAugerModels();yield break;}
-        if(augerFlow==null || failure!=null || !augerFlow.multi || augerFlow.compact!=(augerVersion==18) || !augerFlow.matEnabled){
+        if(augerFlow==null || failure!=null || !augerFlow.multi || augerFlow.compact!=(augerVersion>=18) || !augerFlow.matEnabled){
             Debug.LogError("Auger multi-contact solver with mat unavailable "+failure);Application.Quit(3);yield break;
         }
         bool[] inPipe=new bool[augerCount],pastLip=new bool[augerCount];
@@ -207,7 +245,7 @@ public partial class Studio {
             Debug.LogError("Auger grain size refill failed");Application.Quit(8);yield break;
         }
         // Switching to the archived model ignores the mat and uses the original material controls.
-        augerVersion=16;
+        augerVersion=16;augerFast=false;
         augerMat=true;
         grainStatic=.71f;
         augerRpm=150;
@@ -235,31 +273,73 @@ internal sealed class AugerFlow : IDisposable {
                         MotorId=Shader.PropertyToID("motor"),ProfilesId=Shader.PropertyToID("profiles");
     readonly Vector4[] profiles;
     internal readonly bool multi,compact,matEnabled;
-    internal readonly int count;
+    internal readonly int count,hz,passes;
+    int release;
+    internal long updates {get;private set;}
     internal float turns;
     int sub;
-    public AugerFlow(int n,float[] weights,int version,bool mat){
+    // Change only the storage order of the initial charge. A stable radix
+    // permutation groups spatial neighbours without moving or resizing grains.
+    static uint Interleave(float x){
+        uint v=(uint)Mathf.Clamp(Mathf.FloorToInt(x*1024f)+512,0,1023);
+        v=(v|(v<<16))&0x030000FFu;
+        v=(v|(v<<8))&0x0300F00Fu;
+        v=(v|(v<<4))&0x030C30C3u;
+        return (v|(v<<2))&0x09249249u;
+    }
+    static Vector4[] SpatialOrder(Vector4[] data){
+        int n=data.Length;
+        var next=new Vector4[n];
+        var codes=new uint[n];
+        var sorted=new uint[n];
+        for(int i=0;i<n;i++){
+            var p=data[i];
+            codes[i]=Interleave(p.x)|(Interleave(p.y)<<1)|(Interleave(p.z)<<2);
+        }
+        var buckets=new int[1024];
+        for(int shift=0;shift<30;shift+=10){
+            Array.Clear(buckets,0,buckets.Length);
+            foreach(uint c in codes)buckets[(c>>shift)&1023u]++;
+            int total=0;
+            for(int i=0;i<buckets.Length;i++){
+                int len=buckets[i];buckets[i]=total;total+=len;
+            }
+            for(int i=0;i<n;i++){
+                int index=buckets[(codes[i]>>shift)&1023u]++;
+                next[index]=data[i];sorted[index]=codes[i];
+            }
+            (codes,sorted)=(sorted,codes);
+            (data,next)=(next,data);
+        }
+        return data;
+    }
+    public AugerFlow(int n,float[] weights,int version,bool mat,bool fast){
+        fast=version==20 && fast;
+        hz=fast?420:1200;
+        release=fast?105:0;
+        passes=version==20?4:version>=18?6:8;
         var seed=AugerSeed.Create(n,weights);
+        if(version>=19)seed=SpatialOrder(seed);
         count=n;
         multi=version>=17;
-        compact=version==18;
-        Debug.Log("SIFT | Auger EXAMM - "+version);
+        compact=version>=18;
+        Debug.Log("SIFT | Auger EXAMM - "+version+" at "+hz+" Hz");
         matEnabled=multi && mat;
-        shader=UnityEngine.Object.Instantiate(Resources.Load<ComputeShader>(compact?"Auger18":multi?"Auger17":"Auger"));
+        shader=UnityEngine.Object.Instantiate(Resources.Load<ComputeShader>(version==20?(fast?"Auger20Fast":"Auger20"):version==19?"Auger19":compact?"Auger18":multi?"Auger17":"Auger"));
         try{
             var clear=shader.FindKernel("ClearGrid");
             bin=shader.FindKernel("Bin");solve=shader.FindKernel(multi?"Gather":"Solve");advance=shader.FindKernel("Advance");
             positions=new ComputeBuffer(n,16);positions.SetData(seed);
             heads=new ComputeBuffer(524288,4);
             links=new ComputeBuffer(n,4);
-            pending=new ComputeBuffer(n,multi?48:64);
-            states=new ComputeBuffer(n,48);
+            pending=new ComputeBuffer(n,version>=19?32:multi?48:64);
+            states=new ComputeBuffer(n,version>=19?32:48);
             if(multi){
                 profiles=new Vector4[12];
                 relax=shader.FindKernel("Relax");
                 // ClearGrid zeros the active history count in each state before Gather reads it.
-                history=new ComputeBuffer(n*12,32);
-                upperHistory=new ComputeBuffer(n*12,32);
+                history=new ComputeBuffer(n*(fast?18:12),version==20?24:32);
+                upperHistory=new ComputeBuffer(n*(fast?18:12),version==20?24:32);
                 shader.SetBuffer(relax,"upperHistory",upperHistory);
                 shader.SetBuffer(solve,"upperHistory",upperHistory);
                 boundsData=new ComputeBuffer(n,32);
@@ -305,7 +385,18 @@ internal sealed class AugerFlow : IDisposable {
             shader.SetVectorArray(ProfilesId,profiles);
         }else shader.SetVector("material",friction);
         float omega=rpm*Mathf.PI/30;
-        for(int i=0;i<steps;i++){
+        // The 420 Hz clock counts physical intervals. After refill, use two
+        // half steps per interval for 250 ms to resolve the collective impact.
+        int half=Math.Min(steps,release);
+        release-=half;
+        int split=1;
+        updates+=steps+half;
+        for(int i=0;i<steps+half;i++){
+            if(hz==420 && (i==0 || i==2*half)){
+                split=i<2*half?2:1;
+                profiles[6].z=split;
+                shader.SetVectorArray(ProfilesId,profiles);
+            }
             bool flag=multi?matEnabled:sub==0;
             shader.SetVector(MotorId,new Vector4(count,turns,omega,flag?1:0));
             shader.Dispatch(bin,blocks,1,1);
@@ -313,7 +404,7 @@ internal sealed class AugerFlow : IDisposable {
             if(multi){
                 // Gather writes pending. Even Jacobi passes leave the final result
                 // there for Advance, with no in-place updates or buffer copies.
-                for(int pass=0;pass<(compact?6:8);pass++){
+                for(int pass=0;pass<passes;pass++){
                     bool even=(pass&1)==0;
                     shader.SetBuffer(relax,StatesId,even?pending:states);
                     shader.SetBuffer(relax,PendingId,even?states:pending);
@@ -321,7 +412,7 @@ internal sealed class AugerFlow : IDisposable {
                 }
             }
             shader.Dispatch(advance,blocks,1,1);
-            turns=Mathf.Repeat(turns+rpm/72000f,1f);
+            turns=Mathf.Repeat(turns+rpm/(60f*hz*split),1f);
             if(!multi)sub=(sub+1)%3;
         }
         deposit.Dispatch(mark,blocks,1,1);

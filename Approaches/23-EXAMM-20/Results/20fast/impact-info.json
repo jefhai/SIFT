@@ -1,0 +1,14 @@
+{
+  "gpu": {
+    "vendor": "nvidia",
+    "architecture": "blackwell",
+    "description": ""
+  },
+  "release_hz": 840,
+  "nominal_hz": 420,
+  "release_seconds": 0.25,
+  "edge": "159.0.4402.55",
+  "wgsl_sha256": "f402afdc16f1e200a69d81cc459025e27b32c0564d4149364f9392b55272c1b1",
+  "driver_sha256": "1ef2650aa7359fed57c3aa9315889ba1e3bb1d07b1a7868e7171a03683277d74",
+  "rows": 24
+}

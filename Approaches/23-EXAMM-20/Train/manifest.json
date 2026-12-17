@@ -1,0 +1,18 @@
+{
+  "train": {
+    "shape": [
+      29441,
+      16,
+      15
+    ],
+    "sha256": "5d0d8dbb4c11b45c1b15e4debef93a73f0f43c9a2fbc737e7402c2e421228428"
+  },
+  "valid": {
+    "shape": [
+      3340,
+      16,
+      15
+    ],
+    "sha256": "671431e90b72d3a1e74687c510fe2fb6f19384fbcac8bf2a25edfede7f6b6098"
+  }
+}

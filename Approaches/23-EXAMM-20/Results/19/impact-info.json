@@ -1,0 +1,11 @@
+{
+  "gpu": {
+    "vendor": "nvidia",
+    "architecture": "blackwell",
+    "description": ""
+  },
+  "edge": "159.0.4402.55",
+  "wgsl_sha256": "28ae8e359350e2dfbff951929f837e41ce950fd6cff2238514009bba731ba7ed",
+  "driver_sha256": "dce4ff465f9585a9b7b375db946ac9ca8775d5057b50f5014996556afa81836f",
+  "rows": 24
+}

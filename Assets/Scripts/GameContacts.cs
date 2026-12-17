@@ -12,7 +12,7 @@ internal sealed class GameContacts : IDisposable {
     readonly List<ComputeBuffer> owned=new List<ComputeBuffer>();
     readonly int bin,solve,relax,advance,extract;
     readonly ComputeBuffer state,pending,outCount,cargo;
-    readonly bool multi,compact;
+    readonly bool multi,compact,packed;
     readonly int capacity;
     readonly Vector4[] frame=new Vector4[9];
     AsyncGPUReadbackRequest read;
@@ -26,13 +26,14 @@ internal sealed class GameContacts : IDisposable {
         return b;
     }
     internal GameContacts(ComputeBuffer points, string model, bool empty,string root,Pose parked){
-        compact=model=="EXAMM18";
+        packed=model=="EXAMM20";
+        compact=model=="EXAMM20" || model=="EXAMM18" || model=="EXAMM19";
         multi=compact||model=="EXAMM17";
         capacity=points.count;
         last=parked;
         int n=points.count;
         try {
-            shader=UnityEngine.Object.Instantiate(Resources.Load<ComputeShader>(compact?"Game18":multi?"Game17":"Game16"));
+            shader=UnityEngine.Object.Instantiate(Resources.Load<ComputeShader>(model=="EXAMM20"?"Game20":model=="EXAMM19"?"Game19":compact?"Game18":multi?"Game17":"Game16"));
             if(!empty){
                 var data=new Vector4[n];
                 using(var file=new BinaryReader(File.OpenRead(Path.Combine(root,"02-Grain","Bed.bin")))){
@@ -71,8 +72,8 @@ internal sealed class GameContacts : IDisposable {
             }
             if(multi){
                 relax=shader.FindKernel("Relax");
-                var low=New(n*(Slots/2),32);
-                var high=New(n*(Slots/2),32);
+                var low=New(n*(Slots/2),packed?24:32);
+                var high=New(n*(Slots/2),packed?24:32);
                 var bounds=New(n,32);
                 shader.SetBuffer(relax,"points",points);
                 foreach(int k in new[]{solve,relax}){
@@ -129,7 +130,7 @@ internal sealed class GameContacts : IDisposable {
             shader.SetVector("motor",new Vector4(Length,0,0,step++%3==0?1:0));
             shader.Dispatch(bin,groups,1,1);
             shader.Dispatch(solve,groups,1,1);
-            if(multi)for(int k=0;k<(compact?6:8);k++){
+            if(multi)for(int k=0;k<(packed?4:compact?6:8);k++){
                 shader.SetBuffer(relax,"states",k%2==0?pending:state);
                 shader.SetBuffer(relax,"pending",k%2==0?state:pending);
                 shader.Dispatch(relax,groups,1,1);

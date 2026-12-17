@@ -1,0 +1,30 @@
+{
+  "sift": {
+    "Assets/Scripts/GameContacts.cs": "4d0fe7468db43439c9f3520f4a6f0bb45a2705d4111d9ee804ab76d201b923c9",
+    "Assets/Scripts/ScenePhysics.cs": "4aa87b65be0f16ba4199aab40bb3ff6601d70c5894cf06e80f734c619cdd6175",
+    "Assets/Scripts/GameMaterials.cs": "25e1491b4db27ef4748783a91bb2a935997527f462e0aa3cf5e66bb63848b5f9",
+    "Assets/Scripts/CatDrop.cs": "88c4848a178225f5f89a3173c1790802b66c7b566ecd6fc8e49d49ad6e277d53",
+    "Assets/Scripts/Auger.cs": "46e21771f6cfa77352aa507867768fa33909d5421e3bbccabd46ca2e8da2671d",
+    "Assets/Scripts/AugerMaterials.cs": "f4072d337bdfb8b7c2d8e88da49706354bfecd98e7acd61ea97b053f2b61758e",
+    "Assets/Scripts/AugerUI.cs": "7ad8c316f98c301fb8de11fa7df5347c24990f1d0768c86b114d3a20bb369077",
+    "Assets/Resources/Game20.compute": "f8a80e75700fa75b03ae1f4a59889c3f0263dca1bfa6f6829fda14d7a104974b",
+    "Assets/Resources/Auger20.compute": "eb11bd3f11069d89883f8ab178693a21001c2a5cc6b81c6d0372434d6cca287f",
+    "Assets/Resources/Auger20Net.cginc": "07701945a7b44a998854446ff2ca6133230427fb5e3e80c090dd8b3e6fb391fa",
+    "Assets/Resources/Auger20Fast.compute": "e275230f1c7ad4ade17741e133a30c0e1fba66f30c28734653b9ae66c608f60c",
+    "Tools/WebGPU/auger20.py": "da1bf0bfdc214c03bc0ee1a8e5a7d0642aebf662ed9dc02e17865d4294cbabad",
+    "Play/Sift_Data/resources.assets": "0e4657f7299e907962d075f955f3fde070544df7927971defa626b7f6f440350",
+    "Play/Sift_Data/Managed/Assembly-CSharp.dll": "e144d6749fffbc65472dc4e1a5c44f8c7551446c5edecee8ac1b7daf211271c5",
+    "Play/Sift_Data/boot.config": "8d9c0f1e01f9949f0f79e9549245a90b5508e6590d1a8a9cfa1885f57f2f8754",
+    "Play/Sift_Data/globalgamemanagers": "3c1c7e0eaaf5361458dc4736ef7b4cc5668dea16b27e5552812ed2a79acc189b",
+    "Play/Sift_Data/globalgamemanagers.assets": "75691ccba26d62a6c1d46f8072c684e36f02946820a2f48c2b8c322296a796b6"
+  },
+  "web": {
+    "app.js": "ecc29bda6ed5759bf55290d0a2fd96558cc63b424556e53754b171bc62c206f9",
+    "index.html": "164889820514aac4c099fad475fc24219214a0b5147bf118b10061fcc577d368",
+    "auger20.js": "1ef2650aa7359fed57c3aa9315889ba1e3bb1d07b1a7868e7171a03683277d74",
+    "auger-ui.js": "a0ec8cc899d7ec8feedd69c39450fc3e73f627339cd9e01238818d48d33f5710",
+    "solver/auger20.wgsl": "cbf267c2395e815fa48545ce688631187c350755b4c7cb57ab789ee05ff8bf6d",
+    "solver/auger20fast.wgsl": "f402afdc16f1e200a69d81cc459025e27b32c0564d4149364f9392b55272c1b1",
+    "solver/game20.wgsl": "d1377c6be12a2faca1fbd469b9ce16880ba28f41ef0c3b76088fdd78f9184f5a"
+  }
+}

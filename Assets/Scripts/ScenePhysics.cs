@@ -119,7 +119,7 @@ public sealed class ScenePhysics : IDisposable {
     public ScenePhysics(string name,Pose pose,int variant=0,bool emptyTray=false,bool cleanup=false){
         try{
             string root=Path.Combine(Application.streamingAssetsPath,"Approaches");
-            if((emptyTray || cleanup) && (name=="EXAMM16" || name=="EXAMM17" || name=="EXAMM18")){
+            if((emptyTray || cleanup) && (name=="EXAMM16" || name=="EXAMM17" || name=="EXAMM18" || name=="EXAMM19" || name=="EXAMM20")){
                 grains=new ComputeBuffer(FullCount,16);
                 game=new GameContacts(grains,name,emptyTray,root,pose);
                 Count=game.Length;

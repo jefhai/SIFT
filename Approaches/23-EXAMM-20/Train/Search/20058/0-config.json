@@ -1,0 +1,12 @@
+{
+  "version": 17,
+  "seed": 20558,
+  "width": 5,
+  "proposals": 0,
+  "iterations": 5,
+  "train_count": 0,
+  "validation_count": 0,
+  "learning_rate": 0.0013,
+  "resume": "Search/20058/winner.bin",
+  "rollout": false
+}

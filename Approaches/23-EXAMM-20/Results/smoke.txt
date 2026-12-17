@@ -1,0 +1,40 @@
+EXAMM-20 interactive scene checks
+
+Windows release
+SIFT | Auger EXAMM - 20 at 420 Hz
+SIFT | Auger through lip 5049 landed 3194
+SIFT | Auger EXAMM - 20 at 420 Hz
+SIFT | Auger EXAMM - 16 at 1200 Hz
+SIFT | PASS Auger transport, throttle, refill and sizes, live profiles, mat toggle and switch to EXAMM - 16
+
+Windows fixed-rate control
+SIFT | Auger EXAMM - 20 at 1200 Hz
+SIFT | Auger through lip 5287 landed 3095
+SIFT | Auger EXAMM - 20 at 1200 Hz
+SIFT | Auger EXAMM - 16 at 1200 Hz
+SIFT | PASS Auger transport, throttle, refill and sizes, live profiles, mat toggle and switch to EXAMM - 16
+
+Windows cat
+SIFT | game solver Game20(Clone) slots 8
+SIFT CAT DROP 1 count=295168 meanY=0.01055
+SIFT CAT DROP 2 count=590336 meanY=0.01427
+SIFT CAT CHECK PASSED
+
+Windows cleanup
+SIFT | game solver Game20(Clone) slots 8
+SIFT CLEANUP item=0 grains=2869 mass=14.890g award=190 total=190 flex=0.00000 gap=0.00000000
+SIFT CLEANUP item=6 grains=12 mass=0.054g award=270 total=460 flex=0.99978 gap=0.00000004
+SIFT CLEANUP CHECK PASSED
+
+WebGPU smoke at 300,000 cap
+Concurrent correctness checks only. Exclude this console log from FPS estimates.
+run examm20 bottle
+material ok
+1458 [ 'examm20', 3208, 608, 24, undefined, '3,000 grains · 177 fps' ]
+run examm20 cat
+material ok
+1624 [ 'examm20', 50000, 422, 24, 'cat', '0 grains · 178 fps' ]
+run examm20 cleanup
+material ok
+4543 [ 'examm20', 300000, 2075, 24, 217, '300,000 grains · 12 fps' ]
+waste 230

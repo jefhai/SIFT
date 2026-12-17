@@ -1,0 +1,12 @@
+{
+  "version": 17,
+  "seed": 205450,
+  "width": 6,
+  "proposals": 0,
+  "iterations": 5,
+  "train_count": 0,
+  "validation_count": 0,
+  "learning_rate": 0.00054,
+  "resume": "17/seed-5.bin",
+  "rollout": false
+}

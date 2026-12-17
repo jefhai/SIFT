@@ -1,0 +1,12 @@
+{
+  "version": 17,
+  "seed": 197303,
+  "width": 10,
+  "proposals": 0,
+  "iterations": 5,
+  "train_count": 0,
+  "validation_count": 0,
+  "learning_rate": 9e-06,
+  "resume": "1/winner.bin",
+  "rollout": false
+}

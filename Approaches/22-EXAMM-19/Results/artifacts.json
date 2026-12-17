@@ -1,0 +1,11 @@
+{
+  "Auger19.compute": "f9a07b005d90eaaa1b89650591154e6940b9d10462b6fc2a7d6dd3e6bf4fb717",
+  "Auger19Net.cginc": "6b784e944cac3ca65cebfc7bef8625f51989c25f5bb79e85172a8fabbd62474f",
+  "Game19.compute": "78d810e6ea40494411e30dc674d8da50c2fd53999d0f7726bbf6d45e7bb6bf15",
+  "Train/winner.bin": "97f585326c9e709d07ad566149184b2dd2bf14a3928d92b44d7f5e4fb58af275",
+  "Train/Cell.hlsl": "6b784e944cac3ca65cebfc7bef8625f51989c25f5bb79e85172a8fabbd62474f",
+  "Train/Initial/winner.bin": "4fcb7b9ea4010b06d53ace1b247513eb984bf2bbc6e578043d1b4c82665a5697",
+  "auger19.js": "dce4ff465f9585a9b7b375db946ac9ca8775d5057b50f5014996556afa81836f",
+  "solver/auger19.wgsl": "28ae8e359350e2dfbff951929f837e41ce950fd6cff2238514009bba731ba7ed",
+  "solver/game19.wgsl": "2d6970d5c63b9e90e5f34a299c6026311bfbb4e81701bba6590710af18e5719f"
+}

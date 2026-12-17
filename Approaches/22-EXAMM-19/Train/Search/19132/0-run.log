@@ -1,0 +1,3 @@
+Gradient peak 0.330381 max abs error 2.25183e-10
+diff 8.04912e-16 valid 0.218931 actual 0.218931 native reread 0.218931
+score 0.05473267787 reset 0.1405469462 native_diff 8.049116929e-16 hidden 9 params 168

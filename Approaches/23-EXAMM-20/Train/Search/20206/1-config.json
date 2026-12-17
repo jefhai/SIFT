@@ -1,0 +1,12 @@
+{
+  "version": 17,
+  "seed": 21206,
+  "width": 6,
+  "proposals": 0,
+  "iterations": 6,
+  "train_count": 0,
+  "validation_count": 0,
+  "learning_rate": 0.00043,
+  "resume": "Fit/20206/0/winner.bin",
+  "rollout": false
+}

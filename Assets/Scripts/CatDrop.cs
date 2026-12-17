@@ -18,7 +18,7 @@ public partial class Studio
         ("EXAMM10",1,"EXAMM - 10 · DEM"),
         ("EXAMM11",1,"EXAMM - 11"), ("EXAMM12",1,"EXAMM - 12"),
         ("EXAMM13",1,"EXAMM - 13"), ("EXAMM14",1,"EXAMM - 14"),
-        ("EXAMM16",1,"EXAMM - 16"), ("EXAMM17",1,"EXAMM - 17"), ("EXAMM18",1,"EXAMM - 18")
+        ("EXAMM16",1,"EXAMM - 16"), ("EXAMM17",1,"EXAMM - 17"), ("EXAMM18",1,"EXAMM - 18"), ("EXAMM19",1,"EXAMM - 19"), ("EXAMM20",1,"EXAMM - 20")
     };
     static readonly Pose parkedTool=new Pose{y=.85f,slats=12};
     static int catModel;
