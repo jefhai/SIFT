@@ -4,6 +4,7 @@
 #pragma kernel Survey
 #pragma kernel Resolve
 #pragma kernel Pour
+#pragma kernel Toss
 
 StructuredBuffer<float4> _Points;
 RWStructuredBuffer<uint> _Cells;
@@ -87,4 +88,20 @@ void Pour(uint i:SV_DispatchThreadID){
         }
     }
     _Moved[i]=float4(p,q.w);
+}
+// Launch above the liner before fanning out. The original deposit stays intact.
+[numthreads(256,1,1)]
+void Toss(uint i:SV_DispatchThreadID){
+    if(i>=_Count)return;
+    float4 q=_Points[i];
+    float t=max(0,_TimePour-.072*noise(i+119));
+    float speed=2.08+.32*noise(i+711);
+    float peak=speed/9.80665;
+    float fall=max(0,t-peak);
+    t-=.14*fall*fall/peak;
+    float h=max(0,t*(speed-4.903325*t));
+    float a=6.2831853*noise(i+921);
+    q.xz+=float2(cos(a),sin(a))*(.071*noise(i+103)*smoothstep(.17,.292,h));
+    q.y+=h;
+    _Moved[i]=q;
 }

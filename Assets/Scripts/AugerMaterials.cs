@@ -1,7 +1,9 @@
 using UnityEngine;
 
 public partial class Studio {
-    bool auger17=true,augerMat=true;
+    int augerVersion=17;
+    bool augerMulti=>augerVersion>=17;
+    bool augerMat=true;
     int augerContact;
     static readonly string[] augerContacts={
         "Grain to grain","Basin","Pipe","Blade + shaft","Floor","Rubber mat"
@@ -18,14 +20,17 @@ public partial class Studio {
     };
     readonly float[] augerStiffness={36,36,48,70,52,14};
 
-    void AugerMaterialSettings(float x,float y){
+    void AugerMaterialSettings(float x,float y,bool game=false){
+        string ContactName(int i)=>game?(i==1?"Litter box":i==3?"Scoop":augerContacts[i]):augerContacts[i];
         bool picking=augerPanel==AugerPanel.Contact;
         Say(x,y,100,42,"Contact",17,Muted,bold);
-        if(Button(x+94,y,288,42,augerContacts[augerContact]+"   ▾",true))
+        if(Button(x+94,y,288,42,ContactName(augerContact)+"   ▾",true))
             augerPanel=picking?AugerPanel.Friction:AugerPanel.Contact;
         if(augerPanel==AugerPanel.Contact){
             for(int i=0;i<augerContacts.Length;i++){
-                if(!Button(x+94,y+48+i*45,288,42,augerContacts[i],i==augerContact))continue;
+                if(game && i!=0 && i!=1 && (i!=3 || mode!="Cleanup"))continue;
+                int row=game && i==3?2:i;
+                if(!Button(x+94,y+48+row*45,288,42,ContactName(i),i==augerContact))continue;
                 augerContact=i;
                 augerPanel=AugerPanel.Friction;
             }

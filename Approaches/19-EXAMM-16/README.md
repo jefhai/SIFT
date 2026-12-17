@@ -1,5 +1,9 @@
 # EXAMM‑16 · friction as a material input
 
+> **Active model · CPU EXAMM.** The friction cell now comes from [native EXACT](../NativeContacts/README.md). [Genome 249](Train/Native/winner.json) has 16 hidden nodes, 257 active parameters and four recurrent values. [The shader](Train/Native/FrictionNet.hlsl) uses the evolved connections. The EXAMM‑13 motion backbone stays frozen. The 550-window audit gave 0.383 mm position RMSE and 0.728 mm end-position RMSE. See the [audit](Train/Native/audit.json) and [training command](../NativeContacts/README.md#reproduction).
+>
+> The earlier training scripts, results and weights outside `Train/Native` are historical. They remain available for reproducibility.
+
 EXAMM‑16 adds a trained recurrent contact response to [EXAMM‑13](../16-EXAMM-13). It runs as a separate native Windows DLL and D3D11 scene. The experiment asks whether one set of weights can predict sliding and rotation across different materials. All results here are synthetic. The preset values have no measured calibration to a particular brand of litter.
 
 ## Try it
@@ -15,13 +19,13 @@ From the SIFT desktop menu choose **EXAMM – 16** or press **F11**. Open **Fric
 
 ## What runs on the GPU
 
-The frozen EXAMM‑13 backbone proposes translation using its existing motion, support, air and message networks. The new [contact branch](Friction.hlsl) receives material values, contact type, compression, approach speed, slip, rotational speed, alignment and four recurrent values. A 16-unit tanh layer predicts four bounded gains for tangential velocity and spin updates. Its first four activations become the next recurrent state. [The generated weights](Train/FrictionNet.hlsl) are shared across grains. Training used supervised width selection and rollout fitting. We kept the inherited EXAMM‑13 networks fixed and did not run a new evolutionary search.
+The frozen EXAMM‑13 backbone proposes translation using its existing motion, support, air and message networks. The new [contact branch](Friction.hlsl) receives material values, contact type, compression, approach speed, slip, rotational speed, alignment and four recurrent values. The current recurrent tanh network predicts four bounded gains for tangential velocity and spin updates. The recurrent state follows the delayed edges in the [evolved graph](Train/Native/winner.json).
 
 The DLL handles scheduling and material values. Shader code finds neighbors and boundaries, transforms into contact coordinates, applies the learned gains with reduced-mass weighting and integrates motion. There is no runtime Coulomb friction solve. Unity renders the state and provides controls.
 
 This is a reduced model. Each moving grain tracks a single friction contact per sample, preferring a surface within 0.012 mm and otherwise the closest eligible grain. Peer IDs and coarse floor, scoop and rim keys determine when to reset contact history. Rotation is stored as angular velocity times radius. Sleep follows the original motion decision and clears spin. Contact choices need not be reciprocal. Multi-contact torque balance, energy conservation and exact sticking are not guaranteed. Storage increases by three float4 buffers per grain, about 88.8 MB at full count.
 
-## Local contact results
+## Historical local contact results
 
 The [data guide](Data/README.md) describes the 400 Hz fixtures. We tried widths 8, 12 and 16 with a teacher-forced stage followed by autoregressive rollouts. The first 330 development cases showed excessive sensitivity when static friction changed at fixed sliding friction. We added paired training and selected update 1,650 of 1,800 using [validation](Results/refine.csv). The [sensitivity check](Train/Sensitivity.md) found fewer false responses, with a small decline in detected effects.
 
@@ -49,7 +53,7 @@ All nine runs passed initial-state, sample-count, finiteness and radius checks. 
 
 An earlier implementation let residual spin wake inactive grains and took about 141 ms per frame. We rejected it. The current build keeps EXAMM‑13’s sleep decision. The next physics test should train on simultaneous contacts under sustained loads, then repeat the overlap measurements and compare against independent bulk measurements.
 
-## Reproduce
+## Reproduce the historical baseline
 
 From this folder with Python, NumPy and CPU PyTorch, run the following commands. The frozen model allows the last three checks without retraining. Fitting overwrites generated weights, shader code and metrics.
 

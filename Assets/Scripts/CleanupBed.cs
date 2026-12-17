@@ -10,10 +10,13 @@ internal sealed class CleanupBed : IDisposable
     readonly ComputeShader shader;
     readonly Material shade=new Material(Resources.Load<Shader>("CleanupShadows"));
     readonly Vector4[] contacts=new Vector4[32],axes=new Vector4[32];
-    readonly int clear,survey,resolve,pour;
+    readonly int clear,survey,resolve,pour,toss;
     readonly ComputeBuffer cells=new ComputeBuffer(7000*22,4),report=new ComputeBuffer(7002,4);
     readonly float[] surface=new float[7000];
     readonly List<ComputeBuffer> spills=new List<ComputeBuffer>();
+    // Retain each bin load's scratch buffer for airborne positions.
+    readonly Dictionary<ComputeBuffer,ComputeBuffer> airborne=new Dictionary<ComputeBuffer,ComputeBuffer>();
+    bool flying;
     ComputeBuffer local,cargo;
     AsyncGPUReadbackRequest readback;
     bool pending,first=true;
@@ -23,7 +26,7 @@ internal sealed class CleanupBed : IDisposable
     public CleanupBed(){
         shader=UnityEngine.Object.Instantiate(Resources.Load<ComputeShader>("CleanupBed"));
         clear=shader.FindKernel("Clear");survey=shader.FindKernel("Survey");
-        resolve=shader.FindKernel("Resolve");pour=shader.FindKernel("Pour");
+        resolve=shader.FindKernel("Resolve");pour=shader.FindKernel("Pour");toss=shader.FindKernel("Toss");
         foreach(int k in new[]{clear,survey,resolve}){
             shader.SetBuffer(k,"_Cells",cells);
             shader.SetBuffer(k,"_Report",report);
@@ -44,11 +47,11 @@ internal sealed class CleanupBed : IDisposable
     }
     public void Sample(ScenePhysics scene,Pose p){
         if(pending)return;
-        shader.SetInt("_Count",scene.Count);
+        shader.SetInt("_Count",scene.BufferCount);
         shader.SetMatrix("_Local",Matrix4x4.TRS(p.position,p.rotation,Vector3.one).inverse);
         shader.SetBuffer(survey,"_Points",scene.Data);
         shader.Dispatch(clear,(7000*22+255)/256,1,1);
-        shader.Dispatch(survey,(scene.Count+255)/256,1,1);
+        shader.Dispatch(survey,(scene.BufferCount+255)/256,1,1);
         shader.Dispatch(resolve,(7000+127)/128,1,1);
         readback=AsyncGPUReadback.Request(report);pending=true;
     }
@@ -84,8 +87,22 @@ internal sealed class CleanupBed : IDisposable
         shader.SetFloat("_TimePour",seconds);
         shader.Dispatch(pour,(cargo.count+255)/256,1,1);
     }
-    public void Deposit(){
-        if(cargo!=null)spills.Add(cargo);
+    public void Toss(float seconds){
+        flying=seconds>=0;
+        if(!flying)return;
+        shader.SetFloat("_TimePour",seconds);
+        foreach(var batch in airborne){
+            shader.SetInt("_Count",batch.Key.count);
+            shader.SetBuffer(toss,"_Points",batch.Key);
+            shader.SetBuffer(toss,"_Moved",batch.Value);
+            shader.Dispatch(toss,(batch.Key.count+255)/256,1,1);
+        }
+    }
+    public void Deposit(bool dish){
+        if(cargo!=null){
+            spills.Add(cargo);
+            if(!dish){airborne.Add(cargo,local);local=null;}
+        }
         cargo=null;local?.Release();local=null;
     }
     readonly MaterialPropertyBlock grains=new MaterialPropertyBlock();
@@ -99,9 +116,9 @@ internal sealed class CleanupBed : IDisposable
             grains.SetBuffer("_Grains",data);
             Graphics.RenderPrimitives(rp,MeshTopology.Triangles,count*6);
         }
-        Bed(scene.Data,scene.Count);
+        Bed(scene.Data,scene.BufferCount);
         if(cargo!=null)Bed(cargo,cargo.count);
-        foreach(var s in spills)Bed(s,s.count);
+        foreach(var s in spills)Bed(flying && airborne.TryGetValue(s,out var air)?air:s,s.count);
     }
     public void Shadows(Camera camera,CleanupPiece[] items,Vector3 bin,Vector3 dish,Pose scoop){
         int n=0;
@@ -141,6 +158,7 @@ internal sealed class CleanupBed : IDisposable
         if(pending && !readback.done)readback.WaitForCompletion();
         cells.Release();report.Release();local?.Release();cargo?.Release();
         foreach(var s in spills)s.Release();
+        foreach(var s in airborne.Values)s.Release();
         UnityEngine.Object.Destroy(shader);UnityEngine.Object.Destroy(shade);
     }
 }

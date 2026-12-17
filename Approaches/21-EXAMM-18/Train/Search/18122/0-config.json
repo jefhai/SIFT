@@ -1,0 +1,12 @@
+{
+  "version": 17,
+  "seed": 18222,
+  "width": 7,
+  "proposals": 0,
+  "iterations": 4,
+  "train_count": 0,
+  "validation_count": 0,
+  "learning_rate": 0.002,
+  "resume": "Search/18122/winner.bin",
+  "rollout": false
+}

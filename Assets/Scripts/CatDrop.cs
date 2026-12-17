@@ -17,7 +17,8 @@ public partial class Studio
         ("EXAMM9",1,"EXAMM - 9"), ("EXAMM10",0,"EXAMM - 10 · Hybrid"),
         ("EXAMM10",1,"EXAMM - 10 · DEM"),
         ("EXAMM11",1,"EXAMM - 11"), ("EXAMM12",1,"EXAMM - 12"),
-        ("EXAMM13",1,"EXAMM - 13"), ("EXAMM14",1,"EXAMM - 14")
+        ("EXAMM13",1,"EXAMM - 13"), ("EXAMM14",1,"EXAMM - 14"),
+        ("EXAMM16",1,"EXAMM - 16"), ("EXAMM17",1,"EXAMM - 17"), ("EXAMM18",1,"EXAMM - 18")
     };
     static readonly Pose parkedTool=new Pose{y=.85f,slats=12};
     static int catModel;
@@ -66,6 +67,7 @@ public partial class Studio
         ResetCats(catModel);
     }
     void ResetCats(int index){
+        gameMaterialsOpen=false;
         catModel=index;
         catList=0;changeCatModel=-1;
         presenting=-1;nextCoat=0;droppedCats=0;flightTicks=0;
@@ -76,6 +78,7 @@ public partial class Studio
         var model=catModels[catModel];
         try{
             scene=new ScenePhysics(model.id,parkedTool,model.variant,emptyTray:true);
+            ApplyGameMaterials();
             scene.UseShortSteps(true);
             scene.UseLearned(true);
             pileBlock.SetBuffer("_Grains",scene.Data);
@@ -202,7 +205,7 @@ public partial class Studio
         }
         CatCamera(dt);
         if(!catCheck){
-            bool blocked=catList!=0 || paused || failure!=null || OverUI() || frameNo<2;
+            bool blocked=gameMaterialsOpen || catList!=0 || paused || failure!=null || OverUI() || frameNo<2;
             bool pressed=Input.GetMouseButtonDown(0),down=Input.GetMouseButton(0);
             if(cord.Tick(dt,Input.mousePosition,pressed,down,blocked))PullCat();
             if(festiveCord.Tick(dt,Input.mousePosition,pressed,down,blocked))PullFestive();

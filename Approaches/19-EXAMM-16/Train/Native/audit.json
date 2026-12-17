@@ -1,0 +1,36 @@
+{
+  "exact": "16c19994e5cab1869fd50ec7b2a78edc62af8b32",
+  "candidate_count": 1024,
+  "eligible": 613,
+  "eligible_topologies": 517,
+  "chosen": "Final/16090/pass1",
+  "genome_id": 249,
+  "state_words": 4,
+  "parameters": 257,
+  "prediction_max_absolute_error": 1.3600232051658168e-15,
+  "genome_sha256": "d822b0cb9145f8691acdcdc9250bf6ee0bb284a192e357636a58930c259eb094",
+  "test": {
+    "velocity_mm_s": 8.783962983992813,
+    "spin_mm_s": 13.559130776563569,
+    "position_mm": 0.39968693057389393,
+    "final_position_mm": 0.7716706869545874
+  },
+  "reset": {
+    "velocity_mm_s": 24.800056102605627,
+    "spin_mm_s": 33.90028535928907,
+    "position_mm": 1.1833818337522284,
+    "final_position_mm": 2.4161435938039526
+  },
+  "fixed_material": {
+    "velocity_mm_s": 57.14751167506978,
+    "spin_mm_s": 69.9481107434625,
+    "position_mm": 3.109186662247424,
+    "final_position_mm": 5.859356487765599
+  },
+  "independent_audit": {
+    "velocity_mm_s": 7.949621916923378,
+    "spin_mm_s": 12.424877214456146,
+    "position_mm": 0.3832598242276421,
+    "final_position_mm": 0.7284526198612195
+  }
+}

@@ -2,6 +2,7 @@
 from pathlib import Path
 import csv
 import math
+import argparse
 
 root = Path(__file__).resolve().parent
 def load(file):
@@ -15,10 +16,15 @@ def lookup(rows, case, surface, t):
     return row
 
 def main():
-    gpu = [r for r in load('Results/gpu.csv') if r['model'] == 'EXAMM-17']
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--historical', action='store_true', help='Check the archived pre-EXACT measurements.')
+    parser.add_argument('--results', type=Path, help='Read a different directory of three measurement CSVs.')
+    args = parser.parse_args()
+    results = args.results.resolve() if args.results else (root / ('Results' if args.historical else 'Train/Native/Results'))
+    gpu = [r for r in load(results / 'gpu.csv') if r['model'] == 'EXAMM-17']
     dem = [r for r in load('Reference/dem.csv') if int(r['hz']) == 24000 and float(r['kScale']) == 1]
-    impact = load('Results/impact.csv')
-    bed = load('Results/bed.csv')
+    impact = load(results / 'impact.csv')
+    bed = load(results / 'bed.csv')
     if len({r['wgsl_sha256'] for r in impact+bed}) != 1 or len(impact) != 24:
         raise ValueError('Missing or inconsistent surface and bed runs')
     errors = []

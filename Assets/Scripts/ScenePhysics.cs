@@ -110,11 +110,22 @@ public sealed class ScenePhysics : IDisposable {
     public double Kilograms => mass==null ? 8.35780756 : mass(world);
     public ComputeBuffer Data=>grains;
     public const int FullCount=1850398;
-    public bool Full=>queue!=null;
+    GameContacts game;
+    public bool Full=>queue!=null || game!=null;
+    public int BufferCount=>game?.Length??Count;
+    public void SetGameMaterials(Vector4 friction,Vector4[] profiles,float[] stiffness){
+        game?.SetMaterials(friction,profiles,stiffness);
+    }
     public ScenePhysics(string name,Pose pose,int variant=0,bool emptyTray=false,bool cleanup=false){
         try{
-            if(cleanup && (name!="Grain" || emptyTray))throw new ArgumentException("Cleanup requires a full Grain bed");
             string root=Path.Combine(Application.streamingAssetsPath,"Approaches");
+            if((emptyTray || cleanup) && (name=="EXAMM16" || name=="EXAMM17" || name=="EXAMM18")){
+                grains=new ComputeBuffer(FullCount,16);
+                game=new GameContacts(grains,name,emptyTray,root,pose);
+                Count=game.Length;
+                return;
+            }
+            if(cleanup && (name!="Grain" || emptyTray))throw new ArgumentException("Unsupported cleanup model");
             if(name=="Lab"){
                 // A static slice from the same granular bed keeps the menu light.
                 Count=398000;
@@ -211,8 +222,16 @@ public sealed class ScenePhysics : IDisposable {
             Debug.Log(emptyTray?$"SIFT | empty tray with {fileName}":$"SIFT | loaded {fileName}, {Count} display particles, {Kilograms:F6} kg");
         }catch{Dispose();throw;}
     }
-    public void Extract(Pose basket)=>Submit(extract(world,ref basket));
+    public void Extract(Pose basket){
+        if(game!=null)game.Extract(basket);
+        else Submit(extract(world,ref basket));
+    }
     public bool TryCollect(out Vector4[] removed){
+        if(game!=null){
+            if(!game.TryCollect(out removed))return false;
+            Count-=removed.Length;
+            return true;
+        }
         removed=null;
         int n=active(world);
         if(n==-1)return false;
@@ -227,6 +246,7 @@ public sealed class ScenePhysics : IDisposable {
         return true;
     }
     public void Drop(int offset,Vector4[] points){
+        if(game!=null){game.Drop(grains,offset,points);Count=game.Length;return;}
         if(insert==null || world==IntPtr.Zero)throw new InvalidOperationException("No empty-tray solver");
         var source=GCHandle.Alloc(points,GCHandleType.Pinned);
         IntPtr packet;
@@ -254,6 +274,7 @@ public sealed class ScenePhysics : IDisposable {
         Graphics.ExecuteCommandBuffer(events);
     }
     public void Advance(Pose pose,int steps){
+        if(game!=null){game.Advance(pose,steps);return;}
         if(Full){
             Submit(queue(world,ref pose,steps));
         }else if(tick!=null){
@@ -287,6 +308,7 @@ public sealed class ScenePhysics : IDisposable {
         Debug.Log($"SIFT | checked {Count} grains, {Kilograms:F6} kg, {lifted} above 75 mm, mean {mean*1000/Count:F2} mm, top {top*1000:F2} mm");
     }
     public void Dispose(){
+        game?.Dispose();game=null;
         if(world!=IntPtr.Zero){release(world);world=IntPtr.Zero;}
         if(pin.IsAllocated)pin.Free();
         events?.Release();events=null;

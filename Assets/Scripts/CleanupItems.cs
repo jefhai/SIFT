@@ -352,14 +352,56 @@ internal static class CleanupItems
             m.Turn(steel,Vector3.zero,Y,32,(1.67f,1.58f),(2.21f,1.58f),(2.1f,1.8f),(1.67f,1.8f));
     }
 
+    static void Starfish(Model m)
+    {
+        int skin=m.Paint("Tangerine",0xFF6414,.26f), dots=m.Paint("Apricot",0xFFCB67,.34f);
+        // Rounded rays taper away from a raised central disc.
+        m.Loft(skin,120,25,(j,i)=>{
+            float a=Tau*i/120, b=Pi*j/24-Pi*.5f;
+            float lobe=.5f+.5f*Cos(5*a);
+            float radius=(10+13*lobe*lobe)*Cos(b);
+            return Axis(-a)*radius+Y*(5*Sin(b)*(1-.40f*lobe*Cos(b)));
+        });
+        for(int arm=0;arm<5;arm++){
+            float a=Tau*arm/5;
+            for(int j=0;j<5;j++){
+                float r=4+j*3.6f, t=r/23, h=5*(float)Math.Sqrt(1-t*t)*(1-.4f*t);
+                float size=1.28f-.14f*j;
+                m.Oval(dots,Axis(a)*r+Y*h,size,size*.63f,size);
+            }
+        }
+        m.Oval(dots,Y*5,1.6f,.85f,1.6f);
+    }
+    static void Shovel(Model m)
+    {
+        int blue=m.Paint("Pool blue",0x009BD9,.61f),grip=m.Paint("Sunshine",0xFFCE21,.53f);
+        // A cupped blade with rolled shoulders and a thin cutting edge.
+        float[] x={-29,-28,-26,-20,-12,-8,-5,-3,-2};
+        float[] w={0,9,11.3f,11.5f,11,9,6,3,0};
+        m.Loft(blue,48,x.Length,(j,i)=>{
+            float a=Tau*i/48, z=w[j]*Sin(a);
+            float rise=(j<3?j*.4f:1)*.042f*z*z;
+            return V(x[j],-3+.014f*(x[j]+20)*(x[j]+20)+rise+w[j]*.08f*Cos(a),z);
+        });
+        m.Rod(blue,V(-12,-1,0),V(15,2,0),2.1f,20);
+        m.Rod(grip,V(9,1.4f,0),V(15,2,0),2.55f,20);
+        for(int side=-1;side<=1;side+=2){
+            m.Rod(grip,V(14,2,0),V(24,2,side*7),1.45f,16);
+            m.Oval(grip,V(24,2,side*7),2,2,2);
+        }
+        m.Rod(grip,V(24,2,-7),V(24,2,7),2.1f,20);
+    }
+
     public static GameObject Make(int kind)
     {
-        if (kind<0 || kind>9) throw new ArgumentOutOfRangeException(nameof(kind));
+        if (kind<0 || kind>11) throw new ArgumentOutOfRangeException(nameof(kind));
         var m=new Model();
         if (kind<=3) { Dropping(m,kind); return m.Bake("Dropping "+(kind+1),V(43,17,22)); }
         if (kind==4) { Coin(m); return m.Bake("Paw doubloon",V(31,5,31)); }
         if (kind==5) { Fish(m); return m.Bake("Coral fish",V(52,16,25)); }
         if (kind==6) { Watch(m); return m.Bake("Tide watch",Vector3.zero); }
+        if(kind==10){ Starfish(m); return m.Bake("Sunset starfish",V(44,11,43)); }
+        if(kind==11){ Shovel(m); return m.Bake("Beach spade",V(56,10,23)); }
         Strap(m,kind);
         return m.Bake(kind==7?"Strap link":kind==8?"Buckle":"Strap tip",V(9,3.5f,16));
     }

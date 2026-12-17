@@ -12,17 +12,22 @@ internal sealed class CleanupPiece : System.IDisposable
     internal Vector3 Center=>body.transform.position;
     internal Quaternion Rotation=>body.transform.rotation;
     internal bool treasure=>id>=4;
-    internal string Label=>id<4?"Cat poop":id==4?"Gold coin":id==5?"Fish":"Wristwatch";
+    internal string Label=>id<4?"Cat poop":id==4?"Gold coin":id==5?"Fish":id==6?"Wristwatch":id==7?"Starfish":"Beach shovel";
     readonly Band[] bands;
     float vy;
     public float PinError=>bands==null?0:Mathf.Max(bands[0].PinError,bands[1].PinError);
     public float Flex=>bands==null?0:Mathf.Max(bands[0].Flex,bands[1].Flex);
 
+    // Sink the middle of each clump below the surveyed surface and bury one end.
+    static readonly float[] rolls={17,-14,19,-16};
+    Quaternion RestRotation=>Quaternion.Euler(0,yaw,0)*Quaternion.AngleAxis(id<4?rolls[id]:0,Vector3.forward);
+    float RestHeight(float surface)=>id<4?Mathf.Max(half,surface-.0022f):
+        surface+half-Mathf.Min(.72f*half,.55f*surface);
     public CleanupPiece(int index,Vector2 xz,float angle){
         id=index;yaw=angle;
-        half=id<4?.0085f:id==4?.0025f:id==5?.008f:.0046f;
-        body=CleanupItems.Make(index);
-        body.transform.SetPositionAndRotation(new Vector3(xz.x,.05f+half,xz.y),Quaternion.Euler(0,yaw,0));
+        half=id<4?.0085f:id==4?.0025f:id==5?.008f:id==6?.0046f:id==7?.0055f:.005f;
+        body=CleanupItems.Make(index<7?index:index+3); // Mesh IDs 7–9 belong to the strap.
+        body.transform.SetPositionAndRotation(new Vector3(xz.x,RestHeight(.05f),xz.y),RestRotation);
         if(index==6)bands=new[]{new Band(-1,body.transform),new Band(1,body.transform)};
     }
     public void Rest(CleanupBed bed,float dt){
@@ -35,13 +40,13 @@ internal sealed class CleanupPiece : System.IDisposable
         // Combine contacts across the footprint so a hole under a single
         // corner cannot drag the whole object down. Follow genuine excavations.
         float baseY=Mathf.Max((west+east+south+north)*.25f,middle);
-        float target=baseY+half-(id==4?.0002f:.0006f);
+        float target=RestHeight(baseY);
         vy-=9.80665f*dt;
         p.y+=vy*dt;
         if(p.y<=target){p.y=target;vy=0;}
         var tilt=Quaternion.FromToRotation(Vector3.up,
             new Vector3(Mathf.Clamp((west-east)/(2*x),-.2f,.2f),1,Mathf.Clamp((south-north)/.018f,-.2f,.2f)));
-        body.transform.SetPositionAndRotation(p,Quaternion.Slerp(Rotation,tilt*Quaternion.Euler(0,yaw,0),1-Mathf.Exp(-12*dt)));
+        body.transform.SetPositionAndRotation(p,Quaternion.Slerp(Rotation,tilt*RestRotation,1-Mathf.Exp(-12*dt)));
     }
     public void Place(Vector3 center,Quaternion q){
         body.transform.SetPositionAndRotation(center,q);
@@ -115,6 +120,11 @@ internal sealed class CleanupPiece : System.IDisposable
                         float raw=Mathf.Atan2(Vector3.Dot(d,up),Vector3.Dot(d,axis));
                         float angle=bend+Mathf.Clamp(Mathf.DeltaAngle(bend*Mathf.Rad2Deg,raw*Mathf.Rad2Deg)*Mathf.Deg2Rad,-.79f,.79f);
                         bend=Mathf.Clamp(angle,-1.55f,1.55f);
+                        if(bed==null && Vector3.Dot(up,normal)>.99999f){
+                            float room=Vector3.Dot(pins[j-1]-plane,normal)-.0034f;
+                            float lower=Mathf.Asin(Mathf.Clamp(-room/length,-1,1));
+                            bend=Mathf.Max(bend,Mathf.Max(lower,j<N?-.79f:-1.55f));
+                        }
                         pins[j]=pins[j-1]+length*(Mathf.Cos(bend)*axis+Mathf.Sin(bend)*up);
                     }
                 }

@@ -47,13 +47,19 @@ public partial class Studio {
     }
     void CleanupUI(){
         if(Button(24,23,114,61,"‹   Scenes"))Switch("Lab");
-        Box(148,23,172,61,Ink,13);
-        Box(165,47,12,12,Orange,6);
-        Say(188,22,132,61,"Poop Patrol",19,Paper,bold);
+        var selector=new Rect(148,23,172,61);
+        Box(148,23,172,61,Hit(selector)?Sea:Ink,13);
+        Say(164,28,136,20,"AI MODEL",13,Paper,bold);
+        Say(164,46,146,31,cleanupLabels[cleanupModel]+"   ▾",18,Paper,bold);
+        if(Press(selector)){
+            cleanupList=!cleanupList;
+            gameMaterialsOpen=false;
+        }
+        if(HasGameMaterials)GameMaterialButton(Width-178,94);
         float w=Mathf.Min(180,(Width-607)/4);
         CleanStat(330,w,"SCORE",points.ToString("N0"),Ink);
         CleanStat(340+w,w,"CLEANED",$"{cleaned} / 4",Ink);
-        CleanStat(350+2*w,w,"TREASURES",$"{rescued} / 3",Sea);
+        CleanStat(350+2*w,w,"TREASURES",$"{rescued} / {TotalItems-4}",Sea);
         CleanStat(360+3*w,w,"LITTER LOST",$"{lostGrams:F1} g",lostGrams>0?Hex(0xB74A27):Ink);
         if(Button(Width-230,23,104,61,paused?"Resume":"Pause",paused))paused=!paused;
         if(Button(Width-116,23,92,61,"Reset"))resetCleanup=true;
@@ -82,7 +88,7 @@ public partial class Studio {
         if(sweep==Sweep.Won){
             Box(Width/2-382,y-24,764,90,Ink,18);
             Say(Width/2-357,y-18,530,44,$"All clean!    {points:N0} points",26,Paper,bold);
-            Say(Width/2-357,y+21,570,31,$"3 treasures saved    ·    {lostGrams:F1} g lost    ·    {scene.Count:N0} grains kept",16,Paper);
+            Say(Width/2-357,y+21,570,31,$"{rescued} treasures saved    ·    {lostGrams:F1} g lost    ·    {scene.Count:N0} grains kept",16,Paper);
             if(Button(Width/2+192,y-6,166,54,"Play again"))resetCleanup=true;
             return;
         }

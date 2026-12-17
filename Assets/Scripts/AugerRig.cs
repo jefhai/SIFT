@@ -20,6 +20,9 @@ internal sealed class AugerRig : System.IDisposable
     {
         Basin();
         mat = RubberMat();
+        // Keep the mat in the room frame when tipping the tub and conveyor.
+        root.transform.SetPositionAndRotation(AugerSeed.Lift,AugerSeed.Tilt);
+        mat.transform.SetPositionAndRotation(new Vector3(.47f,-.006f,0),Quaternion.identity);
         var line = new GameObject("Inclined conveyor").transform;
         line.SetParent(root.transform, false);
         line.localPosition = new Vector3(-.055f, .0255f, 0);

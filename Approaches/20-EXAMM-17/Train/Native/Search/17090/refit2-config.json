@@ -1,0 +1,12 @@
+{
+  "version": 17,
+  "seed": 18090,
+  "width": 12,
+  "proposals": 0,
+  "iterations": 3,
+  "train_count": 0,
+  "validation_count": 0,
+  "learning_rate": 0.001,
+  "resume": "Fit/17090/refit1/winner.bin",
+  "rollout": false
+}

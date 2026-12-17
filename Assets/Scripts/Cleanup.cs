@@ -4,14 +4,22 @@ using UnityEngine;
 public partial class Studio
 {
     enum Sweep { Aim, Approach, Dip, Slide, Lift, Ready, Sift, Extract, Carry, Tip, Return, Won }
-    const int TotalItems=7, CleanupSlats=14;
+    const int TotalItems=9, CleanupSlats=14;
     static readonly Vector3 BinBase=new Vector3(.384f,-.011f,.063f), DishBase=new Vector3(.385f,-.011f,-.11f);
     static readonly Vector2[] spots={
-        new Vector2(-.154f,.081f),new Vector2(.151f,-.072f),
-        new Vector2(.159f,.079f),new Vector2(-.151f,-.076f),
-        new Vector2(-.051f,.068f),new Vector2(.054f,.071f),new Vector2(.002f,-.066f)
+        new Vector2(-.173f,.101f),new Vector2(.076f,-.097f),
+        new Vector2(.160f,.061f),new Vector2(-.177f,-.097f),
+        new Vector2(-.051f,.081f),new Vector2(.063f,.105f),new Vector2(-.050f,-.087f),
+        new Vector2(-.092f,-.001f),new Vector2(.161f,-.034f)
     };
-    static readonly float[] angles={21,-29,37,-16,0,18,-8};
+    // Approach from the open centre without crossing any neighbouring pickup.
+    static readonly float[] entryYaw={.0868f,2.9703f,.9368f,3.0807f,-.9731f,-.0243f,-2.1837f,-1.6288f,2.0146f};
+    static readonly float[] angles={21,-29,37,-16,0,18,-8,14,-32};
+    static readonly Vector3[] dishSlots={
+        new Vector3(-.066f,.008f,.019f),new Vector3(-.016f,.008f,.019f),
+        new Vector3(-.027f,.008f,-.021f),new Vector3(.056f,.008f,.018f),
+        new Vector3(.055f,.008f,-.021f)
+    };
     readonly CleanupPiece[] pieces=new CleanupPiece[TotalItems];
     CleanupBed bed;
     GameObject can,dish;
@@ -61,6 +69,8 @@ public partial class Studio
         ClearPieces();
         scene?.Dispose();scene=null;
         bed?.Dispose();bed=null;
+        tossTime=-1;
+        cleanupList=gameMaterialsOpen=false;
         paused=resetCleanup=sendWhenReady=sifting=attached=false;
         picked=null;sweep=Sweep.Aim;pose=Rack;
         cleaned=rescued=points=lastAward=wasteCount=0;
@@ -69,7 +79,8 @@ public partial class Studio
         accumulator=elapsed=settle=noticeTime=0;
         try{
             bed=new CleanupBed();
-            scene=new ScenePhysics("Grain",parkedTool,cleanup:true);
+            scene=new ScenePhysics(cleanupModels[cleanupModel],parkedTool,cleanup:true);
+            ApplyGameMaterials();
             for(int i=0;i<TotalItems;i++)pieces[i]=new CleanupPiece(i,spots[i],angles[i]);
             bed.Sample(scene,parkedTool);
         }catch(Exception ex){failure=ex.Message;Debug.LogException(ex);}
@@ -107,7 +118,37 @@ public partial class Studio
         }
         return new Bounds(BinBase+Vector3.up*.077f,new Vector3(.19f,.177f,.185f)).IntersectRay(ray);
     }
+    float tossTime=-1;
+    readonly Vector3[] binRest=new Vector3[4];
+    bool Pedal(Vector2 pointer){
+        var pedal=new Bounds(BinBase+new Vector3(0,.013f,-.088f),new Vector3(.066f,.026f,.046f));
+        if(!pedal.IntersectRay(cam.ScreenPointToRay(pointer)))return false;
+        if(tossTime>=0)return true;
+        if(cleaned==0){Note("Drop a clump in the bin first.");return true;}
+        if(sweep==Sweep.Tip || sweep==Sweep.Carry){Note("Wait for the scoop to clear.");return true;}
+        for(int i=0;i<4;i++)binRest[i]=pieces[i].Center;
+        tossTime=0;
+        return true;
+    }
+    void TossContents(float dt){
+        if(tossTime<0)return;
+        tossTime+=dt;
+        for(int i=0;i<4;i++){
+            if(!pieces[i].saved)continue;
+            float t=Mathf.Max(0,tossTime-.015f*i),duration=.45f+.007f*i;
+            // Ease time only after the apex, including the tumble.
+            float fall=Mathf.Max(0,t-duration*.5f);
+            t-=.28f*fall*fall/duration;
+            float h=4.903325f*t*Mathf.Max(0,duration-t);
+            float spread=Mathf.SmoothStep(0,.027f,(h-.17f)/.10f);
+            var offset=new Vector3(i%2==0?-spread:spread,h,i<2?spread:-spread);
+            pieces[i].Place(binRest[i]+offset,Quaternion.AngleAxis(360*Mathf.Min(1,t/duration),new Vector3(1,i*.3f,1)));
+        }
+        if(tossTime>=.64f)tossTime=-1;
+        bed.Toss(tossTime);
+    }
     void Choose(Vector2 pointer){
+        if(Pedal(pointer))return;
         if(sweep==Sweep.Aim){
             int index=ClosestPiece(pointer);
             if(index<0){Note("Click a clump or treasure to scoop it.");return;}
@@ -133,24 +174,32 @@ public partial class Studio
         sweep=next;elapsed=0;fromPose=pose;
     }
     float Blend(float duration)=>Mathf.SmoothStep(0,1,elapsed/duration);
+    static readonly float[] itemReach={.026f,.026f,.026f,.026f,.017f,.030f,.057f,.032f,.032f};
+    float ApproachDistance=>.078f+itemReach[picked.id];
     Pose Stroke(float y,float pitch,float behind){
         Vector2 p=spots[picked.id];
-        bool back=p.y<0;
-        return Tool(p.x,y,p.y+(back?behind:-behind),pitch,back?Mathf.PI:0);
+        float yaw=entryYaw[picked.id];
+        return Tool(p.x-Mathf.Sin(yaw)*behind,y,p.y-Mathf.Cos(yaw)*behind,pitch,yaw);
+    }
+    static Pose CrossRim(Pose a,Pose b,float t){
+        // Lift before swinging the grip across the 116 mm rim.
+        var p=Between(a,b,Mathf.SmoothStep(0,1,(t-.22f)/.56f));
+        float lift=Mathf.SmoothStep(0,1,Mathf.Min(t,1-t)/.28f);
+        p.y=Mathf.Lerp(t<.5f?a.y:b.y,Mathf.Max(.22f,Mathf.Max(a.y,b.y)),lift);
+        return p;
     }
     void ToolMotion(float dt,int ticks){
         elapsed+=dt;
         switch(sweep){
             case Sweep.Aim:case Sweep.Won:break;
             case Sweep.Approach:{
-                float f=Blend(.39f);
-                pose=Between(fromPose,Stroke(.092f,.17f,.079f),f);
-                pose.y+=.138f*Mathf.Sin(f*Mathf.PI);
+                float f=Mathf.Clamp01(elapsed/.56f);
+                pose=CrossRim(fromPose,Stroke(.092f,.17f,ApproachDistance),f);
                 if(f>=1)StartSweep(Sweep.Dip);
                 break;
             }
             case Sweep.Dip:
-                pose=Between(fromPose,Stroke(.033f,.19f,.079f),Blend(.19f));
+                pose=Between(fromPose,Stroke(.033f,.19f,ApproachDistance),Blend(.19f));
                 if(elapsed>=.19f)StartSweep(Sweep.Slide);
                 break;
             case Sweep.Slide:
@@ -198,8 +247,7 @@ public partial class Studio
                     scene.Advance(parkedTool,0);
                     basketLoss=bed.Receive(removed);
                     wasteCount+=removed.Length;
-                    landing=picked.treasure ? DishBase+new Vector3(picked.id==4?-.040f:picked.id==5?.039f:0,
-                        .008f,picked.id==6?-.019f:.018f) :
+                    landing=picked.treasure ? DishBase+dishSlots[picked.id-4] :
                         BinBase+new Vector3(cleaned%2==0?-.021f:.021f,.015f+.005f*cleaned,cleaned<2?.016f:-.014f);
                     StartSweep(Sweep.Carry);
                 }else if(elapsed>6)throw new TimeoutException("Basket transfer timed out");
@@ -216,16 +264,15 @@ public partial class Studio
                 pose=fromPose;pose.pitch=Mathf.Lerp(fromPose.pitch,1.02f,Blend(.22f));
                 bed.Move(pose,landing,picked.treasure,elapsed-.115f);
                 if(elapsed>=.68f){
-                    bed.Deposit();
+                    bed.Deposit(picked.treasure);
                     DepositItem();
                     StartSweep(Sweep.Return);
                 }
                 break;
             }
             case Sweep.Return:{
-                float f=Blend(.52f);
-                pose=Between(fromPose,Rack,f);
-                pose.y+=.123f*Mathf.Sin(f*Mathf.PI);
+                float f=Mathf.Clamp01(elapsed/.68f);
+                pose=CrossRim(fromPose,Rack,f);
                 if(f>=1)StartSweep(cleaned+rescued==TotalItems?Sweep.Won:Sweep.Aim);
                 break;
             }
@@ -262,6 +309,20 @@ public partial class Studio
                 }
             }
             if(piece!=picked || !attached){
+                if(piece==picked && (sweep==Sweep.Slide || sweep==Sweep.Lift)){
+                    Vector3 q=Quaternion.Inverse(pose.rotation)*(piece.Center-pose.position);
+                    float u=Mathf.SmoothStep(0,1,(ApproachDistance-q.z)/.012f);
+                    if(Mathf.Abs(q.x)<.051f && u>0){
+                        var normalUp=pose.rotation*Vector3.up;
+                        var level=pose.rotation*Quaternion.Euler(0,piece.yaw-pose.yaw*Mathf.Rad2Deg,0);
+                        var p=piece.Center;
+                        float rise=(piece.half+.0008f-q.y)/normalUp.y;
+                        p.y=Mathf.Max(Mathf.Max(p.y-9.80665f*dt*dt,bed.Surface(p.x,p.z)+.28f*piece.half),p.y+rise*u);
+                        piece.Place(p,Quaternion.Slerp(piece.Rotation,level,u));
+                        piece.Articulate(dt,null,pose.position+.001f*normalUp,normalUp);
+                        continue;
+                    }
+                }
                 if(!piece.saved)piece.Rest(bed,dt);
                 piece.Articulate(dt,piece.saved?null:bed,DishBase+Vector3.up*.008f,Vector3.up);
                 continue;
@@ -272,17 +333,18 @@ public partial class Studio
             }
             float t=sweep==Sweep.Tip?Mathf.Max(0,elapsed-.14f):0;
             float slide=.5f*7.3f*t*t;
-            var itemCenter=pose.position+pose.rotation*new Vector3(0,piece.half+loadPad,Mathf.Min(.064f,slide));
+            float clear=.066f+itemReach[piece.id];
+            var itemCenter=pose.position+pose.rotation*new Vector3(0,piece.half+loadPad,Mathf.Min(clear,slide));
             var itemRotation=pose.rotation*itemOffset;
             var support=pose.position+pose.rotation*Vector3.up*loadPad;
             var normal=pose.rotation*Vector3.up;
-            if(slide>=.064f){
-                float fall=t-Mathf.Sqrt(.128f/7.3f);
+            if(slide>=clear){
+                float fall=t-Mathf.Sqrt(2*clear/7.3f);
                 float height=Mathf.Clamp((float)basketLoss*.0001f,0,.0055f);
                 var target=landing+Vector3.up*(piece.half+.0002f+height);
                 float f=Mathf.Clamp01(fall/.154f);
                 itemCenter=Vector3.Lerp(itemCenter,target,f);
-                itemCenter.y=Mathf.Max(target.y,pose.y-.05f-.5f*9.80665f*fall*fall);
+                itemCenter.y=Mathf.Max(target.y,itemCenter.y-.5f*9.80665f*fall*fall);
                 itemRotation=Quaternion.Slerp(itemRotation,Quaternion.identity,f);
                 support=landing;normal=Vector3.up;
             }
@@ -305,7 +367,7 @@ public partial class Studio
                 if(!paused){
                     noticeTime-=dt;
                     if(!previewCleanup){
-                        bool ignore=OverUI() || frameNo<2;
+                        bool ignore=cleanupList || gameMaterialsOpen || OverUI() || frameNo<2;
                         hoverPiece=!ignore && sweep==Sweep.Aim?ClosestPiece(Input.mousePosition):-1;
                         if(!ignore && Input.GetMouseButtonDown(0))Choose(Input.mousePosition);
                         if(Input.GetKeyDown(KeyCode.Space))RequestSift();
@@ -316,6 +378,7 @@ public partial class Studio
                     float step=OnTray?ticks/480f:dt;
                     ToolMotion(step,ticks);
                     UpdateObjects(step);
+                    TossContents(dt);
                     if(sweep!=Sweep.Extract && (!bed.HasSurface || ((OnTray || settle>0) && frameNo%3==0)))
                         bed.Sample(scene,OnTray?pose:parkedTool);
                 }

@@ -1,0 +1,12 @@
+{
+  "version": 16,
+  "seed": 16324,
+  "width": 10,
+  "proposals": 0,
+  "iterations": 4,
+  "train_count": 0,
+  "validation_count": 0,
+  "learning_rate": 0.00015,
+  "resume": "Final/16124/pass2/winner.bin",
+  "rollout": true
+}

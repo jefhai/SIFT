@@ -8,9 +8,16 @@
 > - **EXAMM** scenes are experiments. A fast model can still let grains overlap, enter the tray floor or stop in midair. The networks have no established real-world accuracy.
 > - **Testing is under development.** The chart uses one GPU, one bed and one scripted scoop path that we also used during development. Six runs per solver measure variation for the four latest comparisons. The eleven older rows use three archived runs each. They cannot establish general performance or physical accuracy.
 
-**EXAMM‑17 · Auger** · [Open SIFT in your browser](https://jefhai.github.io/SIFT/) · [Download Windows x64](https://github.com/jefhai/SIFT/releases/download/examm-17/SIFT-EXAMM-17-Windows-x64.zip) · [Release and checksum](https://github.com/jefhai/SIFT/releases/tag/examm-17)
+**EXAMM‑18 · Auger** · [Open SIFT in your browser](https://jefhai.github.io/SIFT/) · [Download Windows x64](https://github.com/jefhai/SIFT/releases/download/examm-18/SIFT-EXAMM-18-Windows-x64.zip) · [Release and checksum](https://github.com/jefhai/SIFT/releases/tag/examm-18)
 
-Open **Auger** (F12 on Windows) to compare EXAMM‑17 and [EXAMM‑16](Approaches/19-EXAMM-16/README.md). The [material controls](Documentation/Auger.md) adjust friction, rolling resistance, restitution and stiffness for grain pairs and five surfaces. The [EXAMM‑17 study](Approaches/20-EXAMM-17/README.md) reports pile stability, discharge and rebound against a separate DEM reference. The contact network works with a GPU impulse solver. The scoop charts below measure a different task.
+Open **Auger** (F12 on Windows) and choose **EXAMM‑18** in the model list. The default remains EXAMM‑17. The new recurrent contact network was evolved on CPU with native EXAMM. It uses 180 parameters and six impulse iterations. [Training and method](Approaches/21-EXAMM-18/README.md) · [Paired benchmark](Approaches/21-EXAMM-18/Results/Report.md) · [Material controls](Documentation/Auger.md)
+
+| Windows auger, RTX 5070 Ti | EXAMM‑17 | EXAMM‑18 |
+|---|---:|---:|
+| 120,000 grains | 41.17 FPS | 63.16 FPS |
+| 300,000 grains | 10.77 FPS | 17.95 FPS |
+
+Both D3D11 runs render offscreen at 1366 × 768 with 20 physics ticks per frame. EXAMM‑18 passed 22 of 22 development checks. Across four discharge replays, median bare-floor height error versus synthetic DEM fell from 29.17% to 13.96%. On rubber, median error in the radius enclosing 90% of grains increased from 13.57% to 15.95%. The historical scoop chart below measures a different workload.
 
 **EXAMM - 15** · [Replacing TRACE’s edge GRU](Approaches/18-EXAMM-15/README.md) · [Results](Approaches/18-EXAMM-15/Results/comparison.csv) · [Reproduction](Approaches/18-EXAMM-15/Reproduce.md)
 

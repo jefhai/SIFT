@@ -69,6 +69,14 @@ public partial class Studio : MonoBehaviour {
         mode=gameObject.scene.name;
         Debug.Log("SIFT | entering "+mode);
         string[] args=Environment.GetCommandLineArgs();
+        int probeModel=Array.IndexOf(args,"-sift-game-model");
+        if(probeModel>=0 && probeModel+1<args.Length){
+            int index=Array.IndexOf(cleanupModels,args[probeModel+1]);
+            if(index>0){
+                cleanupModel=index;
+                catModel=Array.FindIndex(catModels,m=>m.id==cleanupModels[index]);
+            }
+        }
         int augerProbe=Array.IndexOf(args,"-sift-auger-check");
         int cleanProbe=Array.IndexOf(args,"-sift-cleanup-check");
         if(menu && cleanProbe>=0 && cleanProbe+1<args.Length)StartCoroutine(EnterCleanup());

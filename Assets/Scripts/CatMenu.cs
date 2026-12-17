@@ -77,7 +77,7 @@ public partial class Studio
         Say(198,23,102,56,"Cat Drop",20,Paper,bold);
         var modelButton=new Rect(313,24,276,56);
         var coatButton=new Rect(599,24,258,56);
-        CatSelect(1,modelButton,"MODEL",catModels[catModel].label);
+        CatSelect(1,modelButton,"AI MODEL",catModels[catModel].label);
         CatSelect(2,coatButton,"NEXT CAT",GrainCat.Coats[nextCoat]);
         float right=Width-25;
         if(Button(right-258,24,112,56,paused?"Resume":"Pause",paused))paused=!paused;
@@ -100,6 +100,7 @@ public partial class Studio
             CordLabel(cord,"CATS   ↓",Hex(0xBC3E1A));
             CordLabel(festiveCord,"FESTIVE   ↓",Hex(0x0E7050));
         }
+        if(HasGameMaterials)GameMaterialButton(Width-178,94);
         if(catList!=0)CatOptions(catList==1?modelButton:coatButton,catList==1);
     }
     void CordLabel(PullCord handle,string action,Color tint){

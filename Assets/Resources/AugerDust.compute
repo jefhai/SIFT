@@ -7,7 +7,9 @@ uint _Count;
 void Mark(uint id:SV_DispatchThreadID){
     if(id>=_Count)return;
     float4 g=_Points[id];
-    float3 p=g.xyz-float3(-.055,.0255,0);
+    float h=g.y-.0308;
+    float3 localPt=float3(.984807753*g.x-.173648178*h,.173648178*g.x+.984807753*h,g.z);
+    float3 p=localPt-float3(-.055,.0255,0);
     float t=dot(p.xy,float2(.8,.6));
     if(t<.010 || t>=.53)return;
     float2 xy=float2(dot(p.xy,float2(-.6,.8)),p.z);

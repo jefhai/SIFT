@@ -1,18 +1,22 @@
 # EXAMM‑17 · Sustained granular contacts
 
-In **Auger** (F12 in SIFT), switch between EXAMM‑17 and the preserved EXAMM‑16. The [controls](../../Documentation/Auger.md) include a rubber mat and separate material settings for grain pairs, basin, pipe, blade and shaft, floor and mat.
+> **Active model · CPU EXAMM.** [Genome 232](Train/Native/winner.json) has 18 hidden nodes, 346 active parameters and one recurrent value per contact. [The current cell](Train/Native/Cell.hlsl) was evolved and fitted with native EXACT. See the [training report](../NativeContacts/README.md), [contact audit](Train/Native/audit.json) and [current physical checks](Train/Native/Results/stability.txt).
+>
+> **Experimental limitation.** The model passed 21 of 22 development limits. Bare-floor discharge height error was 25.37% against a 20% limit. This is a known regression. The earlier fitting scripts, results and weights outside `Train/Native` are historical.
+
+In **Auger** (F12 in SIFT), switch between EXAMM‑17 and EXAMM‑16. The [controls](../../Documentation/Auger.md) include a rubber mat and separate material settings for grain pairs, basin, pipe, blade and shaft, floor and mat.
 
 **Experimental status.** These are development measurements from one GPU. We used the fixtures to tune the numerical solver. They cannot establish generalization or commercial accuracy. The comparator is a separate soft-sphere DEM simulation with assumed material properties. No physical litter or surface samples have been calibrated.
 
 ## What is learned
 
-Each retained contact uses the same recurrent cell. It receives static and sliding friction, rolling resistance, restitution, stiffness normalized by reduced mass and timestep, approach, tangential slip, rolling speed, previous normal impulse, signed gap, a solid boundary indicator and a recurrent value. There is no auger ID or surface name in the cell. Four logits set the stick-to-slide interpolation, rolling mobilization, rebound and normal recovery. One hidden activation is carried to the next contact step.
+Each retained contact uses the same recurrent cell. It receives static and sliding friction, rolling resistance, restitution, stiffness normalized by reduced mass and timestep, approach, tangential slip, rolling speed, previous normal impulse, signed gap, a solid boundary indicator and a recurrent value. There is no auger ID or surface name in the cell. Four rescaled tanh outputs set the stick-to-slide interpolation, rolling mobilization, rebound and normal recovery. One hidden activation is carried to the next contact step.
 
 The [GPU kernel](../../Assets/Resources/Auger17.compute) handles neighbour discovery, geometry, gravity and integration. It evaluates the learned law, projects impulses onto friction and rolling limits and performs eight simultaneous Jacobi passes at 1,200 steps/s. The direction and magnitude of prior shear and rolling impulses persist by contact ID. A sticking contact can carry shear at zero slip. A normal rebound is allowed on new impacts above 0.065 m/s. The endpoints 0 and 1 override the network rebound prediction there. The solver also applies penetration recovery, corrects penetration of rigid boundaries and limits translation and rotational surface speed to 4 m/s. These are explicit numerical choices. The model is a hybrid.
 
 **Scan order belongs to GPU neighbour discovery.** The old fixed scan direction could favour one side of the bed when a grain had more neighbours than free slots. We now vary traversal independently across the three axes using a stable hash of grain ID. Pair candidates use a symmetric 0.4 mm look-ahead. Matching previous contacts survive changes in encounter order. Each grain has 24 slots, including at most one nearest solid. Two 32-byte record arrays use 230.4 MB total at 300,000 grains. Keys, linear impulses, rebound targets and mass weighting retain full precision. Stored rolling impulses, recurrent value and friction limits use half precision. The traversal still has a cap and GPU atomics can change encounter order. The tests log dropped directed contacts, including transient overflows at the sampled times.
 
-## Results
+## Historical results
 
 [GPU snapshots and scores](Results/gpu.csv) and [DEM scores](Reference/dem.csv) use the [same metrics](Reference/metrics.py). R90 is the radius containing 90% of the grain centres about a fixed origin. Top 99th is the 99th percentile of grain top elevations. Both are in mm. The angle is a fitted slope of the central surface. A flat or very scattered distribution can have no meaningful fit.
 
@@ -39,7 +43,7 @@ The discharge replays the **same 5,043 incoming grains** in the same batches for
 
 [All 22 regression checks](Results/checks.txt) passed this run. [check.py](check.py) specifies development tolerances. The [independent reference](Reference/README.md) includes timestep and stiffness sensitivity. Its soft mat permitted penetration deeper than a grain radius during a fast impact. Results depend on these material assumptions. Repeated runs, measured materials, other grain mixes and much longer resting tests are needed before treating these figures as predictive.
 
-## Training and reproduction
+## Historical training and reproduction
 
 [Train/fit.py](Train/fit.py) runs a small local neuroevolution experiment in PyTorch. Six candidates search width and recurrent wiring with inherited weights, 650 gradient updates each. Selection uses weighted response error plus a width penalty. The selected cell has 12 hidden units and feeds back unit 10 (zero based). This run did not invoke the upstream EXACT executable. It optimizes contact targets, without full-trajectory backpropagation or an end-to-end speed objective.
 

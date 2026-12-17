@@ -13,7 +13,7 @@ const {createServer}=require('node:http'),{createHash}=require('node:crypto')
 const assert=require('node:assert/strict')
 const env=process.env
 const web=path.resolve(env.SIFT_WEB||path.join(__dirname,'../../../SiftWeb/public'))
-const out=path.resolve(env.SIFT_IMPACT_CSV||path.join(__dirname,'../../Approaches/20-EXAMM-17/Results/impact.csv'))
+const out=path.resolve(env.SIFT_IMPACT_CSV||path.join(__dirname,'../../Approaches/20-EXAMM-17/Train/Native/Results/impact.csv'))
 const tmp=path.resolve(env.SIFT_GPU||path.join(os.tmpdir(),'SIFT-EXAMM17','GPU'))
 
 const playwright=env.PLAYWRIGHT_MODULE||'playwright'

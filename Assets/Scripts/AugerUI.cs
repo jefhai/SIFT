@@ -18,9 +18,9 @@ public partial class Studio {
             augerPanel=AugerPanel.None;
             RequestAugerReset();
         }
-        if(Button(x+511,top,157,48,auger17?"EXAMM - 17   ▾":"EXAMM - 16   ▾",augerPanel==AugerPanel.Model))
+        if(Button(x+511,top,157,48,$"EXAMM - {augerVersion}   ▾",augerPanel==AugerPanel.Model))
             augerPanel=augerPanel==AugerPanel.Model?AugerPanel.None:AugerPanel.Model;
-        if(auger17 && Button(x+676,top,160,48,augerMat?"Rubber mat   On":"Rubber mat   Off",augerMat)){
+        if(augerMulti && Button(x+676,top,160,48,augerMat?"Rubber mat   On":"Rubber mat   Off",augerMat)){
             augerPanel=AugerPanel.None;
             augerMat=!augerMat;
             RequestAugerReset();
@@ -35,7 +35,7 @@ public partial class Studio {
         if(fill>6)Box(track.x,dock+23,fill,6,Sea,3);
         Box(track.x+fill-10,dock+16,20,20,Orange,10);
         bool editing=augerPanel==AugerPanel.Friction || augerPanel==AugerPanel.Contact;
-        if(Button(x+294,dock,102,52,auger17?"Materials":"Friction",editing))
+        if(Button(x+294,dock,102,52,augerMulti?"Materials":"Friction",editing))
             augerPanel=editing?AugerPanel.None:AugerPanel.Friction;
         if(Button(x+404,dock,118,52,"Grain mix",augerPanel==AugerPanel.Mix)){
             augerPanel=augerPanel==AugerPanel.Mix?AugerPanel.None:AugerPanel.Mix;
@@ -45,13 +45,13 @@ public partial class Studio {
         if(augerPanel==AugerPanel.None)return;
         Rect bounds;
         if(augerPanel==AugerPanel.Model){
-            bounds=new Rect(x+511,top+56,157,97);
+            bounds=new Rect(x+511,top+56,157,140);
             Box(bounds.x,bounds.y,bounds.width,bounds.height,Paper,14);
-            for(int i=0;i<2;i++){
-                bool selected=i==0;
-                if(!Button(bounds.x+6,bounds.y+6+43*i,145,41,selected?"EXAMM - 17":"EXAMM - 16",selected==auger17))continue;
+            for(int i=0;i<3;i++){
+                int selected=18-i;
+                if(!Button(bounds.x+6,bounds.y+6+43*i,145,41,$"EXAMM - {selected}",selected==augerVersion))continue;
                 augerPanel=AugerPanel.None;
-                if(auger17!=selected){auger17=selected;RequestAugerReset();}
+                if(augerVersion!=selected){augerVersion=selected;RequestAugerReset();}
             }
         }else if(augerPanel==AugerPanel.Count){
             bounds=new Rect(x+113,top+56,193,226);
@@ -64,14 +64,14 @@ public partial class Studio {
             }
         }else{
             bool mix=augerPanel==AugerPanel.Mix;
-            float h=mix?320:auger17?501:394;
+            float h=mix?320:augerMulti?501:394;
             bounds=new Rect(x,dock-h-10,422,h);
             Box(x,bounds.y,422,h,Paper,18);
-            Say(x+20,bounds.y+11,166,38,mix?"Grain mix":auger17?"Materials":"Friction",23,Ink,bold);
-            Say(x+156,bounds.y+13,196,36,mix?"Diameter in mm":auger17?"EXAMM - 17   ·   Live":"EXAMM - 16   ·   Live",16,Muted);
+            Say(x+20,bounds.y+11,166,38,mix?"Grain mix":augerMulti?"Materials":"Friction",23,Ink,bold);
+            Say(x+156,bounds.y+13,196,36,mix?"Diameter in mm":$"EXAMM - {augerVersion}   ·   Live",16,Muted);
             if(Button(x+367,bounds.y+9,42,40,"×")){augerPanel=AugerPanel.None;return;}
             if(mix)AugerMix(x+20,bounds.y+57);
-            else if(auger17)AugerMaterialSettings(x+20,bounds.y+57);
+            else if(augerMulti)AugerMaterialSettings(x+20,bounds.y+57);
             else AugerFriction(x+20,bounds.y+57);
         }
         if(Event.current.type==EventType.MouseDown && !Hit(bounds))augerPanel=AugerPanel.None;

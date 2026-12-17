@@ -1,0 +1,12 @@
+{
+  "auger18": {
+    "max_error": 0.000032067298889160156,
+    "steps": 16,
+    "sequences": 16
+  },
+  "game18": {
+    "max_error": 0.000032067298889160156,
+    "steps": 16,
+    "sequences": 16
+  }
+}

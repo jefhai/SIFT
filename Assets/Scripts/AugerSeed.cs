@@ -4,6 +4,8 @@ using UnityEngine;
 // Mirrored by auger-seed.js. Distances are in micrometres until the final
 // conversion to metres. The two RNG streams never touch Unity's global state.
 internal static class AugerSeed {
+    internal static readonly Quaternion Tilt=Quaternion.AngleAxis(-10f,Vector3.forward);
+    internal static readonly Vector3 Lift=Vector3.up*.0308f;
     static readonly int[] radii = {800, 1000, 1200, 1400, 1600};
 
     static uint Next(ref uint seed) {
@@ -71,7 +73,8 @@ internal static class AugerSeed {
                         int rank = (int)(h / 250);
                         if (limit < 0) { bins[rank]++; continue; }
                         if (rank > limit || (rank == limit && atLimit-- <= 0)) continue;
-                        points[n] = new Vector4(x / 1e6f, y / 1e6f, z / 1e6f, sizes[n] / 1e6f);
+                        var world=Tilt*new Vector3(x/1e6f,y/1e6f,z/1e6f)+Lift;
+                        points[n]=new Vector4(world.x,world.y,world.z,sizes[n]/1e6f);
                         if (++n == count) return;
                     }
                 }

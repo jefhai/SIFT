@@ -1,10 +1,10 @@
-# Auger · EXAMM‑17 and EXAMM‑16
+# Auger · EXAMM‑18, EXAMM‑17 and EXAMM‑16
 
 Select **Auger** under **FUN** in the desktop menu (F12) or in the local web build. The screw starts at 150 RPM with a 120,000-grain load. The initial mound is concentrated at the lower intake. The upper opening overhangs the basin so a discharged grain can fall and roll on the floor. Once the material around the intake runs low, flow can become intermittent or stop. Refill to repeat the experiment.
 
 ## Material profiles
 
-EXAMM‑17 is the default in Auger only. Use the model list to return to EXAMM‑16. Changing model, count, mix or the rubber mat resets the load. Material edits and speed changes take effect on the next simulation step.
+EXAMM‑17 is the default in Auger only. Use the model list to switch to EXAMM‑16 or [EXAMM‑18](../Approaches/21-EXAMM-18/README.md). EXAMM‑18 shares the material controls and 1,200 Hz clock with EXAMM‑17. It uses a smaller learned cell and six contact iterations. Changing model, count, mix or the rubber mat resets the load. Material edits and speed changes take effect on the next simulation step.
 
 Open **Materials**. Choose **Grain to grain**, **Basin**, **Pipe**, **Blade + shaft**, **Floor** or **Rubber mat**. Each profile describes a contact pair. Set static and sliding friction, rolling resistance, coefficient of restitution and stiffness. A restitution target of 0 suppresses the initial rebound. A target of 1 requests an elastic normal impact. Friction, neighbouring grains and small-impact damping still affect the trajectory. Stiffness is an input to the learned recovery response. It does not specify a calibrated physical spring.
 

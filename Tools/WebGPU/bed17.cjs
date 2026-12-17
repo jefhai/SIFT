@@ -8,7 +8,7 @@ const assert=require('node:assert/strict')
 const {createHash}=require('node:crypto'),{createServer}=require('node:http')
 const env=process.env
 const web=path.resolve(env.SIFT_WEB||path.join(__dirname,'../../../SiftWeb/public'))
-const csv=path.resolve(env.SIFT_BED_CSV||path.join(__dirname,'../../Approaches/20-EXAMM-17/Results/bed.csv'))
+const csv=path.resolve(env.SIFT_BED_CSV||path.join(__dirname,'../../Approaches/20-EXAMM-17/Train/Native/Results/bed.csv'))
 const jobs=[
  {job:'idle_120k',count:120000,rpm:0,duration:4},
  {job:'drive_120k',count:120000,rpm:150,duration:4},

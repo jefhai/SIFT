@@ -1,0 +1,36 @@
+{
+  "exact": "16c19994e5cab1869fd50ec7b2a78edc62af8b32",
+  "candidate_count": 1024,
+  "eligible": 494,
+  "eligible_topologies": 425,
+  "chosen": "Impact/17090/step3",
+  "genome_id": 232,
+  "state_words": 1,
+  "parameters": 346,
+  "prediction_max_absolute_error": 3.58046925441613e-15,
+  "genome_sha256": "b354b7394f9ecc0c8f6c8c3b67881e186514388d95e20b6bf332fbac4565a46e",
+  "test": {
+    "sliding": 0.2159164774499351,
+    "rolling": 0.04856020821151497,
+    "rebound": 0.015333266012461455,
+    "recovery": 0.0029918259623737467
+  },
+  "reset": {
+    "sliding": 0.5052431109712272,
+    "rolling": 0.1868430116149874,
+    "rebound": 0.015600597572000668,
+    "recovery": 0.0029780620535387447
+  },
+  "independent_audit": {
+    "sliding": 0.22120060700069727,
+    "rolling": 0.049111920824022985,
+    "rebound": 0.015287609361370882,
+    "recovery": 0.002905688813045316
+  },
+  "new_impact_audit": {
+    "sliding": 0.25745757835659216,
+    "rolling": 0.03886290118386687,
+    "rebound": 0.015453864707722429,
+    "recovery": 0.0031323990220606408
+  }
+}

@@ -55,14 +55,23 @@ Wall nearer(Wall w,float d,float3 n,float3 v,float key){
     }
     return best;
 }
-Wall walls(float3 p,float phase){
+// Rigid 10 degree tip about the basin's right foot. Keep gravity, room
+// floor and landing pad in world space. Transform the entire rig together.
+float3 tubPoint(float3 p){
+    float y=p.y-0.0308;
+    return float3(0.984807753*p.x-0.173648178*y,0.173648178*p.x+0.984807753*y,p.z);
+}
+float3 roomVector(float3 v){
+    return float3(0.984807753*v.x+0.173648178*v.y,0.984807753*v.y-0.173648178*v.x,v.z);
+}
+Wall tubWalls(float3 p,float phase){
     float3 still=float3(0.0,0.0,0.0);
     float3 up=float3(0.0,1.0,0.0);
     Wall w;
-    w.d=p.y+0.006;
+    w.d=100.0;
     w.n=up;
     w.v=still;
-    w.key=1.0;
+    w.key=2.0;
     // Finite rounded rectangular basin, solid floor and a wall with a top lip.
     float2 b=p.xz-clamp(p.xz,float2(-0.15,-0.095),float2(0.15,0.095));
     float edge=length(b)-0.03;
@@ -112,6 +121,17 @@ Wall walls(float3 p,float phase){
         w=nearer(w,f,face,rotor,6.0);
     }
     return w;
+}
+Wall walls(float3 p,float phase){
+    float3 still=float3(0.0,0.0,0.0);
+    float3 up=float3(0.0,1.0,0.0);
+    Wall w;
+    w.d=p.y+0.006;
+    w.n=up;
+    w.v=still;
+    w.key=1.0;
+    Wall tub=tubWalls(tubPoint(p),phase);
+    return nearer(w,tub.d,roomVector(tub.n),roomVector(tub.v),tub.key);
 }
 float3 limitMagnitude(float3 v,float top){
     return v*min(1.0,top/max(0.000001,length(v)));
@@ -236,12 +256,16 @@ void Solve(uint id:SV_DispatchThreadID){
         v+=nextWall.n*impactSpeed;
     }
     // The floor takes precedence at the narrow gap underneath the intake.
-    if(pt.y<r){
-        float2 bevel=max(abs(pt.xz)-float2(0.15,0.095),float2(0.0,0.0));
-        float baseHeight= -0.006;
-        if(dot(bevel,bevel)<0.0009){baseHeight=0.0;}
-        if(pt.y<baseHeight+r){pt.y=baseHeight+r;v.y=max(0.0,v.y);}
+    float3 localPt=tubPoint(pt);
+    if(localPt.y<r){
+        float2 bevel=max(abs(localPt.xz)-float2(0.15,0.095),float2(0.0,0.0));
+        if(dot(bevel,bevel)<0.0009){
+            float3 normalUp=roomVector(float3(0.0,1.0,0.0));
+            pt+=normalUp*(r-localPt.y);
+            v+=normalUp*max(0.0,-dot(v,normalUp));
+        }
     }
+    if(pt.y<r-0.006){pt.y=r-0.006;v.y=max(0.0,v.y);}
     s.v=float4(v,approachSpeed);
     s.spin=float4(limitMagnitude(s.spin.xyz,2.0),s.spin.w);
     Candidate item;

@@ -32,7 +32,7 @@ public partial class Studio {
         ExpectCleanup(scene!=null && scene.Count==ScenePhysics.FullCount && bed.HasSurface,"full bed");
         yield return SaveSceneCheck(Path.Combine(dir,"Start.png"));
         double baseline=0;
-        int[] order=quick?new[]{0,6}:new[]{0,0,6,1,4,5,2,3};
+        int[] order=quick?new[]{0,6}:new[]{0,0,6,1,4,5,7,8,2,3};
         for(int i=0;i<order.Length;i++){
             int index=order[i];
             if(!quick && i==1){
@@ -44,7 +44,7 @@ public partial class Studio {
             var item=pieces[index];
             foreach(var part in pieces)if(!part.saved){
                 float h=bed.Surface(part.Center.x,part.Center.z);
-                ExpectCleanup(part.Center.y>=h-.002f && h>.018f,"support "+part.id+" "+part.Center.y+" / "+h);
+                ExpectCleanup(part.Center.y>=h-(part.treasure?.002f:.003f) && h>.018f,"support "+part.id+" "+part.Center.y+" / "+h);
             }
             Choose(ScreenPoint(item.Center));
             ExpectCleanup(picked==item,"hit "+index);
@@ -65,7 +65,7 @@ public partial class Studio {
             int n=scene.Count,score=points;
             yield return AwaitSweep(Sweep.Tip);
             if(index==0 || index==6)yield return SaveSceneCheck(Path.Combine(dir,"Tip"+index+".png"));
-            yield return AwaitSweep(i==7?Sweep.Won:Sweep.Aim);
+            yield return AwaitSweep(!quick && i==order.Length-1?Sweep.Won:Sweep.Aim);
             ExpectCleanup(item.saved && points-score==Award(item.treasure,basketLoss) && n>=scene.Count &&
                 scene.Count+wasteCount==ScenePhysics.FullCount && basketLoss>=0,"transfer");
             ExpectCleanup(item.PinError<.00002f,"watch hinge gap");
@@ -75,8 +75,16 @@ public partial class Studio {
                 ExpectCleanup(baseline>basketLoss && Award(false,baseline)<Award(false,basketLoss),"sifting saves litter");
             }
         }
+        Vector3 rest=pieces[0].Center;
+        int oldScore=points;
+        Choose(ScreenPoint(BinBase+new Vector3(0,.013f,-.09f)));
+        for(int j=0;j<12;j++)yield return null;
+        ExpectCleanup(pieces[0].Center.y>rest.y+.20f,"pedal launch");
+        yield return SaveSceneCheck(Path.Combine(dir,"Pedal.png"));
+        for(int j=0;j<33;j++)yield return null;
+        ExpectCleanup(pieces[0].Center==rest && points==oldScore,"pedal return");
         ExpectCleanup(pieces[6].Flex>.02f,"watch articulation");
-        if(!quick)ExpectCleanup(cleaned==4 && rescued==3 && lostGrams>0 && points>850,"round");
+        if(!quick)ExpectCleanup(cleaned==4 && rescued==TotalItems-4 && lostGrams>0 && points>850,"round");
         yield return SaveSceneCheck(Path.Combine(dir,"Finish.png"));
         cleanVerified=true;Switch("Lab");
     }

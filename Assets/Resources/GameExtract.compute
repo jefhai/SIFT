@@ -1,0 +1,19 @@
+#pragma kernel Extract
+RWStructuredBuffer<float4> _Points;
+RWStructuredBuffer<float4> _Cargo;
+RWStructuredBuffer<uint> _Counter;
+float4x4 _Local;
+int _Count;
+[numthreads(256,1,1)]
+void Extract(uint i:SV_DispatchThreadID){
+    if(i>=_Count)return;
+    float4 p=_Points[i];
+    if(p.w<=0)return;
+    float3 q=mul(_Local,float4(p.xyz,1)).xyz;
+    if(abs(q.x)<=.056 && q.z>=-.067 && q.z<=.068 && q.y>=-.003 && q.y<=.059){
+        uint at;
+        InterlockedAdd(_Counter[0],1,at);
+        _Cargo[at]=float4(q,p.w);
+        _Points[i]=float4(0,-1,0,0);
+    }
+}

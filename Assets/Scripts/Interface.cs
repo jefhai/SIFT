@@ -131,7 +131,7 @@ public partial class Studio {
     }
     bool OverUI(){
         var m=new Vector2(Input.mousePosition.x,Screen.height-Input.mousePosition.y)/Scale;
-        return m.y<102 || m.y>Height-91 || settings ||
+        return ((mode=="Cleanup"||mode=="CatDrop")&&HasGameMaterials&&m.x>Width-190&&m.y<148) || m.y<102 || m.y>Height-91 || settings ||
                (neural && !ballMode && stackedStats && new Rect(154,85,313,49).Contains(m));
     }
     // The virtual width can fall to 1160. Reserve the main row for tool
@@ -292,6 +292,7 @@ public partial class Studio {
         else if(menu)MainMenu();
         else if(settings)Options();
         else Dashboard();
+        if(mode=="CatDrop" || mode=="Cleanup")GameMaterialOverlay();
         if(failure!=null){
             Box(Width/2-300,Height/2-57,600,114,Paper,14);
             Say(Width/2-280,Height/2-45,555,45,failure,16,Ink);

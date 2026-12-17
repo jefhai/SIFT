@@ -16,7 +16,7 @@ const env=process.env
 const web=path.resolve(env.SIFT_WEB||path.join(__dirname,'../../../SiftWeb/public'))
 const ref=path.resolve(__dirname,'../../Approaches/20-EXAMM-17/Reference')
 const output=path.resolve(env.SIFT_GPU||path.join(os.tmpdir(),'SIFT-EXAMM17','GPU'),quick?'quick':'')
-const csv=path.resolve(quick?output:path.join(ref,'../Results'),'gpu.csv')
+const csv=env.SIFT_SCORE_CSV?path.resolve(env.SIFT_SCORE_CSV):path.resolve(quick?output:path.join(ref,'../Train/Native/Results'),'gpu.csv')
 const variants=args.includes('--16')?['16-bare']:quick||args.includes('--17')?['17-bare','17-mat']:['16-bare','17-bare','17-mat']
 
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex')

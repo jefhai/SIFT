@@ -1,6 +1,6 @@
 // Contact observations and rotational coordinates. The four response
 // coefficients come solely from the trained recurrent branch.
-#include "Train/FrictionNet.hlsl"
+#include "Train/Native/FrictionNet.hlsl"
 void applyFriction(inout float3 proposal,inout float3 omegaR,float3 peer,float3 peerSpin,
                    float3 n,float radius,float otherRadius,float gap,inout float4 state){
     // EXAMM-13 uses millimetres per sample. The contact model uses m/s.

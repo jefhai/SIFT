@@ -1,0 +1,22 @@
+{
+  "auger": {
+    "max_error": 0.000007241964340209961,
+    "steps": 48,
+    "sequences": 16
+  },
+  "game16": {
+    "max_error": 0.000007241964340209961,
+    "steps": 48,
+    "sequences": 16
+  },
+  "auger17": {
+    "max_error": 0.000017270445823669434,
+    "steps": 16,
+    "sequences": 16
+  },
+  "game17": {
+    "max_error": 0.000017270445823669434,
+    "steps": 16,
+    "sequences": 16
+  }
+}

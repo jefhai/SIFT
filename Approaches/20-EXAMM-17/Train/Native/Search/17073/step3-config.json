@@ -1,0 +1,12 @@
+{
+  "version": 17,
+  "seed": 20076,
+  "width": 12,
+  "proposals": 0,
+  "iterations": 4,
+  "train_count": 0,
+  "validation_count": 0,
+  "learning_rate": 7e-05,
+  "resume": "17073/step2/winner.bin",
+  "rollout": false
+}

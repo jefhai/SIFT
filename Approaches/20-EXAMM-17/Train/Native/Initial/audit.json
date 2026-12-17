@@ -1,0 +1,30 @@
+{
+  "exact": "16c19994e5cab1869fd50ec7b2a78edc62af8b32",
+  "candidate_count": 1024,
+  "eligible": 494,
+  "eligible_topologies": 425,
+  "chosen": "Final/17090/pass2",
+  "genome_id": 232,
+  "state_words": 1,
+  "parameters": 346,
+  "prediction_max_absolute_error": 2.0261570199409107e-15,
+  "genome_sha256": "7c2c96e9d4e0b73a5dac2aff48d01eb938bddbedc6da9f6cea2fab26a5839588",
+  "test": {
+    "sliding": 0.2298050966008541,
+    "rolling": 0.04673726206278264,
+    "rebound": 0.017651937522079702,
+    "recovery": 0.00886173833518514
+  },
+  "reset": {
+    "sliding": 0.5083849800584332,
+    "rolling": 0.13465563804350425,
+    "rebound": 0.01789467431035231,
+    "recovery": 0.010810716662338134
+  },
+  "independent_audit": {
+    "sliding": 0.23703149002442628,
+    "rolling": 0.04690174847750679,
+    "rebound": 0.01747919390546036,
+    "recovery": 0.009165797343979511
+  }
+}
